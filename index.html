@@ -752,6 +752,33 @@
         .quick-settings-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; }
         .quick-settings-actions button { position:relative; border:none; border-radius:10px; padding:10px; color:#eef3ff; background:#29344a; font-weight:bold; cursor:pointer; font-family:inherit; }
         .quick-settings-actions button:hover { filter:brightness(1.12); }
+        .settings-extra-view { margin-top:14px; padding:13px; border:1px solid #34445f; border-radius:14px; background:linear-gradient(145deg,rgba(33,48,75,.78),rgba(16,23,35,.96)); }
+        .settings-extra-view[hidden] { display:none; }
+        .settings-extra-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; color:#fff; font-weight:800; font-size:.92rem; }
+        .settings-extra-note { color:#9eacc2; font-size:.74rem; line-height:1.5; margin-top:5px; }
+        .tasks-summary-card { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; padding:10px; border-radius:12px; background:rgba(91,140,255,.12); border:1px solid rgba(91,140,255,.3); }
+        .tasks-summary-card strong { color:#fff; font-size:1.05rem; }
+        .tasks-summary-card span { color:#aebbd1; font-size:.75rem; }
+        .settings-task-card { position:relative; margin-top:9px; padding:10px; border:1px solid #32415b; border-radius:12px; background:#111a29; overflow:hidden; }
+        .settings-task-card.done { border-color:#2f9f67; background:linear-gradient(135deg,rgba(37,197,168,.14),rgba(17,26,41,.96)); }
+        .settings-task-card.claimed { opacity:.72; }
+        .settings-task-head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+        .settings-task-title { color:#f5f8ff; font-weight:800; font-size:.82rem; line-height:1.45; }
+        .settings-task-reward { white-space:nowrap; color:#ffd477; font-weight:800; font-size:.76rem; }
+        .settings-task-progress { height:7px; margin-top:9px; border-radius:999px; background:#263249; overflow:hidden; }
+        .settings-task-progress > span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#ffb454,#25c5a8); transition:width .25s ease; }
+        .settings-task-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:6px; color:#91a2bd; font-size:.7rem; }
+        .settings-task-claim { width:100%; margin-top:8px; padding:8px; border:0; border-radius:9px; cursor:pointer; color:#10141d; font-weight:800; background:linear-gradient(135deg,#ffb454,#25c5a8); }
+        .settings-task-claim:disabled { opacity:.48; cursor:not-allowed; filter:grayscale(.35); }
+        .leaderboard-list { margin-top:10px; display:flex; flex-direction:column; gap:7px; }
+        .leaderboard-row { display:flex; align-items:center; gap:9px; padding:9px; border:1px solid #30405b; border-radius:11px; background:#111a29; }
+        .leaderboard-row.me { border-color:#d6a94f; background:linear-gradient(135deg,rgba(214,169,79,.16),rgba(17,26,41,.95)); }
+        .leaderboard-rank { width:24px; color:#ffd477; font-weight:900; text-align:center; }
+        .leaderboard-avatar { width:32px; height:32px; border-radius:10px; object-fit:cover; background:#273756; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; overflow:hidden; }
+        .leaderboard-avatar img { width:100%; height:100%; object-fit:cover; }
+        .leaderboard-name { flex:1; min-width:0; color:#f3f6ff; font-weight:700; font-size:.8rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .leaderboard-score { color:#ffd477; font-size:.74rem; font-weight:800; text-align:left; }
+        .settings-view-back { border:0; border-radius:8px; padding:6px 9px; cursor:pointer; color:#d9e5ff; background:#293852; font-size:.72rem; }
         #create-room-modal-overlay { position:fixed; inset:0; z-index:4700; display:none; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; background:rgba(5,8,15,.8); backdrop-filter:blur(6px); }
         .create-room-modal { width:min(92vw,440px); background:linear-gradient(160deg,#202a40,#111722); border:1px solid color-mix(in srgb,var(--main-color) 70%,#fff); border-radius:18px; padding:20px; box-shadow:0 24px 56px rgba(0,0,0,.55); text-align:right; }
         .create-room-modal h3 { color:#fff; margin:0 0 7px; font-size:1.2rem; }
@@ -926,7 +953,7 @@
     <div id="daily-tasks-panel" class="daily-tasks-panel">
         <div class="panel-title-row"><span>🎯 المهام اليومية</span><button class="panel-close-btn" onclick="closeDailyTasksPanel()">إغلاق</button></div>
         <div id="daily-tasks-list"></div>
-        <button id="claim-daily-tasks-btn" class="claim-tasks-btn" type="button" onclick="claimDailyTasksReward()" disabled>استلام المكافأة</button>
+        <button id="claim-daily-tasks-btn" class="claim-tasks-btn" type="button" onclick="openDailyTasksPanel()">فتح صفحة المهام</button>
     </div>
 
 
@@ -949,7 +976,19 @@
             <div style="color:var(--main-color); font-weight:bold;">⚙️ الإعدادات</div>
             <div class="quick-settings-actions">
                 <button type="button" onclick="toggleSiteFullscreen()">⛶ ملء الشاشة</button>
-                <button type="button" onclick="toggleDailyTasksPanel(); closeThemeModal();">🎯 المهام اليومية <span id="daily-tasks-dot" class="top-red-dot"></span></button>
+                <button type="button" onclick="openDailyTasksPanel()">🎯 المهام اليومية <span id="daily-tasks-dot" class="top-red-dot"></span></button>
+                <button type="button" onclick="openDailyLeaderboard()">🏆 لوحة الترتيب</button>
+            </div>
+            <div id="settings-tasks-view" class="settings-extra-view" hidden>
+                <div class="settings-extra-heading"><span>🎯 تحديات اليوم</span><button type="button" class="settings-view-back" onclick="hideSettingsExtraViews()">رجوع</button></div>
+                <div class="settings-extra-note">أنجز المهام، ثم استلم مكافأة كل مهمة منفردة. تتجدد المهام كل يوم.</div>
+                <div id="settings-tasks-summary" class="tasks-summary-card"><div><strong id="settings-tasks-completed">0/6</strong><br><span>مهام مكتملة</span></div><div style="text-align:left"><strong id="settings-tasks-earned">0</strong><br><span>عملة مستلمة اليوم</span></div></div>
+                <div id="settings-tasks-list"></div>
+            </div>
+            <div id="settings-leaderboard-view" class="settings-extra-view" hidden>
+                <div class="settings-extra-heading"><span>🏆 أبطال النشاط</span><button type="button" class="settings-view-back" onclick="hideSettingsExtraViews()">رجوع</button></div>
+                <div class="settings-extra-note">ترتيب المستخدمين حسب إجمالي عملات المهام التي استلموها.</div>
+                <div id="settings-leaderboard-list" class="leaderboard-list"><div class="section-loading">جاري تحميل الترتيب...</div></div>
             </div>
             <div class="notification-sound-settings">
                 <div style="color:#d8dfef; font-size:.84rem; font-weight:bold; margin-top:14px;">🔊 صوت الإشعارات</div>
@@ -1796,17 +1835,18 @@
     let dailyTasksRef = null;
     let dailyTasksCb = null;
     let notificationMarqueeTimer = null;
-    const DAILY_TASKS_STORAGE_PREFIX = 'zeweil_daily_tasks_v1_';
+    const DAILY_TASKS_STORAGE_PREFIX = 'zeweil_daily_tasks_v2_';
     const DAILY_TASKS_REWARD_IMAGE = '50.png';
     const VERIFICATION_NOTIFICATION_IMAGE = 'verified.png';
     const MEDIA_NOTIFICATION_IMAGE = 'photo.png';
-    const DAILY_TASKS_REQUIRED_MS = 10 * 60 * 1000;
-    const DAILY_TASKS_REQUIRED_MESSAGES = 10;
     const DAILY_TASKS_PUBLIC_ROOM = 'غرفة عامة';
     const DAILY_TASK_DEFS = [
-        { key:'time', label:'افتح الموقع لمدة 10 دقائق' },
-        { key:'messages', label:'ابعت 10 رسايل في أي غرفة' },
-        { key:'publicRoom', label:'انضم لغرفة الدردشة العامة' }
+        { key:'time', icon:'⏱️', label:'خليك موجود 10 دقائق', reward:12, target:10, unit:'دقيقة', progress:s => Math.floor((s.openMs || 0) / 60000), get:s => Math.min(10, Math.floor((s.openMs || 0) / 60000)) },
+        { key:'messages', icon:'💬', label:'ابعت 10 رسائل في أي غرفة', reward:20, target:10, unit:'رسالة', progress:s => s.messagesSent || 0, get:s => Math.min(10, s.messagesSent || 0) },
+        { key:'publicRoom', icon:'🌐', label:'ادخل غرفة الدردشة العامة', reward:15, target:1, unit:'دخول', progress:s => s.joinedPublicRoom ? 1 : 0, get:s => s.joinedPublicRoom ? 1 : 0 },
+        { key:'publicMessages', icon:'🔥', label:'ابعت 3 رسائل في الغرفة العامة', reward:25, target:3, unit:'رسالة عامة', progress:s => s.publicMessages || 0, get:s => Math.min(3, s.publicMessages || 0) },
+        { key:'rooms', icon:'🧭', label:'زر غرفتين مختلفتين اليوم', reward:25, target:2, unit:'غرفة', progress:s => Object.keys(s.roomsVisited || {}).length, get:s => Math.min(2, Object.keys(s.roomsVisited || {}).length) },
+        { key:'friends', icon:'🤝', label:'كوّن صداقة جديدة اليوم', reward:30, target:1, unit:'صديق', progress:s => s.friendsAdded || 0, get:s => Math.min(1, s.friendsAdded || 0) }
     ];
 
     function setWalletBalanceDisplay(balance) {
@@ -1840,7 +1880,6 @@
         if (event.key === WALLET_BALANCE_STORAGE_KEY) setWalletBalanceDisplay(Number(event.newValue || 0));
     });
 
-
     function getDailyTasksKey() {
         const day = new Date().toISOString().slice(0, 10);
         return `${DAILY_TASKS_STORAGE_PREFIX}${userId || 'guest'}_${day}`;
@@ -1850,44 +1889,72 @@
         try { dailyTasksState = JSON.parse(localStorage.getItem(getDailyTasksKey()) || '{}') || {}; } catch { dailyTasksState = {}; }
         dailyTasksState.openMs = Number(dailyTasksState.openMs || 0);
         dailyTasksState.messagesSent = Number(dailyTasksState.messagesSent || 0);
+        dailyTasksState.publicMessages = Number(dailyTasksState.publicMessages || 0);
+        dailyTasksState.friendsAdded = Number(dailyTasksState.friendsAdded || 0);
+        dailyTasksState.roomsVisited = dailyTasksState.roomsVisited && typeof dailyTasksState.roomsVisited === 'object' ? dailyTasksState.roomsVisited : {};
         dailyTasksState.joinedPublicRoom = !!dailyTasksState.joinedPublicRoom;
-        dailyTasksState.claimed = !!dailyTasksState.claimed;
-        dailyTasksState.readyNotified = !!dailyTasksState.readyNotified;
+        dailyTasksState.claimedTasks = dailyTasksState.claimedTasks && typeof dailyTasksState.claimedTasks === 'object' ? dailyTasksState.claimedTasks : {};
+        dailyTasksState.completedNotified = dailyTasksState.completedNotified && typeof dailyTasksState.completedNotified === 'object' ? dailyTasksState.completedNotified : {};
     }
 
     function saveDailyTasksState() { localStorage.setItem(getDailyTasksKey(), JSON.stringify(dailyTasksState)); }
 
-    function areDailyTasksComplete() {
-        return dailyTasksState.openMs >= DAILY_TASKS_REQUIRED_MS && dailyTasksState.messagesSent >= DAILY_TASKS_REQUIRED_MESSAGES && dailyTasksState.joinedPublicRoom;
-    }
+    function getDailyTaskProgress(def) { return Math.max(0, Math.min(def.target, Number(def.get(dailyTasksState) || 0))); }
+    function isDailyTaskComplete(def) { return getDailyTaskProgress(def) >= def.target; }
+    function dailyTaskRewardTotal() { return DAILY_TASK_DEFS.reduce((sum, def) => sum + (dailyTasksState.claimedTasks[def.key] ? def.reward : 0), 0); }
 
     function syncDailyTasksToDb() {
         if (!userId) return;
         db.ref(`users/${userId}/dailyTasks/${new Date().toISOString().slice(0, 10)}`).update({
             openMs: dailyTasksState.openMs || 0,
             messagesSent: dailyTasksState.messagesSent || 0,
+            publicMessages: dailyTasksState.publicMessages || 0,
+            friendsAdded: dailyTasksState.friendsAdded || 0,
+            roomsVisited: dailyTasksState.roomsVisited || {},
             joinedPublicRoom: !!dailyTasksState.joinedPublicRoom,
-            claimed: !!dailyTasksState.claimed,
+            claimedTasks: dailyTasksState.claimedTasks || {},
             updatedAt: firebase.database.ServerValue.TIMESTAMP
         }).catch(() => {});
     }
 
+    function renderDailyTaskNotification(def) {
+        if (!isDailyTaskComplete(def) || dailyTasksState.claimedTasks[def.key] || dailyTasksState.completedNotified[def.key]) return;
+        dailyTasksState.completedNotified[def.key] = true;
+        saveDailyTasksState();
+        addNotification({
+            text:`أنجزت مهمة «${def.label}»! اضغط هنا لاستلام ${def.reward} عملة.`,
+            image:DAILY_TASKS_REWARD_IMAGE,
+            category:'daily_task',
+            taskKey:def.key,
+            sourceId:`daily-task-ready-${new Date().toISOString().slice(0,10)}-${def.key}`
+        });
+    }
+
     function updateDailyTasksUI() {
-        const list = document.getElementById('daily-tasks-list');
-        const btn = document.getElementById('claim-daily-tasks-btn');
+        const legacyList = document.getElementById('daily-tasks-list');
+        const list = document.getElementById('settings-tasks-list') || legacyList;
         const dot = document.getElementById('daily-tasks-dot');
-        const complete = areDailyTasksComplete();
-        if (dailyTasksState.claimed) closeDailyTasksPanel();
-        if (dot) dot.classList.toggle('active', complete && !dailyTasksState.claimed);
-        if (btn) { btn.disabled = !complete || dailyTasksState.claimed; btn.textContent = dailyTasksState.claimed ? 'تم استلام مكافأة اليوم ✅' : 'استلام المكافأة'; }
+        const completedCount = DAILY_TASK_DEFS.filter(isDailyTaskComplete).length;
+        const claimable = DAILY_TASK_DEFS.some(def => isDailyTaskComplete(def) && !dailyTasksState.claimedTasks[def.key]);
+        if (dot) dot.classList.toggle('active', claimable);
+        const summaryDone = document.getElementById('settings-tasks-completed');
+        const summaryEarned = document.getElementById('settings-tasks-earned');
+        if (summaryDone) summaryDone.textContent = `${completedCount}/${DAILY_TASK_DEFS.length}`;
+        if (summaryEarned) summaryEarned.textContent = dailyTaskRewardTotal();
+        DAILY_TASK_DEFS.forEach(renderDailyTaskNotification);
         if (!list) return;
-        const minutes = Math.min(10, Math.floor((dailyTasksState.openMs || 0) / 60000));
-        const rows = [
-            { done: dailyTasksState.openMs >= DAILY_TASKS_REQUIRED_MS, text: `افتح الموقع 10 دقائق (${minutes}/10)` },
-            { done: dailyTasksState.messagesSent >= DAILY_TASKS_REQUIRED_MESSAGES, text: `ابعت 10 رسايل (${Math.min(DAILY_TASKS_REQUIRED_MESSAGES, dailyTasksState.messagesSent || 0)}/10)` },
-            { done: dailyTasksState.joinedPublicRoom, text: 'انضم لغرفة الدردشة العامة' }
-        ];
-        list.innerHTML = rows.map(r => `<div class="task-row${r.done ? ' done' : ''}">${r.done ? '✅' : '⏳'} ${r.text}</div>`).join('');
+        list.innerHTML = DAILY_TASK_DEFS.map(def => {
+            const progress = getDailyTaskProgress(def);
+            const complete = progress >= def.target;
+            const claimed = !!dailyTasksState.claimedTasks[def.key];
+            const percent = Math.round((progress / def.target) * 100);
+            return `<div class="settings-task-card${complete ? ' done' : ''}${claimed ? ' claimed' : ''}">
+                <div class="settings-task-head"><div class="settings-task-title">${def.icon} ${escapeHTML(def.label)}</div><div class="settings-task-reward">+${def.reward} 🪙</div></div>
+                <div class="settings-task-progress"><span style="width:${percent}%"></span></div>
+                <div class="settings-task-meta"><span>${complete ? 'اكتملت المهمة ✅' : `${progress}/${def.target} ${def.unit}`}</span><span>${claimed ? 'تم الاستلام' : complete ? 'جاهزة للاستلام' : 'استمر!'}</span></div>
+                <button class="settings-task-claim" type="button" onclick="claimDailyTask('${def.key}')" ${!complete || claimed ? 'disabled' : ''}>${claimed ? 'تم استلام المكافأة ✅' : complete ? `استلم ${def.reward} عملة` : 'أكمل المهمة أولاً'}</button>
+            </div>`;
+        }).join('');
     }
 
     function startDailyTasksTracker() {
@@ -1895,44 +1962,89 @@
         updateDailyTasksUI();
         if (dailyTasksTimer) clearInterval(dailyTasksTimer);
         dailyTasksTimer = setInterval(() => {
-            if (!dailyTasksState.claimed) {
-                dailyTasksState.openMs = Number(dailyTasksState.openMs || 0) + 1000;
-                saveDailyTasksState();
-                if (dailyTasksState.openMs % 15000 === 0) syncDailyTasksToDb();
-                updateDailyTasksUI();
-            }
+            dailyTasksState.openMs = Number(dailyTasksState.openMs || 0) + 1000;
+            saveDailyTasksState();
+            if (dailyTasksState.openMs % 15000 === 0) syncDailyTasksToDb();
+            updateDailyTasksUI();
         }, 1000);
     }
 
     function recordDailyMessageSent() {
-        if (dailyTasksState.claimed) return;
         dailyTasksState.messagesSent = Number(dailyTasksState.messagesSent || 0) + 1;
-        saveDailyTasksState();
-        syncDailyTasksToDb();
-        updateDailyTasksUI();
+        if (currentRoom === DAILY_TASKS_PUBLIC_ROOM) dailyTasksState.publicMessages = Number(dailyTasksState.publicMessages || 0) + 1;
+        saveDailyTasksState(); syncDailyTasksToDb(); updateDailyTasksUI();
     }
 
     function recordDailyPublicRoomJoin(room = '') {
-        if (String(room || '').trim() !== DAILY_TASKS_PUBLIC_ROOM || dailyTasksState.joinedPublicRoom) return;
-        dailyTasksState.joinedPublicRoom = true;
-        saveDailyTasksState();
-        syncDailyTasksToDb();
-        updateDailyTasksUI();
+        const safeRoom = String(room || '').trim();
+        if (!safeRoom) return;
+        dailyTasksState.roomsVisited = dailyTasksState.roomsVisited || {};
+        dailyTasksState.roomsVisited[safeRoom] = Date.now();
+        if (safeRoom === DAILY_TASKS_PUBLIC_ROOM) dailyTasksState.joinedPublicRoom = true;
+        saveDailyTasksState(); syncDailyTasksToDb(); updateDailyTasksUI();
     }
 
-    async function claimDailyTasksReward() {
-        if (!userId) return alert('سجل الدخول أولاً');
-        if (!areDailyTasksComplete() || dailyTasksState.claimed) return;
-        const reward = Math.floor(Math.random() * 41) + 10;
-        dailyTasksState.claimed = true;
-        saveDailyTasksState();
-        updateDailyTasksUI();
-        const rewardId = `daily_${new Date().toISOString().slice(0,10)}`;
-        await db.ref().update({
-            [`users/${userId}/wallet/zCoins`]: firebase.database.ServerValue.increment(reward),
-            [`users/${userId}/walletHistory/${rewardId}`]: { type:'daily_reward', coins:reward, itemName:'مكافأة المهام اليومية', itemImage:DAILY_TASKS_REWARD_IMAGE, status:'approved', createdAt: firebase.database.ServerValue.TIMESTAMP }
-        });
+    function recordDailyFriendAdded() {
+        dailyTasksState.friendsAdded = Math.max(1, Number(dailyTasksState.friendsAdded || 0));
+        saveDailyTasksState(); syncDailyTasksToDb(); updateDailyTasksUI();
     }
+
+    async function claimDailyTask(taskKey) {
+        if (!userId) return alert('سجل الدخول أولاً');
+        const def = DAILY_TASK_DEFS.find(item => item.key === taskKey);
+        if (!def || !isDailyTaskComplete(def) || dailyTasksState.claimedTasks[taskKey]) return;
+        const day = new Date().toISOString().slice(0, 10);
+        const rewardId = `daily_task_${day}_${def.key}`;
+        const updates = {
+            [`users/${userId}/wallet/zCoins`]: firebase.database.ServerValue.increment(def.reward),
+            [`users/${userId}/walletHistory/${rewardId}`]: { type:'daily_task_reward', taskKey:def.key, coins:def.reward, itemName:def.label, itemImage:DAILY_TASKS_REWARD_IMAGE, status:'approved', createdAt:firebase.database.ServerValue.TIMESTAMP },
+            [`users/${userId}/dailyStats/totalCoins`]: firebase.database.ServerValue.increment(def.reward),
+            [`users/${userId}/dailyStats/completedTasks`]: firebase.database.ServerValue.increment(1)
+        };
+        try {
+            await db.ref().update(updates);
+            dailyTasksState.claimedTasks[taskKey] = true;
+            saveDailyTasksState(); syncDailyTasksToDb(); updateDailyTasksUI();
+        } catch (error) {
+            alert('تعذر استلام المكافأة الآن، حاول مرة أخرى.');
+        }
+    }
+
+    function hideSettingsExtraViews() {
+        document.getElementById('settings-tasks-view')?.setAttribute('hidden', '');
+        document.getElementById('settings-leaderboard-view')?.setAttribute('hidden', '');
+    }
+    function openDailyTasksPanel() {
+        closeDailyTasksPanel();
+        openThemeModal();
+        hideSettingsExtraViews();
+        document.getElementById('settings-tasks-view')?.removeAttribute('hidden');
+        updateDailyTasksUI();
+    }
+    function openDailyLeaderboard() {
+        openThemeModal();
+        hideSettingsExtraViews();
+        const view = document.getElementById('settings-leaderboard-view');
+        view?.removeAttribute('hidden');
+        const list = document.getElementById('settings-leaderboard-list');
+        if (!list || !db) return;
+        list.innerHTML = '<div class="section-loading">جاري تحميل الترتيب...</div>';
+        db.ref('users').once('value').then(snap => {
+            const rows = Object.entries(snap.val() || {}).map(([uid, user]) => ({ uid, ...(user || {}), stats:(user && user.dailyStats) || {} }))
+                .filter(row => Number(row.stats.totalCoins || 0) > 0)
+                .sort((a,b) => Number(b.stats.totalCoins || 0) - Number(a.stats.totalCoins || 0) || Number(b.stats.completedTasks || 0) - Number(a.stats.completedTasks || 0))
+                .slice(0, 10);
+            if (!rows.length) { list.innerHTML = '<div class="section-loading">ابدأ أول مهمة لتظهر في لوحة الترتيب.</div>'; return; }
+            list.innerHTML = rows.map((row, index) => {
+                const name = escapeHTML(row.name || row.email || `مستخدم ${String(row.uid).slice(0,5)}`);
+                const avatar = row.profileImage ? `<img src="${escapeHTML(row.profileImage)}" alt="">` : escapeHTML((row.name || '؟').slice(0,1));
+                return `<div class="leaderboard-row${row.uid === userId ? ' me' : ''}"><div class="leaderboard-rank">${index < 3 ? ['🥇','🥈','🥉'][index] : `#${index + 1}`}</div><div class="leaderboard-avatar">${avatar}</div><div class="leaderboard-name">${name}${row.uid === userId ? ' (أنت)' : ''}</div><div class="leaderboard-score">${Number(row.stats.totalCoins || 0).toLocaleString('en-US')} 🪙<br><small>${Number(row.stats.completedTasks || 0)} مهمة</small></div></div>`;
+            }).join('');
+        }).catch(() => { list.innerHTML = '<div class="section-loading">تعذر تحميل لوحة الترتيب الآن.</div>'; });
+    }
+
+    function toggleDailyTasksPanel() { openDailyTasksPanel(); }
+    function closeDailyTasksPanel() { document.getElementById('daily-tasks-panel')?.classList.remove('active'); }
 
 
     function showNotificationMarquee(notification = {}) {
@@ -1945,7 +2057,8 @@
         banner.classList.add('active');
         banner.style.cursor = 'pointer';
         banner.onclick = () => {
-            if (notification.senderId) openFriendSimpleChat(notification.senderId);
+            if (notification.category === 'daily_task') openDailyTasksPanel();
+            else if (notification.senderId) openFriendSimpleChat(notification.senderId);
             banner.classList.remove('active');
         };
         playOnlineNudgeSound();
@@ -2104,6 +2217,14 @@
     // استدعاء أولي عند تحميل السكريبت
     setTimeout(renderNotifications, 1000);
 
+    function handleNotificationOpen(id) {
+        const item = notifications.find(n => n.id === id);
+        if (!item) return;
+        markNotificationRead(id);
+        if (item.category === 'daily_task') openDailyTasksPanel();
+        else if (item.senderId) { openFriendSimpleChat(item.senderId); closeNotificationsPanel(); }
+    }
+
     function renderNotifications() {
         const list = document.getElementById('notifications-list');
         if (!list) return;
@@ -2111,7 +2232,7 @@
         updateNotificationBadge();
         if (!filtered.length) { list.innerHTML = '<div class="notification-text">لا توجد إشعارات في هذا القسم.</div>'; return; }
         list.innerHTML = filtered.map(n => `
-            <div class="notification-item ${n.read ? 'read' : 'unread'} ${n.admin ? 'admin-broadcast' : ''} ${n.category === 'messages' && !n.admin ? 'friend-chat-notification' : ''}" style="cursor: pointer;${n.admin ? `background:${adminNotificationBackground(n.theme)};` : ''}" onclick="if(event.target.tagName !== 'BUTTON') { markNotificationRead('${n.id}'); if('${n.senderId || ''}') { openFriendSimpleChat('${n.senderId}'); closeNotificationsPanel(); } }">
+            <div class="notification-item ${n.read ? 'read' : 'unread'} ${n.admin ? 'admin-broadcast' : ''} ${n.category === 'messages' && !n.admin ? 'friend-chat-notification' : ''}" style="cursor: pointer;${n.admin ? `background:${adminNotificationBackground(n.theme)};` : ''}" onclick="if(event.target.tagName !== 'BUTTON') handleNotificationOpen('${n.id}')">
                 ${n.read ? '' : '<span class="notification-unread-mark" title="غير مقروء"></span>'}
                 <button class="notification-delete-btn" onclick="event.stopPropagation(); deleteNotification('${n.id}')">حذف</button>
                 <img src="${escapeHTML(n.image)}" alt="">
@@ -2129,8 +2250,6 @@
         updateNotificationBadge();
     }
     function closeNotificationsPanel() { document.getElementById('notifications-panel')?.classList.remove('active'); }
-    function toggleDailyTasksPanel() { document.getElementById('daily-tasks-panel')?.classList.toggle('active'); updateDailyTasksUI(); }
-    function closeDailyTasksPanel() { document.getElementById('daily-tasks-panel')?.classList.remove('active'); }
 
 
     function buildFriendGiftNotificationText(h = {}) {
@@ -2158,7 +2277,7 @@
             const ts = Number(h.createdAt || Date.now());
             if (ts < startedAt - 5000) return;
             if (h.type === 'deposit') addNotification({ text:`تمت إضافة ${h.coins || 0} نقطة لحسابك من حزمة ${h.itemName || ((h.coins || 0) + ' عملة')}.`, image:h.itemImage || '50.png', timestamp:ts });
-            if (h.type === 'daily_reward') addNotification({ text:`مبروك! فزت بـ ${h.coins || 0} نقطة من المهام اليومية وتمت إضافتها لحسابك.`, image:h.itemImage || DAILY_TASKS_REWARD_IMAGE, timestamp:ts });
+            if (h.type === 'daily_reward' || h.type === 'daily_task_reward') addNotification({ text:`مبروك! تمت إضافة ${h.coins || 0} عملة إلى رصيدك من المهام اليومية.`, image:h.itemImage || DAILY_TASKS_REWARD_IMAGE, category:'daily_task', taskKey:h.taskKey || '', timestamp:ts, sourceId:`wallet-${h.taskKey || 'daily'}-${ts}` });
             if (h.type === 'friend_gift') addNotification({ text:buildFriendGiftNotificationText(h), image:h.itemImage || (h.giftType === 'coins' ? '50.png' : VERIFICATION_NOTIFICATION_IMAGE), timestamp:ts, senderId:h.status === 'received' ? h.from : h.to });
         };
         walletHistoryRef.on('child_added', walletHistoryCb);
@@ -8213,7 +8332,7 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
             writes.push(db.ref(`${path}/friendRequests/${id}`).remove());
         });
         animateRequestCardExit(id);
-        Promise.all(writes).catch(() => {});
+        Promise.all(writes).then(() => recordDailyFriendAdded()).catch(() => {});
     }
 
     function rejectFriendRequest(id) {
