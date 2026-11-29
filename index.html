@@ -779,6 +779,22 @@
         .leaderboard-name { flex:1; min-width:0; color:#f3f6ff; font-weight:700; font-size:.8rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
         .leaderboard-score { color:#ffd477; font-size:.74rem; font-weight:800; text-align:left; }
         .settings-view-back { border:0; border-radius:8px; padding:6px 9px; cursor:pointer; color:#d9e5ff; background:#293852; font-size:.72rem; }
+        .site-settings-tabs { display:flex; gap:6px; overflow-x:auto; margin-top:13px; padding-bottom:2px; scrollbar-width:thin; }
+        .site-settings-tab { flex:1; min-width:82px; border:1px solid #34445f; border-bottom:3px solid transparent; border-radius:10px 10px 0 0; padding:9px 7px; background:#182235; color:#aebbd1; cursor:pointer; font-weight:bold; font-size:.73rem; white-space:nowrap; }
+        .site-settings-tab.active { color:#fff; background:#263a5d; border-bottom-color:var(--main-color); }
+        .settings-reward-card { margin-top:10px; padding:13px; border:1px solid #3b4d6e; border-radius:13px; background:linear-gradient(135deg,rgba(91,140,255,.15),rgba(37,197,168,.1)); }
+        .settings-reward-card h4 { margin:0; color:#fff; font-size:.9rem; }
+        .settings-reward-card p { margin:6px 0 0; color:#aebbd1; font-size:.76rem; line-height:1.6; }
+        .settings-reward-action { width:100%; margin-top:10px; padding:10px; border:0; border-radius:10px; cursor:pointer; color:#10141d; font-weight:800; background:linear-gradient(135deg,#ffb454,#25c5a8); }
+        .settings-link-box { display:flex; gap:7px; margin-top:10px; }
+        .settings-link-box input { min-width:0; width:100%; padding:9px; border-radius:9px; border:1px solid #3a4a67; background:#0e1623; color:#dce7fb; direction:ltr; font-size:.7rem; }
+        .settings-link-box button { flex:0 0 auto; border:0; border-radius:9px; padding:8px 10px; background:#2d466c; color:#fff; cursor:pointer; }
+        .streak-meter { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; padding:12px; border-radius:12px; background:rgba(255,180,84,.1); border:1px solid rgba(255,180,84,.35); }
+        .streak-number { color:#ffd477; font-size:1.6rem; font-weight:900; }
+        .promoter-badge { display:inline-flex; align-items:center; justify-content:center; width:19px; height:19px; margin-right:3px; border-radius:50%; background:linear-gradient(135deg,#ff8a3d,#e6438a); color:#fff; font-size:.72rem; vertical-align:middle; box-shadow:0 1px 6px rgba(238,75,127,.5); }
+        .profile-referral-card { margin-top:16px; padding:13px; border:1px solid #3d5274; border-radius:14px; background:linear-gradient(135deg,rgba(231,107,65,.12),rgba(91,140,255,.1)); }
+        .profile-referral-card h4 { margin:0; color:#fff; font-size:.88rem; }
+        .profile-referral-card p { color:#aebbd1; font-size:.75rem; line-height:1.6; margin:6px 0 0; }
         #create-room-modal-overlay { position:fixed; inset:0; z-index:4700; display:none; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; background:rgba(5,8,15,.8); backdrop-filter:blur(6px); }
         .create-room-modal { width:min(92vw,440px); background:linear-gradient(160deg,#202a40,#111722); border:1px solid color-mix(in srgb,var(--main-color) 70%,#fff); border-radius:18px; padding:20px; box-shadow:0 24px 56px rgba(0,0,0,.55); text-align:right; }
         .create-room-modal h3 { color:#fff; margin:0 0 7px; font-size:1.2rem; }
@@ -974,23 +990,50 @@
     <div id="theme-modal-overlay" onclick="closeThemeModal()">
         <div class="custom-modal settings-modal-card" onclick="event.stopPropagation()" style="width:min(92vw,380px); text-align:right;">
             <div style="color:var(--main-color); font-weight:bold;">⚙️ الإعدادات</div>
+            <div class="site-settings-tabs" role="tablist" aria-label="أقسام إعدادات الموقع">
+                <button type="button" class="site-settings-tab active" data-settings-tab="general" onclick="showSettingsTab('general')">⚙️ عام</button>
+                <button type="button" class="site-settings-tab" data-settings-tab="tasks" onclick="showSettingsTab('tasks')">🎯 المهام</button>
+                <button type="button" class="site-settings-tab" data-settings-tab="streak" onclick="showSettingsTab('streak')">🔥 السلسلة</button>
+                <button type="button" class="site-settings-tab" data-settings-tab="leaderboard" onclick="showSettingsTab('leaderboard')">🏆 الترتيب</button>
+                <button type="button" class="site-settings-tab" data-settings-tab="referral" onclick="showSettingsTab('referral')">📣 الدعوات</button>
+                <button type="button" class="site-settings-tab" data-settings-tab="weekly" onclick="showSettingsTab('weekly')">🌟 الأسبوعي</button>
+            </div>
+            <div class="settings-tab-panel" data-settings-view="general">
             <div class="quick-settings-actions">
                 <button type="button" onclick="toggleSiteFullscreen()">⛶ ملء الشاشة</button>
                 <button type="button" onclick="openDailyTasksPanel()">🎯 المهام اليومية <span id="daily-tasks-dot" class="top-red-dot"></span></button>
                 <button type="button" onclick="openDailyLeaderboard()">🏆 لوحة الترتيب</button>
             </div>
-            <div id="settings-tasks-view" class="settings-extra-view" hidden>
+            </div>
+            <div id="settings-tasks-view" class="settings-extra-view" data-settings-view="tasks" hidden>
                 <div class="settings-extra-heading"><span>🎯 تحديات اليوم</span><button type="button" class="settings-view-back" onclick="hideSettingsExtraViews()">رجوع</button></div>
                 <div class="settings-extra-note">أنجز المهام، ثم استلم مكافأة كل مهمة منفردة. تتجدد المهام كل يوم.</div>
                 <div id="settings-tasks-summary" class="tasks-summary-card"><div><strong id="settings-tasks-completed">0/6</strong><br><span>مهام مكتملة</span></div><div style="text-align:left"><strong id="settings-tasks-earned">0</strong><br><span>عملة مستلمة اليوم</span></div></div>
                 <div id="settings-tasks-list"></div>
             </div>
-            <div id="settings-leaderboard-view" class="settings-extra-view" hidden>
+            <div id="settings-leaderboard-view" class="settings-extra-view" data-settings-view="leaderboard" hidden>
                 <div class="settings-extra-heading"><span>🏆 أبطال النشاط</span><button type="button" class="settings-view-back" onclick="hideSettingsExtraViews()">رجوع</button></div>
                 <div class="settings-extra-note">ترتيب المستخدمين حسب إجمالي عملات المهام التي استلموها.</div>
                 <div id="settings-leaderboard-list" class="leaderboard-list"><div class="section-loading">جاري تحميل الترتيب...</div></div>
             </div>
-            <div class="notification-sound-settings">
+            <div id="settings-streak-view" class="settings-extra-view" data-settings-view="streak" hidden>
+                <div class="settings-extra-heading"><span>🔥 سلسلة الدخول المتتالية</span><button type="button" class="settings-view-back" onclick="showSettingsTab('general')">رجوع</button></div>
+                <div class="settings-extra-note">ادخل كل يوم وحافظ على السلسلة لتحصل على مكافآت أكبر.</div>
+                <div class="streak-meter"><div><div style="color:#fff;font-weight:800">السلسلة الحالية</div><div class="settings-extra-note">أفضل سلسلة: <span id="settings-best-streak">0</span> يوم</div></div><div class="streak-number" id="settings-current-streak">0</div></div>
+                <div id="settings-streak-reward" class="settings-reward-card"><h4>مكافأة الدخول القادمة</h4><p>استمر في الدخول يوميًا لتحصل على مكافأة السلسلة.</p></div>
+            </div>
+            <div id="settings-referral-view" class="settings-extra-view" data-settings-view="referral" hidden>
+                <div class="settings-extra-heading"><span>📣 ادعُ أصدقاءك</span><button type="button" class="settings-view-back" onclick="showSettingsTab('general')">رجوع</button></div>
+                <div class="settings-extra-note">أرسل رابطك. عند تسجيل المدعو تحصلان على 75 عملة، وتحصل أنت على شارة مروج.</div>
+                <div class="settings-link-box"><input id="profile-referral-link" readonly><button type="button" onclick="copyReferralLink()">نسخ</button></div>
+                <div id="settings-referral-stats" class="settings-reward-card"><h4>إحصائيات الدعوات</h4><p>جاري التحميل...</p></div>
+            </div>
+            <div id="settings-weekly-view" class="settings-extra-view" data-settings-view="weekly" hidden>
+                <div class="settings-extra-heading"><span>🌟 غرف الأسبوع</span><button type="button" class="settings-view-back" onclick="showSettingsTab('general')">رجوع</button></div>
+                <div class="settings-extra-note">أكثر الغرف نشاطًا تدخل ترتيب الجوائز الأسبوعية: 150، 100، ثم 75 عملة لأصحاب المراكز الثلاثة الأولى.</div>
+                <div id="settings-weekly-room-list" class="leaderboard-list"><div class="section-loading">جاري تحميل نشاط الغرف...</div></div>
+            </div>
+            <div class="notification-sound-settings" data-settings-view="general">
                 <div style="color:#d8dfef; font-size:.84rem; font-weight:bold; margin-top:14px;">🔊 صوت الإشعارات</div>
                 <label style="display:flex; align-items:center; gap:8px; color:#bfcbe0; font-size:.8rem; margin-top:8px;"><input id="notification-sound-enabled" type="checkbox" checked onchange="saveNotificationSoundSettings()"> تشغيل صوت الإشعارات</label>
                 <label style="display:block; color:#bfcbe0; font-size:.78rem; margin-top:8px;">مستوى الصوت <span id="notification-sound-volume-label">70%</span><input id="notification-sound-volume" type="range" min="0" max="100" value="70" oninput="saveNotificationSoundSettings()" style="width:100%;"></label>
@@ -999,6 +1042,7 @@
                 <div id="notification-sound-custom-status" style="color:#8fa4c4; font-size:.72rem; margin-top:4px;">يمكنك اختيار ملف صوتي خاص بك.</div>
                 <button type="button" onclick="testNotificationSound()" style="width:100%; margin-top:8px; padding:8px; background:#243653; color:#fff; border:1px solid #3e5c8d; border-radius:8px; cursor:pointer;">▶️ تجربة الصوت</button>
             </div>
+            <div data-settings-view="general">
             <div style="color:#bbb; font-size:0.85rem; margin-top:6px;">اختار ثيم جاهز أو ارجع للوضع الافتراضي.</div>
             <div id="theme-grid" class="theme-grid"></div>
             <div style="margin-top:10px;">
@@ -1011,6 +1055,7 @@
             <button type="button" class="data-usage-open-btn" onclick="openDataUsageModal()">📊 استهلاك البيانات</button>
             <button onclick="resetTheme()" style="width:100%; padding:10px; margin-top:12px; background:#333; color:#fff; border:none; border-radius:8px; cursor:pointer;">إرجاع اللون الافتراضي</button>
             <button onclick="closeThemeModal()" style="width:100%; padding:10px; margin-top:8px; background:var(--main-color); color:#111; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">تم</button>
+            </div>
         </div>
     </div>
 
@@ -1229,8 +1274,10 @@
                     <div class="profile-quick-actions">
                         <button type="button" class="profile-quick-action primary" onclick="switchProfileTab('studio')">🎬 استعراض الجالري</button>
                         <button id="profile-overview-edit-btn" type="button" class="profile-quick-action" onclick="switchProfileTab('edit')">✏️ تعديل الملف</button>
+                        <button id="profile-help-new-user-btn" type="button" class="profile-quick-action" onclick="helpNewUserFromProfile()" style="display:none;">🤝 ساعد مستخدمًا جديدًا</button>
                     </div>
                 </div>
+                <div id="profile-referral-card" class="profile-referral-card" style="display:none;"><h4>📣 رابط دعوتك</h4><p>كل شخص يسجل من رابطك يمنحكما 75 عملة، وتحصل على شارة المروج.</p><div class="settings-link-box"><input id="profile-referral-link-inline" readonly><button type="button" onclick="copyReferralLink()">نسخ الرابط</button></div></div>
             </div>
             <div id="profile-tab-studio" class="profile-tab-panel">
                 <div class="profile-section-card">
@@ -1971,6 +2018,8 @@
 
     function recordDailyMessageSent() {
         dailyTasksState.messagesSent = Number(dailyTasksState.messagesSent || 0) + 1;
+        recordFirstMessageReward();
+        recordRoomActivity();
         if (currentRoom === DAILY_TASKS_PUBLIC_ROOM) dailyTasksState.publicMessages = Number(dailyTasksState.publicMessages || 0) + 1;
         saveDailyTasksState(); syncDailyTasksToDb(); updateDailyTasksUI();
     }
@@ -2010,22 +2059,17 @@
         }
     }
 
-    function hideSettingsExtraViews() {
-        document.getElementById('settings-tasks-view')?.setAttribute('hidden', '');
-        document.getElementById('settings-leaderboard-view')?.setAttribute('hidden', '');
-    }
+    function hideSettingsExtraViews() { document.querySelectorAll('[data-settings-view]').forEach(v => { v.hidden = true; }); document.querySelectorAll('.site-settings-tab').forEach(b => b.classList.remove('active')); }
     function openDailyTasksPanel() {
         closeDailyTasksPanel();
         openThemeModal();
-        hideSettingsExtraViews();
-        document.getElementById('settings-tasks-view')?.removeAttribute('hidden');
+        showSettingsTab('tasks');
         updateDailyTasksUI();
     }
     function openDailyLeaderboard() {
         openThemeModal();
-        hideSettingsExtraViews();
+        showSettingsTab('leaderboard');
         const view = document.getElementById('settings-leaderboard-view');
-        view?.removeAttribute('hidden');
         const list = document.getElementById('settings-leaderboard-list');
         if (!list || !db) return;
         list.innerHTML = '<div class="section-loading">جاري تحميل الترتيب...</div>';
@@ -2278,6 +2322,7 @@
             if (ts < startedAt - 5000) return;
             if (h.type === 'deposit') addNotification({ text:`تمت إضافة ${h.coins || 0} نقطة لحسابك من حزمة ${h.itemName || ((h.coins || 0) + ' عملة')}.`, image:h.itemImage || '50.png', timestamp:ts });
             if (h.type === 'daily_reward' || h.type === 'daily_task_reward') addNotification({ text:`مبروك! تمت إضافة ${h.coins || 0} عملة إلى رصيدك من المهام اليومية.`, image:h.itemImage || DAILY_TASKS_REWARD_IMAGE, category:'daily_task', taskKey:h.taskKey || '', timestamp:ts, sourceId:`wallet-${h.taskKey || 'daily'}-${ts}` });
+            if (['engagement_reward','referral_reward','active_room_reward','weekly_room_reward'].includes(h.type)) addNotification({ text:`تمت إضافة ${h.coins || 0} عملة إلى رصيدك: ${h.itemName || 'مكافأة جديدة'}.`, image:DAILY_TASKS_REWARD_IMAGE, category:'daily_task', timestamp:ts, sourceId:`wallet-${h.type}-${ts}` });
             if (h.type === 'friend_gift') addNotification({ text:buildFriendGiftNotificationText(h), image:h.itemImage || (h.giftType === 'coins' ? '50.png' : VERIFICATION_NOTIFICATION_IMAGE), timestamp:ts, senderId:h.status === 'received' ? h.from : h.to });
         };
         walletHistoryRef.on('child_added', walletHistoryCb);
@@ -2295,6 +2340,8 @@
     const PROFILE_STUDIO_BASE_LIMIT = 4;
     const PROFILE_STUDIO_PLANS = { weekly: { limit: 5, keepOnExpire: 4, label: 'توثيق أسبوعي' }, monthly: { limit: 6, keepOnExpire: 4, label: 'توثيق شهري' }, yearly: { limit: 8, keepOnExpire: 4, label: 'توثيق سنوي' } };
     let currentRoom = "", currentUser = "", userId = "", replyingTo = null;
+    let viewedProfileUserId = "";
+    let viewedProfileSnapshot = {};
     let myProfileSnapshot = {};
     let currentModalData = {};
     let pendingDeleteFriendId = null;
@@ -2946,6 +2993,7 @@
     }
 
     function openThemeModal() {
+        showSettingsTab('general');
         renderThemePicker();
         document.getElementById('theme-modal-overlay').style.display = 'flex';
     }
@@ -4833,6 +4881,13 @@
             startWalletBalanceListener();
             startWalletHistoryListener();
             startDailyTasksTracker();
+            // تشغيل مكافآت التفاعل بعد استقرار الحضور، بدون لمس اتصال WebSocket.
+            setTimeout(() => {
+                if (firebase.auth().currentUser?.uid !== userId) return;
+                recordDailyStreak();
+                processReferralAfterLogin();
+                checkWeeklyRoomRewards();
+            }, 2500);
             hideGlobalLoading();
             setTimeout(() => window.startChatGuidedTour?.(), 700);
         } else {
@@ -5773,7 +5828,9 @@
         });
     }
 
-    function openProfileModal(data = {}, isMine = false) {
+    function openProfileModal(data = {}, isMine = false, profileUid = "") {
+        viewedProfileUserId = String(profileUid || data.uid || data.userId || "");
+        viewedProfileSnapshot = data || {};
         const overlay = document.getElementById('profile-modal-overlay');
         if (!overlay) return;
         const name = (data.name || 'مستخدم').trim();
@@ -5821,6 +5878,11 @@
         // تغيير الصور يتم بالضغط المباشر على الغلاف أو صورة البروفايل.
         document.getElementById('profile-friends-count').innerText = `الأصدقاء: ${Object.keys((data && data.friends) || {}).length}`;
         document.getElementById('profile-current-room-chip').innerText = `الغرفة: ${data.currentRoom || '—'}`;
+        const helpBtn = document.getElementById('profile-help-new-user-btn');
+        if (helpBtn) helpBtn.style.display = !isMine && Number(data.joinedAt || 0) > Date.now() - (7 * 86400000) ? 'block' : 'none';
+        const referralCard = document.getElementById('profile-referral-card');
+        if (referralCard) referralCard.style.display = isMine ? 'block' : 'none';
+        if (isMine) refreshReferralLinkFields();
         renderProfileLevel(data);
         if (bioPreview) bioPreview.innerText = (data.bio || '').trim() || 'لا توجد نبذة بعد.';
 
@@ -5837,7 +5899,11 @@
         } else {
             convertBtn.style.display = 'none';
             linkGoogleBtn.style.display = (isMine && currentProvider === 'password') ? 'block' : 'none';
-            document.getElementById('profile-badge').innerHTML = isProfileVerified(data) ? '<img src="verified.png" class="verified-badge-img" alt="verified"> حساب موثق' : '';
+            const profileBadges = [];
+            if (isProfileVerified(data)) profileBadges.push('<img src="verified.png" class="verified-badge-img" alt="verified"> حساب موثق');
+            if (isProfilePromoter(data)) profileBadges.push('<span class="promoter-badge" title="مروج">📣</span> مروج');
+            document.getElementById('profile-badge').innerHTML = profileBadges.join(' <span style="color:#6c7890">•</span> ') || '';
+
         }
 
         renderProfileStudio(data, isMine);
@@ -5865,13 +5931,82 @@
 
     function openMyProfile() {
         if (!userId) return;
-        db.ref(`users/${userId}`).once('value').then(s => openProfileModal(s.val() || {}, true));
+        db.ref(`users/${userId}`).once('value').then(s => openProfileModal(s.val() || {}, true, userId));
     }
 
     function openFriendProfile(friendId) {
         if (!friendId) return;
-        db.ref(`users/${friendId}`).once('value').then(s => openProfileModal(s.val() || {}, false));
+        db.ref(`users/${friendId}`).once('value').then(s => openProfileModal(s.val() || {}, false, friendId));
     }
+
+    function currentEngagementDay() { return new Date().toISOString().slice(0, 10); }
+    function getWeekKey(date = new Date()) {
+        const d = new Date(date); d.setHours(0,0,0,0);
+        const day = (d.getDay() + 6) % 7; d.setDate(d.getDate() - day);
+        return d.toISOString().slice(0, 10);
+    }
+    function engagementStorageKey() { return `zeweil_engagement_${userId}_${currentEngagementDay()}`; }
+    function loadEngagementState() { try { return JSON.parse(localStorage.getItem(engagementStorageKey()) || '{}') || {}; } catch { return {}; } }
+    function saveEngagementState(state) { localStorage.setItem(engagementStorageKey(), JSON.stringify(state)); }
+    function claimEngagementReward(key, coins, title, extra = {}) {
+        if (!userId) return Promise.resolve(false);
+        const state = loadEngagementState(); if (state[key]) return Promise.resolve(false);
+        state[key] = true; saveEngagementState(state);
+        const rewardId = `engagement_${currentEngagementDay()}_${key}`;
+        return db.ref().update({
+            [`users/${userId}/wallet/zCoins`]: firebase.database.ServerValue.increment(coins),
+            [`users/${userId}/walletHistory/${rewardId}`]: { type:'engagement_reward', rewardKey:key, coins, itemName:title, status:'approved', createdAt:firebase.database.ServerValue.TIMESTAMP, ...extra }
+        }).then(() => { addNotification({ text:`مبروك! حصلت على ${coins} عملة بسبب ${title}.`, image:DAILY_TASKS_REWARD_IMAGE, category:'daily_task', sourceId:`engagement-notify-${rewardId}` }); return true; }).catch(() => false);
+    }
+    function recordFirstMessageReward() {
+        if (!userId) return Promise.resolve(false);
+        return db.ref(`users/${userId}/engagementRewards/firstMessage`).transaction(current => current == null ? true : undefined).then(result => {
+            if (!result.committed) return false;
+            return db.ref().update({
+                [`users/${userId}/wallet/zCoins`]: firebase.database.ServerValue.increment(25),
+                [`users/${userId}/walletHistory/engagement_first_message`]: { type:'engagement_reward', rewardKey:'firstMessage', coins:25, itemName:'إرسال أول رسالة', status:'approved', createdAt:firebase.database.ServerValue.TIMESTAMP }
+            }).then(() => { addNotification({ text:'مبروك! حصلت على 25 عملة بسبب إرسال أول رسالة.', image:DAILY_TASKS_REWARD_IMAGE, category:'daily_task', sourceId:'engagement-notify-first-message' }); return true; });
+        }).catch(() => false);
+    }
+    function recordDailyStreak() {
+        if (!userId) return;
+        const today=currentEngagementDay(), state=loadEngagementState();
+        const last=String(state.lastStreakDay || ''), yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
+        if (last === today) return;
+        const streak = last === yesterday ? Number(state.streak || 0) + 1 : 1;
+        state.lastStreakDay=today; state.streak=streak; state.bestStreak=Math.max(Number(state.bestStreak||0),streak); saveEngagementState(state);
+        const reward = streak >= 7 ? 50 : streak >= 3 ? 25 : 10;
+        claimEngagementReward(`streak_${today}`, reward, `سلسلة دخول ${streak} يوم`).then(() => {
+            db.ref(`users/${userId}/engagement`).update({ currentStreak:streak, bestStreak:state.bestStreak, lastActiveDay:today }).catch(() => {}); renderStreakUI();
+        });
+    }
+    function renderStreakUI() {
+        const state=loadEngagementState(), streak=Number(state.streak||0), best=Number(state.bestStreak||0);
+        const current=document.getElementById('settings-current-streak'), bestEl=document.getElementById('settings-best-streak'), reward=document.getElementById('settings-streak-reward');
+        if (current) current.textContent=streak; if (bestEl) bestEl.textContent=best;
+        if (reward) reward.innerHTML=`<h4>المكافأة القادمة</h4><p>اليوم ${streak + 1}: ${streak + 1 >= 7 ? '50' : streak + 1 >= 3 ? '25' : '10'} عملة. عند 7 أيام متتالية تحصل على مكافأة السلسلة الكبرى.</p>`;
+    }
+    function getReferralLink() { return `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(userId || '')}`; }
+    function refreshReferralLinkFields() { const link=getReferralLink(); ['profile-referral-link','profile-referral-link-inline'].forEach(id => { const el=document.getElementById(id); if(el) el.value=link; }); const stats=document.getElementById('settings-referral-stats'); if(stats && userId) db.ref(`users/${userId}/referralStats`).once('value').then(s=>{const v=s.val()||{}; stats.innerHTML=`<h4>إحصائيات الدعوات</h4><p>عدد المدعوين: ${Number(v.count||0)} — إجمالي المكافآت: ${Number(v.totalCoins||0)} عملة</p>`;}); }
+    function copyReferralLink() { const link=getReferralLink(); navigator.clipboard?.writeText(link).then(()=>alert('تم نسخ رابط الدعوة ✅')).catch(()=>{ const el=document.getElementById('profile-referral-link'); el?.select(); document.execCommand('copy'); alert('تم نسخ رابط الدعوة ✅'); }); }
+    function processReferralAfterLogin() {
+        if (!userId) return; const ref=new URLSearchParams(location.search).get('ref');
+        if (!ref || ref === userId || localStorage.getItem(`referral_done_${userId}`)) return;
+        db.ref(`users/${ref}`).once('value').then(snap => { if(!snap.exists()) return; const inviter=snap.val()||{}; const now=Date.now(); const updates={
+            [`users/${ref}/wallet/zCoins`]:firebase.database.ServerValue.increment(75), [`users/${ref}/walletHistory/referral_${userId}`]:{type:'referral_reward',coins:75,itemName:'مكافأة دعوة صديق',referredUserId:userId,createdAt:firebase.database.ServerValue.TIMESTAMP,status:'approved'}, [`users/${ref}/referralStats/count`]:firebase.database.ServerValue.increment(1), [`users/${ref}/referralStats/totalCoins`]:firebase.database.ServerValue.increment(75), [`users/${ref}/isPromoter`]:true,
+            [`users/${userId}/wallet/zCoins`]:firebase.database.ServerValue.increment(75), [`users/${userId}/walletHistory/referral_bonus`]:{type:'referral_reward',coins:75,itemName:'مكافأة التسجيل بدعوة',inviterId:ref,createdAt:firebase.database.ServerValue.TIMESTAMP,status:'approved'}, [`users/${userId}/referredBy`]:ref, [`users/${userId}/referralJoinedAt`]:now};
+            return db.ref().update(updates).then(()=>{localStorage.setItem(`referral_done_${userId}`,'1');});
+        }).catch(()=>{});
+    }
+    function helpNewUserFromProfile() { const joined=Number(viewedProfileSnapshot.joinedAt||0); if(!viewedProfileUserId || viewedProfileUserId===userId || joined < Date.now()-7*86400000) return alert('هذا المستخدم ليس ضمن فترة المستخدمين الجدد.'); claimEngagementReward(`help_${viewedProfileUserId}`, 40, 'مساعدة مستخدم جديد', { helpedUserId:viewedProfileUserId }); }
+    function recordRoomActivity() {
+        if (!currentRoom || !userId) return; const week=getWeekKey(); const ref=db.ref(`rooms/${currentRoom}/weeklyActivity/${week}`);
+        ref.update({ messages:firebase.database.ServerValue.increment(1), [`users/${userId}`]:true, lastActiveAt:firebase.database.ServerValue.TIMESTAMP }).then(()=>maybeRewardActiveRoom(currentRoom,week)).catch(()=>{});
+    }
+    function maybeRewardActiveRoom(room, week) { db.ref(`rooms/${room}`).once('value').then(s=>{const v=s.val()||{}, a=v.weeklyActivity?.[week]||{}; if(Number(a.messages||0)<20 || Object.keys(a.users||{}).length<3 || a.creatorRewarded || !v.createdBy) return; return db.ref(`rooms/${room}/weeklyActivity/${week}/creatorRewarded`).set(true).then(()=>db.ref().update({[`users/${v.createdBy}/wallet/zCoins`]:firebase.database.ServerValue.increment(50),[`users/${v.createdBy}/walletHistory/active_room_${week}_${encodeURIComponent(room)}`]:{type:'active_room_reward',coins:50,itemName:'مكافأة إنشاء غرفة نشطة',room,createdAt:firebase.database.ServerValue.TIMESTAMP,status:'approved'}}));}).catch(()=>{}); }
+    function renderWeeklyRooms() { const list=document.getElementById('settings-weekly-room-list'); if(!list) return; const week=getWeekKey(); db.ref('rooms').once('value').then(s=>{const rows=Object.entries(s.val()||{}).map(([room,v])=>({room,v:v||{},a:(v&&v.weeklyActivity&&v.weeklyActivity[week])||{}})).filter(x=>Number(x.a.messages||0)>0).sort((a,b)=>Number(b.a.messages||0)-Number(a.a.messages||0)).slice(0,10); list.innerHTML=rows.length?rows.map((x,i)=>`<div class="leaderboard-row"><div class="leaderboard-rank">${i<3?['🥇','🥈','🥉'][i]:`#${i+1}`}</div><div class="leaderboard-name">${escapeHTML(x.room)}</div><div class="leaderboard-score">${Number(x.a.messages||0)} رسالة<br><small>${Object.keys(x.a.users||{}).length} أعضاء</small></div></div>`).join(''):'<div class="section-loading">لم يبدأ نشاط الغرف هذا الأسبوع بعد.</div>';}).catch(()=>{list.innerHTML='<div class="section-loading">تعذر تحميل نشاط الغرف.</div>';}); }
+    function showSettingsTab(tab='general') { const allowed=['general','tasks','streak','leaderboard','referral','weekly']; const target=allowed.includes(tab)?tab:'general'; document.querySelectorAll('.site-settings-tab').forEach(b=>b.classList.toggle('active',b.dataset.settingsTab===target)); document.querySelectorAll('[data-settings-view]').forEach(v=>{v.hidden=v.dataset.settingsView!==target;}); if(target==='tasks') updateDailyTasksUI(); if(target==='streak') renderStreakUI(); if(target==='referral') refreshReferralLinkFields(); if(target==='weekly') renderWeeklyRooms(); }
+    function checkWeeklyRoomRewards() { const prev=getWeekKey(new Date(Date.now()-7*86400000)); db.ref('rooms').once('value').then(s=>{const rows=Object.entries(s.val()||{}).map(([room,v])=>({room,v:v||{},a:(v&&v.weeklyActivity&&v.weeklyActivity[prev])||{}})).filter(x=>x.v.createdBy&&Number(x.a.messages||0)>0).sort((a,b)=>Number(b.a.messages||0)-Number(a.a.messages||0)).slice(0,3); const prizes=[150,100,75]; const updates={}; rows.forEach((x,i)=>{if(!x.a.weeklyRewarded){updates[`rooms/${x.room}/weeklyActivity/${prev}/weeklyRewarded`]=true; updates[`users/${x.v.createdBy}/wallet/zCoins`]=firebase.database.ServerValue.increment(prizes[i]); updates[`users/${x.v.createdBy}/walletHistory/weekly_room_${prev}_${i}`]={type:'weekly_room_reward',coins:prizes[i],itemName:`جائزة الغرفة النشطة - المركز ${i+1}`,room:x.room,createdAt:firebase.database.ServerValue.TIMESTAMP,status:'approved'};}}); if(Object.keys(updates).length) return db.ref().update(updates);}).catch(()=>{}); }
 
     function getCachedUserProfileData(targetUserId = '') {
         if (!targetUserId) return null;
@@ -5893,10 +6028,13 @@
             name: currentUser,
             ...(profileImage ? { profileImage } : {}),
             ...(isProfileVerified(getCachedUserProfileData(userId) || {}) ? { isVerified: true, verifiedUntil: (getCachedUserProfileData(userId) || {}).verifiedUntil || 0 } : {}),
+            ...(isProfilePromoter(getCachedUserProfileData(userId) || {}) ? { isPromoter: true } : {}),
             ...(getProfileNameColor(getCachedUserProfileData(userId) || {}) !== 'inherit' ? { appearance: { nameColor: getProfileNameColor(getCachedUserProfileData(userId) || {}) } } : {}),
             ...extra
         };
     }
+
+    function isProfilePromoter(data = {}) { return data?.isPromoter === true || data?.promoterBadge === true; }
 
     function isProfileVerified(data = {}) {
         if (!data || !data.isVerified) return false;
@@ -7516,6 +7654,7 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
         const safeName = escapeHTML(senderName);
         const senderNameColor = escapeHTML(getProfileNameColor(displayProfile));
         const verifiedBadge = isProfileVerified(displayProfile) ? '<img src="verified.png" class="verified-badge-img" alt="verified">' : '';
+        const promoterBadge = isProfilePromoter(displayProfile) ? '<span class="promoter-badge" title="مروج">📣</span>' : '';
         const friendBadge = !isMine && isFriendUser(data.userId || '') ? '<span class="friend-badge">صديق</span>' : '';
         const rawMessage = data.message || '';
         const safeMessage = escapeHTML(rawMessage);
@@ -7528,7 +7667,7 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
         const safeGifUrl = escapeHTML(rawMessage);
         const editedTag = data.editedAt ? ' <span style="font-size:0.75em; color:#bbb;">(تم التعديل)</span>' : '';
         const avatarMarkup = createMessageAvatarMarkup(senderName, getMessageProfileImage(data));
-        let content = `<div class="message-header">${avatarMarkup}<div class="message-sender-meta"><div class="message-sender-name" style="--sender-name-color:${senderNameColor}"><span class="sender-name-text">${safeName}</span>${verifiedBadge}${friendBadge}${editedTag}</div></div></div>`;
+        let content = `<div class="message-header">${avatarMarkup}<div class="message-sender-meta"><div class="message-sender-name" style="--sender-name-color:${senderNameColor}"><span class="sender-name-text">${safeName}</span>${verifiedBadge}${promoterBadge}${friendBadge}${editedTag}</div></div></div>`;
         if (data.replyTo) {
             content += renderReplyPreviewMarkup(data.replyTo);
         }
