@@ -7,8 +7,6 @@
     const WEB_VAPID_KEY = window.ZEWEIL_FCM_VAPID_KEY || 'BGiwsiyfFT9MtyTjEqa2xQYD5AcV8bsyjNV9Repk2tPP49SwyXj5J-Ssas2HlSwu8U5_WAlqNERvw6GUGf-s1_I';
     let socket = null;
     let reconnectTimer = null;
-    let connectPromise = null;
-    let relayUserId = '';
     let nativePushReady = false;
     let webMessaging = null;
 
@@ -130,50 +128,28 @@
         if (!supported() || !RELAY_URL) return;
         const user = firebase.auth().currentUser;
         if (!user) return;
-        if (relayUserId === user.uid && socket && [WebSocket.OPEN, WebSocket.CONNECTING].includes(socket.readyState)) return;
-        if (connectPromise) return connectPromise;
-        if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
-
-        connectPromise = (async () => {
-            await registerAndroidPush();
-            startWebForegroundListener();
-            ensureWebPushButton();
-            if (webSupported() && Notification.permission === 'granted') {
-                enableWebPush().catch(error => console.warn('Web push token refresh failed', error));
-            }
-            const profile = await firebase.database().ref(`users/${user.uid}`).once('value');
-            const profileData = profile.val() || {};
-            const friendsSnapshot = await firebase.database().ref(`users/${user.uid}/friends`).once('value');
-            const friendIdSet = new Set(Object.keys(friendsSnapshot.val() || {}));
-            if (typeof window.getZeweilFriendIds === 'function') {
-                window.getZeweilFriendIds().forEach(friendId => friendIdSet.add(friendId));
-            }
-            const friendIds = [...friendIdSet];
-            if (firebase.auth().currentUser?.uid !== user.uid) return;
-            await Promise.all(friendIds.map(friendId => firebase.database().ref(`users/${user.uid}/friends/${friendId}`).set(true)));
-            if (firebase.auth().currentUser?.uid !== user.uid) return;
-
-            try { socket?.close(); } catch (_) {}
-            const ws = new WebSocket(RELAY_URL);
-            socket = ws;
-            relayUserId = user.uid;
-            ws.addEventListener('open', () => {
-                if (socket === ws && firebase.auth().currentUser?.uid === user.uid) {
-                    ws.send(JSON.stringify({ userId: user.uid, senderName: profileData.name || profileData.displayName || 'صديقك', friendIds }));
-                }
-            });
-            ws.addEventListener('message', event => {
-                try { const data = JSON.parse(event.data || '{}'); if (data.type === 'friend_online' && data.senderId) notifyFriendOnline(data.senderId, data.senderName || 'صديقك'); } catch (_) {}
-            });
-            ws.addEventListener('close', () => {
-                if (socket !== ws) return;
-                socket = null;
-                if (firebase.auth().currentUser?.uid !== user.uid) return;
-                if (reconnectTimer) clearTimeout(reconnectTimer);
-                reconnectTimer = setTimeout(() => connect().catch(() => {}), 5000);
-            });
-        })().catch(error => console.warn('Cloudflare online relay failed', error)).finally(() => { connectPromise = null; });
-        return connectPromise;
+        await registerAndroidPush();
+        startWebForegroundListener();
+        ensureWebPushButton();
+        if (webSupported() && Notification.permission === 'granted') {
+            enableWebPush().catch(error => console.warn('Web push token refresh failed', error));
+        }
+        const profile = await firebase.database().ref(`users/${user.uid}`).once('value');
+        const profileData = profile.val() || {};
+        const friendsSnapshot = await firebase.database().ref(`users/${user.uid}/friends`).once('value');
+        const friendIdSet = new Set(Object.keys(friendsSnapshot.val() || {}));
+        if (typeof window.getZeweilFriendIds === 'function') {
+            window.getZeweilFriendIds().forEach(friendId => friendIdSet.add(friendId));
+        }
+        const friendIds = [...friendIdSet];
+        await Promise.all(friendIds.map(friendId => firebase.database().ref(`users/${user.uid}/friends/${friendId}`).set(true)));
+        try { socket?.close(); } catch (_) {}
+        socket = new WebSocket(RELAY_URL);
+        socket.addEventListener('open', () => socket.send(JSON.stringify({ userId: user.uid, senderName: profileData.name || profileData.displayName || 'صديقك', friendIds })));
+        socket.addEventListener('message', event => {
+            try { const data = JSON.parse(event.data || '{}'); if (data.type === 'friend_online' && data.senderId) notifyFriendOnline(data.senderId, data.senderName || 'صديقك'); } catch (_) {}
+        });
+        socket.addEventListener('close', () => { if (reconnectTimer) clearTimeout(reconnectTimer); reconnectTimer = setTimeout(() => connect().catch(() => {}), 5000); });
     }
 
     function initForSignedInUser() {
