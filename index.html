@@ -815,6 +815,8 @@
         .ai-acc > summary::-webkit-details-marker { display:none; }
         .ai-acc[open] > summary { background:rgba(60,140,255,.14); }
         .ai-acc-body { padding:2px 12px 12px; }
+        .ai-toggle { display:flex; align-items:center; gap:8px; margin-top:10px; font-size:.82rem; color:#dbe5f7; cursor:pointer; }
+        .ai-toggle input { width:18px; height:18px; }
         .ai-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
         .ai-chip { padding:6px 10px; border-radius:999px; border:1px solid #33425d; background:#18222f; color:#c3d0e6; cursor:pointer; font-family:inherit; font-size:.76rem; font-weight:700; }
         .ai-chip.on { border-color:#6ec8ff; background:rgba(60,140,255,.28); color:#fff; box-shadow:0 0 0 2px rgba(110,200,255,.18); }
@@ -1222,9 +1224,19 @@
             <button id="modal-add-friend-btn" onclick="modalAddFriend()" style="width:100%; padding:12px; background:#333; color:white; border:none; border-radius:8px; cursor:pointer;">إرسال طلب صداقة</button>
             <button id="modal-view-profile-btn" onclick="modalViewProfile()" style="width:100%; padding:12px; margin-top:10px; background:#0b7dff; color:#fff; border:none; border-radius:8px; cursor:pointer; display:none;">عرض الملف الشخصي</button>
             <button id="modal-copy-btn" onclick="modalCopyMessage()" style="width:100%; padding:12px; margin-top:10px; background:#3c4c6a; color:#fff; border:none; border-radius:8px; font-weight:bold; cursor:pointer; display:none;">نسخ الرسالة</button>
+            <button id="modal-translate-btn" onclick="modalTranslateMessage()" style="width:100%; padding:12px; margin-top:10px; background:#2b6cb0; color:#fff; border:none; border-radius:8px; font-weight:bold; cursor:pointer; display:none;">🌐 ترجمة</button>
             <button id="modal-edit-btn" onclick="modalEditMessage()" style="width:100%; padding:12px; margin-top:10px; background:#ffb300; color:#111; border:none; border-radius:8px; font-weight:bold; cursor:pointer; display:none;">تعديل الرسالة</button>
             <button id="modal-delete-btn" onclick="modalDeleteMessage()" style="width:100%; padding:12px; margin-top:10px; background:#ff3333; color:#fff; border:none; border-radius:8px; font-weight:bold; cursor:pointer; display:none;">حذف الرسالة</button>
             <button onclick="closeCustomModal()" style="margin-top:15px; background:none; border:none; color:#ff4444; cursor:pointer; text-decoration:underline;">إلغاء</button>
+        </div>
+    </div>
+
+    <div id="ai-result-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:100000; align-items:center; justify-content:center; padding:16px;">
+        <div class="custom-modal" style="max-width:540px; width:100%; max-height:82vh; overflow:auto; text-align:right;">
+            <div id="ai-result-title" style="color:var(--main-color); font-weight:bold; margin-bottom:12px;"></div>
+            <div id="ai-result-body" style="white-space:pre-wrap; line-height:1.9; word-break:break-word; font-size:.92rem;"></div>
+            <button id="ai-result-publish" type="button" onclick="publishAiResultToRoom()" style="display:none; width:100%; padding:11px; margin-top:12px; background:var(--main-color); border:none; border-radius:8px; font-weight:bold; cursor:pointer;">📤 انشر في الغرفة</button>
+            <button type="button" onclick="closeAiResultModal()" style="width:100%; padding:11px; margin-top:10px; background:#3c4c6a; color:#fff; border:none; border-radius:8px; cursor:pointer;">إغلاق</button>
         </div>
     </div>
 
@@ -1604,6 +1616,7 @@
         <div id="record-status">● 0s</div>
         <div id="record-waveform" aria-hidden="true"></div>
         <textarea id="messageInput" maxlength="600" rows="1" placeholder="اكتب رسالة..."></textarea>
+        <button id="aiSummaryBtn" class="emoji-btn ai-ask-btn" onclick="askRoomAiSummary()" title="لخّص اللي فاتني" style="display:none;">📝</button>
         <button id="aiAskBtn" class="emoji-btn ai-ask-btn" onclick="askAiFromComposer()" title="اسأل المساعد الذكي" style="display:none;">🤖</button>
         <button id="sendBtn" onclick="sendMessage()">إرسال</button>
     </div>
@@ -2754,7 +2767,7 @@
         const text = String((m && m.message) || '');
         if (!m || m.isSystem || m.aiPay || !text || text.startsWith('data:') || /^https?:\/\//i.test(text)) return null;
         const isAi = m.userId === ROOM_AI_ID;
-        return { key, who: isAi ? 'المساعد' : (m.name || 'عضو'), text: text.slice(0, AI_MEMORY_MSG_CAP), isAi };
+        return { key, who: isAi ? 'المساعد' : (m.name || 'عضو'), text: text.slice(0, AI_MEMORY_MSG_CAP), isAi, ts: Number(m.timestamp) || 0 };
     }
 
     // بيختار أحدث الرسايل اللي تدخل في العدد المطلوب وميزانية الحروف: القريب كامل والأقدم مقصوص عشان يدخل أكتر
@@ -2873,6 +2886,8 @@
     function updateRoomAiComposerButton() {
         const btn = document.getElementById('aiAskBtn');
         if (btn) btn.style.display = roomAiState.ai ? '' : 'none';
+        const summaryBtn = document.getElementById('aiSummaryBtn');
+        if (summaryBtn) summaryBtn.style.display = roomAiState.ai && getRoomAiSettings().features.summary ? '' : 'none';
     }
     function askAiFromComposer() {
         const input = document.getElementById('messageInput');
@@ -3046,7 +3061,15 @@
             rentPrice,
             rentDays,
             dailyLimit,
-            contextMessages: clampInt(s.contextMessages, AI_CONTEXT_MIN, AI_CONTEXT_MAX, ROOM_AI_CONTEXT_MESSAGES)
+            contextMessages: clampInt(s.contextMessages, AI_CONTEXT_MIN, AI_CONTEXT_MAX, ROOM_AI_CONTEXT_MESSAGES),
+            features: {
+                summary: !(s.features && s.features.summary === false),
+                translate: !(s.features && s.features.translate === false),
+                welcome: !!(s.features && s.features.welcome === true),
+                moderation: !!(s.features && s.features.moderation === true),
+                modLevel: s.features && AI_MOD_LEVELS[s.features.modLevel] ? s.features.modLevel : 'gentle',
+                bannedWords: sanitizeAiText(s.features && s.features.bannedWords, 500)
+            }
         };
     }
 
@@ -3182,6 +3205,12 @@
                 ${aiField('طول الرد', aiChips('replyLength', AI_LENGTHS, st.replyLength))}
                 ${aiField('الإيموجي في الرد', aiChips('emojis', AI_EMOJI_LEVELS, st.emojis))}
                 <div class="room-ai-field"><label><input id="ai-set-mention" type="checkbox"${st.mentionAsker ? ' checked' : ''} style="width:auto;"> يبدأ الرد باسم اللي سأل</label></div>`)}
+            ${aiAcc('🛠️ مدير الغرفة (ميزات المساعد)', `<label class="ai-toggle"><input type="checkbox" id="ai-set-f-summary"${st.features.summary ? ' checked' : ''}> 📝 زرار "لخّص اللي فاتني" للأعضاء</label>
+                <label class="ai-toggle"><input type="checkbox" id="ai-set-f-translate"${st.features.translate ? ' checked' : ''}> 🌐 ترجمة أي رسالة بضغطة</label>
+                <label class="ai-toggle"><input type="checkbox" id="ai-set-f-welcome"${st.features.welcome ? ' checked' : ''}> 👋 ترحيب بالأعضاء الجدد (بيشتغل وانت أونلاين)</label>
+                <label class="ai-toggle"><input type="checkbox" id="ai-set-f-moderation"${st.features.moderation ? ' checked' : ''}> 🛡️ إشراف: تنبيه على الشتايم والسبام (بيشتغل وانت أونلاين)</label>
+                ${aiField('مستوى الإشراف', aiChips('modLevel', AI_MOD_LEVELS, st.features.modLevel))}
+                ${aiField('كلمات ممنوعة إضافية (افصل بينها بفاصلة)', `<textarea id="ai-set-banned" rows="2" maxlength="500" placeholder="كلمة1، كلمة2">${escapeHTML(st.features.bannedWords)}</textarea>`, 'الإشراف بيكتب تنبيه في الغرفة بس، مش بيمسح رسايل ولا بيطرد حد.')}`)}
             ${aiAcc('📚 الذاكرة (الرسايل اللي بيقراها للفهم)', `${aiField(`اكتب أي عدد من ${AI_CONTEXT_MIN} لحد ${AI_CONTEXT_MAX.toLocaleString('en-US')} (ده الحد الأقصى اللي المساعد ممكن يقراه)`, `<input id="ai-set-context" type="number" min="${AI_CONTEXT_MIN}" max="${AI_CONTEXT_MAX}" value="${st.contextMessages}" oninput="aiUpdateContextEstimate()"><div class="ai-chips" style="margin-top:6px;">${contextPresets}</div><div id="ai-ctx-estimate" class="ai-hint ai-est-${aiContextEstimate(st.contextMessages).level}">${aiContextEstimateText(st.contextMessages)}</div>`, 'المساعد بيقرا من الأحدث للأقدم: الرسايل القريبة كاملة، والأقدم بتتقصّر عشان يدخل أكتر. أول سؤال بيحمّل الرسايل من قاعدة البيانات (ممكن ياخد وقت ويستهلك من حصة Firebase)، وبعدها بتتخزن في الصفحة فالأسئلة التالية سريعة.')}`)}
             ${aiAcc('📝 التعليمات الخاصة', `${aiField(`تعليمات (حتى ${AI_INSTRUCTIONS_MAX} حرف)`, `<textarea id="ai-set-instructions" rows="8" maxlength="${AI_INSTRUCTIONS_MAX}" oninput="aiUpdateInstrCount()" placeholder="مثال: ساعد الأعضاء في المذاكرة فقط، وارفض أي موضوع تاني بأدب">${escapeHTML(st.instructions)}</textarea><div id="ai-instr-count" class="ai-hint">${st.instructions.length} / ${AI_INSTRUCTIONS_MAX}</div>`, 'التعليمات الطويلة بتتبعت مع كل سؤال وبتستهلك من الحصة. قواعد الأمان بتفضل أقوى من تعليماتك.')}`)}
             ${aiAcc('💰 الإيجار والحدود', `${aiField(`سعر الإيجار بالعملات (${AI_RENT_MIN} إلى ${AI_RENT_MAX})`, `<input id="ai-set-price" type="number" min="${AI_RENT_MIN}" max="${AI_RENT_MAX}" value="${st.rentPrice}">`)}
@@ -3198,6 +3227,8 @@
         const val = id => { const el = document.getElementById(id); return el ? el.value : ''; };
         const chip = (field, fallback) => { const el = document.querySelector(`.ai-chip.on[data-ai-field="${field}"]`); return el && el.dataset ? el.dataset.value : fallback; };
         const mention = document.getElementById('ai-set-mention');
+        const current = getRoomAiSettings();
+        const checked = (id, fallback) => { const el = document.getElementById(id); return el ? !!el.checked : fallback; };
         return {
             enabled: getRoomAiSettings().enabled,
             aiName: sanitizeAiText(val('ai-set-name'), 20),
@@ -3213,7 +3244,15 @@
             rentPrice: Number(val('ai-set-price')),
             rentDays: Number(val('ai-set-days')),
             dailyLimit: Number(val('ai-set-limit')),
-            contextMessages: Number(val('ai-set-context'))
+            contextMessages: Number(val('ai-set-context')),
+            features: {
+                summary: checked('ai-set-f-summary', current.features.summary),
+                translate: checked('ai-set-f-translate', current.features.translate),
+                welcome: checked('ai-set-f-welcome', current.features.welcome),
+                moderation: checked('ai-set-f-moderation', current.features.moderation),
+                modLevel: chip('modLevel', current.features.modLevel),
+                bannedWords: document.getElementById('ai-set-banned') ? val('ai-set-banned') : current.features.bannedWords
+            }
         };
     }
 
@@ -3353,6 +3392,233 @@
             .map((u, i) => `${i + 1}. ${escapeHTML(sanitizeAiText(u.name, 30) || 'عضو')} — ${Number(u.total) || 0} سؤال`).join('<br>');
         box.innerHTML = `<div class="room-ai-card">💰 إجمالي أرباحك: <b>${Number(ai.earned || 0)}</b> عملة<br>👥 المشتركين النشطين: <b>${activeSubs}</b><br>❓ أسئلة النهارده: <b>${todayTotal}</b><br>📈 إجمالي الأسئلة: <b>${allTotal}</b><br>🗓️ تاريخ الشراء: ${ai.boughtAt ? new Date(Number(ai.boughtAt)).toLocaleDateString('ar-EG') : '—'}</div>
             <div class="room-settings-section-note" style="margin-top:10px;">${top ? `أكتر الأعضاء استخداماً:<br>${top}` : 'لسه مفيش أسئلة.'}</div>`;
+    }
+
+    // ===== المساعد كمدير للغرفة: تلخيص / ترحيب / إشراف / ترجمة =====
+    const AI_MOD_LEVELS = { gentle: { label:'🙂 هادي (شتايم قوية بس)' }, strict: { label:'🛡️ صارم (شتايم + روابط + سبام + صراخ)' } };
+    const AI_BAD_WORDS = ['حمار', 'كلب', 'حيوان', 'غبي', 'احمق', 'زباله', 'وسخ', 'تافه', 'قذر', 'خرا', 'ابن الكلب', 'يلعن', 'لعنه', 'منيوك', 'شرموطه', 'عرص', 'متناك', 'خول', 'كسم', 'كس امك', 'fuck', 'shit', 'bitch', 'asshole', 'idiot', 'stupid', 'bastard', 'dick'];
+    const AI_WELCOME_TEMPLATES = {
+        friendly: (n, ai) => `أهلاً بيك يا ${n} في الغرفة 👋 أنا ${ai}، اكتب سؤالك واضغط 🤖 وأنا أساعدك.`,
+        formal: (n, ai) => `مرحباً بك يا ${n} في الغرفة. أنا ${ai}، ويسعدني مساعدتك عند الحاجة.`,
+        funny: (n, ai) => `${n} وصل!! 🎉 الغرفة نورت. أنا ${ai} لو عايز تضحك أو تسأل حاجة.`,
+        teacher: (n, ai) => `أهلاً يا ${n} 📚 أنا ${ai}، لو عندك أي سؤال أو درس محتاج شرح اسألني.`,
+        coach: (n, ai) => `يا أهلاً بيك يا ${n} 💪 أنا ${ai}، جاهز أساعدك توصل لهدفك.`,
+        expert: (n, ai) => `مرحباً ${n}. أنا ${ai}، متاح للإجابة عن أسئلتك بدقة.`,
+        short: (n, ai) => `أهلاً ${n} 👋`
+    };
+    const AI_WARN_COOLDOWN_MS = 45000;
+    const AI_WELCOME_COOLDOWN_MS = 20000;
+    let aiManagerRoom = '';
+    let aiManagerLastKey = '';
+    let aiManagerLastWelcomeAt = 0;
+    let aiManagerWarnAt = {};
+    let aiManagerWarnCount = {};
+    let aiManagerHistory = {};
+    let roomEntrySeenTs = 0;
+    let roomAiSummaryBusy = false;
+    let aiResultPublishText = '';
+
+    function aiSeenKey(room) { return `zeweil_seen_${userId}_${room}`; }
+
+    function normalizeForModeration(text) {
+        return String(text || '').toLowerCase()
+            .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+            .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+            .replace(/[^a-z0-9\u0600-\u06FF\s]/g, ' ')
+            .replace(/(.)\1{2,}/g, '$1')
+            .replace(/\s+/g, ' ').trim();
+    }
+
+    function buildBadWordMatcher(extraWords = '') {
+        const custom = String(extraWords || '').split(/[,\n،]+/).map(w => normalizeForModeration(w)).filter(w => w && w.length >= 2).slice(0, 40);
+        const words = [...new Set([...AI_BAD_WORDS.map(normalizeForModeration), ...custom])];
+        const esc = w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const body = words.map(esc).join('|');
+        return new RegExp(`(?:^|\\s)(?:و|ف|ب|ل|ال|وال|بال)?(?:${body})(?:ه|ها|هم|ك|ي|ين|ون)?(?=\\s|$)`);
+    }
+
+    function moderationEvaluate(text, level = 'gentle', extraWords = '', history = []) {
+        const raw = String(text || '');
+        const norm = normalizeForModeration(raw);
+        if (!norm) return { flagged:false };
+        if (buildBadWordMatcher(extraWords).test(norm)) return { flagged:true, reason:'insult' };
+        const recent = history.filter(h => Date.now() - h.t < 30000);
+        if (recent.filter(h => h.norm === norm).length >= 2) return { flagged:true, reason:'spam' };
+        if (history.filter(h => Date.now() - h.t < 10000).length >= 6) return { flagged:true, reason:'spam' };
+        if (level === 'strict') {
+            if (/(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|me|co|xyz)\b)/i.test(raw)) return { flagged:true, reason:'link' };
+            if (/\d{9,}/.test(raw.replace(/[\s-]/g, ''))) return { flagged:true, reason:'link' };
+            const letters = raw.replace(/[^A-Za-z]/g, '');
+            if (letters.length >= 20 && letters === letters.toUpperCase()) return { flagged:true, reason:'shout' };
+            if (/(.)\1{9,}/.test(raw)) return { flagged:true, reason:'spam' };
+        }
+        return { flagged:false };
+    }
+
+    function moderationWarningText(name, reason, count) {
+        if (reason === 'spam') return `⚠️ ${name}، لو سمحت بلاش تكرار الرسايل (سبام).`;
+        if (reason === 'link') return `⚠️ ${name}، الروابط وأرقام التليفونات ممنوعة في الغرفة دي.`;
+        if (reason === 'shout') return `⚠️ ${name}، من فضلك بلاش صراخ بالحروف الكبيرة.`;
+        if (count >= 3) return `🚫 ${name}، ده التنبيه الثالث. صاحب الغرفة هيتابع الموضوع.`;
+        if (count === 2) return `⚠️ ${name}، ده تنبيه تاني: الألفاظ المسيئة ممنوعة هنا.`;
+        return `⚠️ ${name}، من فضلك التزم بالأدب في الغرفة 🙏`;
+    }
+
+    function buildWelcomeText(name, st) {
+        const tpl = AI_WELCOME_TEMPLATES[st.tone] || AI_WELCOME_TEMPLATES.friendly;
+        const aiName = st.aiName || 'المساعد الذكي';
+        let text = tpl(sanitizeAiText(name, 30) || 'يا صديقي', aiName);
+        if (st.emojis === 'none') text = text.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').replace(/\s+/g, ' ').trim();
+        return text;
+    }
+
+    function aiManagerResetForRoom(room) {
+        aiManagerRoom = room;
+        aiManagerLastKey = '';
+        aiManagerWarnAt = {};
+        aiManagerWarnCount = {};
+        aiManagerHistory = {};
+        try { roomEntrySeenTs = Number(localStorage.getItem(aiSeenKey(room)) || 0); } catch (error) { roomEntrySeenTs = 0; }
+    }
+
+    // بيتنادى بعد كل رسم للرسايل: بيحدّث "آخر رسالة شفتها"، وعند صاحب المساعد بيرحّب ويشرف على الرسايل الجديدة بس
+    function aiManagerOnRows(rows) {
+        if (!rows || !rows.length || !currentRoom || !userId) return;
+        if (aiManagerRoom !== currentRoom) aiManagerResetForRoom(currentRoom);
+        const newest = rows[rows.length - 1];
+        const newestTs = Number(newest.data && newest.data.timestamp) || 0;
+        try { if (newestTs) localStorage.setItem(aiSeenKey(currentRoom), String(newestTs)); } catch (error) {}
+        const ai = roomAiState.ai;
+        const baseline = aiManagerLastKey;
+        aiManagerLastKey = newest.key;
+        if (!baseline || !ai || ai.ownerId !== userId) return;
+        const st = getRoomAiSettings(ai);
+        if (!st.enabled || (!st.features.welcome && !st.features.moderation)) return;
+        const fresh = rows.filter(r => r.key > baseline);
+        for (const row of fresh) {
+            const d = row.data || {};
+            const text = String(d.message || '');
+            if (d.isSystem && text.startsWith('📢 لقد انضم ') && st.features.welcome) {
+                const name = text.slice('📢 لقد انضم '.length).trim();
+                if (name && name !== currentUser && Date.now() - aiManagerLastWelcomeAt > AI_WELCOME_COOLDOWN_MS) {
+                    aiManagerLastWelcomeAt = Date.now();
+                    pushRoomAiMessage(currentRoom, buildWelcomeText(name, st), { welcome:true });
+                }
+                continue;
+            }
+            if (!st.features.moderation || d.isSystem || d.isBot || !d.userId || d.userId === userId || d.userId === ROOM_AI_ID || !text || text.startsWith('data:')) continue;
+            const history = aiManagerHistory[d.userId] = (aiManagerHistory[d.userId] || []).filter(h => Date.now() - h.t < 60000);
+            const verdict = moderationEvaluate(text, st.features.modLevel, st.features.bannedWords, history);
+            history.push({ t:Date.now(), norm:normalizeForModeration(text) });
+            if (!verdict.flagged) continue;
+            const count = aiManagerWarnCount[d.userId] = (aiManagerWarnCount[d.userId] || 0) + 1;
+            if (Date.now() - (aiManagerWarnAt[d.userId] || 0) < AI_WARN_COOLDOWN_MS) continue;
+            aiManagerWarnAt[d.userId] = Date.now();
+            pushRoomAiMessage(currentRoom, moderationWarningText(d.name || 'عضو', verdict.reason, count), { moderation:true, target:d.userId });
+        }
+    }
+
+    // ---- نافذة النتيجة (تلخيص / ترجمة) ----
+    function openAiResultModal(title, text, canPublish = false) {
+        const overlay = document.getElementById('ai-result-overlay');
+        if (!overlay) return;
+        const t = document.getElementById('ai-result-title'); if (t) t.textContent = title;
+        const b = document.getElementById('ai-result-body'); if (b) b.textContent = text;
+        const p = document.getElementById('ai-result-publish'); if (p) p.style.display = canPublish ? 'block' : 'none';
+        aiResultPublishText = canPublish ? text : '';
+        overlay.style.display = 'flex';
+    }
+    function setAiResultBody(text, canPublish = false) {
+        const b = document.getElementById('ai-result-body'); if (b) b.textContent = text;
+        const p = document.getElementById('ai-result-publish'); if (p) p.style.display = canPublish ? 'block' : 'none';
+        aiResultPublishText = canPublish ? text : '';
+    }
+    function closeAiResultModal() { const overlay = document.getElementById('ai-result-overlay'); if (overlay) overlay.style.display = 'none'; aiResultPublishText = ''; }
+    function publishAiResultToRoom() {
+        if (!aiResultPublishText || !currentRoom) return;
+        pushRoomAiMessage(currentRoom, `${aiResultPublishText}`, { askedBy:userId });
+        closeAiResultModal();
+    }
+
+    // بيتأكد إن العضو يقدر يستخدم المساعد ويحسب العملية في حده اليومي. بيرجّع رسالة خطأ أو null
+    async function aiManagerGate(featureKey) {
+        const ai = roomAiState.ai;
+        if (!ai || !currentRoom || !userId) return 'مفيش مساعد ذكي في الغرفة دي.';
+        const st = getRoomAiSettings(ai);
+        const isOwner = ai.ownerId === userId;
+        if (featureKey && !st.features[featureKey]) return 'صاحب المساعد قفل الخاصية دي.';
+        if (roomAiState.blocked && !isOwner) return 'صاحب المساعد منعك من استخدام المساعد.';
+        if (!st.enabled) return 'المساعد متوقف مؤقتاً.';
+        if (!hasRoomAiAccess()) return 'لازم تفتح المساعد الأول من إعدادات الغرفة ← 🤖 الذكاء.';
+        const usage = await recordRoomAiUsage(currentRoom, st, isOwner);
+        if (!usage.ok) return `وصلت للحد اليومي (${st.dailyLimit} سؤال). جرب بكرة.`;
+        return null;
+    }
+
+    async function askRoomAiSummary() {
+        if (roomAiSummaryBusy) return;
+        const ai = roomAiState.ai;
+        if (!ai) return;
+        roomAiSummaryBusy = true;
+        openAiResultModal('📝 ملخص اللي فاتك', '⏳ المساعد بيلخّص...');
+        try {
+            const gate = await aiManagerGate('summary');
+            if (gate) { setAiResultBody(gate); return; }
+            const st = getRoomAiSettings(ai);
+            const room = currentRoom;
+            const wait = ROOM_AI_COOLDOWN_MS - (Date.now() - roomAiLastCall);
+            if (wait > 0) await sleepMs(wait);
+            roomAiLastCall = Date.now();
+            const mem = await loadRoomAiMemory(room, 400, AI_CONTEXT_CHAR_BUDGET);
+            let rows = roomEntrySeenTs ? mem.rows.filter(r => r.ts > roomEntrySeenTs) : [];
+            let basis = 'missed';
+            if (rows.length < 8) { rows = mem.rows.slice(-60); basis = 'recent'; }
+            const { picked } = pickAiContext(rows, 300, AI_CONTEXT_CHAR_BUDGET);
+            if (!picked.length) { setAiResultBody('مفيش رسايل كفاية أقدر ألخّصها لسه.'); return; }
+            const asker = currentUser || 'عضو';
+            const system = `${buildRoomAiSystemPrompt(st, { roomName:room, askerName:asker, speakers:[...new Set(picked.filter(r => !r.isAi).map(r => r.who))].slice(-8) })}\nالمهمة دلوقتي: لخّص المحادثة اللي هتوصلك في 4 إلى 8 نقاط مرتبة، واذكر أسماء اللي قالوا الحاجات المهمة، وأي أسئلة لسه من غير رد، وأي قرارات اتاخدت. لا تضيف معلومات من عندك.`;
+            const user = `${basis === 'missed' ? 'دي الرسايل اللي فاتت المستخدم من آخر مرة شاف الغرفة' : 'دي آخر رسايل الغرفة'} (${picked.length} رسالة):\n${picked.map(r => `${r.who}: ${r.text}`).join('\n')}`;
+            const answer = await callFreeAi([{ role:'system', content:system }, { role:'user', content:user }], { temperature:0.3, maxOutputTokens:1500, tier:st.modelTier });
+            const header = basis === 'missed' ? `📝 ملخص ${picked.length} رسالة فاتتك:\n\n` : `📝 ملخص آخر ${picked.length} رسالة:\n\n`;
+            setAiResultBody(header + answer.slice(0, AI_LENGTHS.long.cap), true);
+        } catch (error) {
+            setAiResultBody(error && error.message === 'busy' ? '😴 المساعد مشغول دلوقتي، جرب كمان شوية.' : '⚠️ المساعد مش متاح حالياً، جرب تاني بعد شوية.');
+        } finally { roomAiSummaryBusy = false; }
+    }
+
+    function detectTranslateTarget(text) {
+        const arabic = (String(text).match(/[\u0600-\u06FF]/g) || []).length;
+        const latin = (String(text).match(/[A-Za-z]/g) || []).length;
+        return arabic >= latin ? 'en' : 'ar';
+    }
+
+    function canTranslateMessage(data) {
+        const ai = roomAiState.ai;
+        if (!ai || !data) return false;
+        const text = String(data.mText || '');
+        return getRoomAiSettings(ai).features.translate && (data.rType || 'text') === 'text' && text.length > 0 && !text.startsWith('data:') && !/^https?:\/\/\S+$/i.test(text);
+    }
+
+    async function modalTranslateMessage() {
+        const data = currentModalData;
+        closeCustomModal();
+        if (!data || !canTranslateMessage(data) || roomAiSummaryBusy) return;
+        roomAiSummaryBusy = true;
+        const original = String(data.mText).slice(0, 1000);
+        const target = detectTranslateTarget(original);
+        openAiResultModal(target === 'en' ? '🌐 Translation (English)' : '🌐 الترجمة للعربية', '⏳ بترجم...');
+        try {
+            const gate = await aiManagerGate('translate');
+            if (gate) { setAiResultBody(gate); return; }
+            const wait = ROOM_AI_COOLDOWN_MS - (Date.now() - roomAiLastCall);
+            if (wait > 0) await sleepMs(wait);
+            roomAiLastCall = Date.now();
+            const system = `أنت مترجم محترف. ترجم النص اللي هيوصلك إلى ${target === 'en' ? 'الإنجليزية' : 'العربية'} بدقة وبنفس النبرة. اكتب الترجمة فقط بدون أي شرح أو مقدمة.`;
+            const answer = await callFreeAi([{ role:'system', content:system }, { role:'user', content:original }], { temperature:0.1, maxOutputTokens:800, tier:getRoomAiSettings().modelTier });
+            setAiResultBody(`${answer.slice(0, 1500)}\n\n— النص الأصلي: ${original.slice(0, 200)}`);
+        } catch (error) {
+            setAiResultBody(error && error.message === 'busy' ? '😴 المساعد مشغول دلوقتي، جرب كمان شوية.' : '⚠️ المساعد مش متاح حالياً، جرب تاني بعد شوية.');
+        } finally { roomAiSummaryBusy = false; }
     }
 
     function hideSettingsExtraViews() {}
@@ -6640,6 +6906,7 @@
 
         const seenRows = rows.slice(-20);
         seenRows.forEach(row => markMessageSeen(row.key, row.data));
+        try { aiManagerOnRows(rows); } catch (error) { console.warn('AI manager failed', error); }
 
         if (olderLoadState) {
             const heightDelta = chatBox.scrollHeight - olderLoadState.scrollHeight;
@@ -8841,6 +9108,7 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
             messagesWindowSize = 20;
             messagesAutoExpandBudget = 4;
             messagesWatchdogRetries = 0;
+            aiManagerResetForRoom(room);
             db.ref(`users/${userId}`).once('value').then(us => {
                 const u = us.val() || {};
                 const now = Date.now();
@@ -9309,6 +9577,8 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
         }
         document.getElementById('modal-view-profile-btn').style.display = canViewProfile ? 'block' : 'none';
         document.getElementById('modal-copy-btn').style.display = 'block';
+        const translateBtn = document.getElementById('modal-translate-btn');
+        if (translateBtn) translateBtn.style.display = canTranslateMessage(currentModalData) ? 'block' : 'none';
         document.getElementById('modal-edit-btn').style.display = isMine ? 'block' : 'none';
         document.getElementById('modal-delete-btn').style.display = isMine ? 'block' : 'none';
 
