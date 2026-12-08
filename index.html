@@ -20,7 +20,9 @@
         #brand-restore-trigger { cursor: pointer; text-decoration: none; transition: 0.2s; }
         #brand-restore-trigger:hover { text-decoration: none; filter: brightness(1.18); }
 
-        #chat-box { width: min(96%, 1120px); max-width: 1120px; height: clamp(500px, 70vh, 840px); overflow-y: auto; background: linear-gradient(180deg, rgba(255,255,255,0.03), transparent), var(--panel-bg); border-radius: 14px; padding: 15px; margin: 15px 0; border: 1px solid var(--card-border); box-shadow: 0 14px 36px rgba(0,0,0,0.38); display: flex; flex-direction: column; }
+        #chat-box { width: min(96%, 1120px); max-width: 1120px; height: clamp(500px, 70vh, 840px); overflow-y: auto; position:relative; background: linear-gradient(180deg, rgba(255,255,255,0.03), transparent), var(--panel-bg); border-radius: 14px; padding: 15px; margin: 15px 0; border: 1px solid var(--card-border); box-shadow: 0 14px 36px rgba(0,0,0,0.38); display: flex; flex-direction: column; }
+        #messages-container { position:relative; z-index:1; }
+        #chat-box:has(.christmas-message-background)::after { content:''; position:absolute; inset:0; pointer-events:none; z-index:2; opacity:.2; background-image:radial-gradient(circle,rgba(255,255,255,.92) 0 1.5px,transparent 2px),radial-gradient(circle,rgba(255,255,255,.72) 0 1px,transparent 1.8px); background-repeat:repeat; background-size:44px 44px,72px 72px; background-position:8px -44px,22px -72px; animation:chatSnowFallSlow 28s linear infinite; }
         .message { width: fit-content; max-width: min(74%, 560px); min-width: 56px; padding: 8px 12px; margin: 6px 0; border-radius: 15px; cursor: pointer; word-wrap: break-word; overflow-wrap: anywhere; line-height: 1.4; transition: 0.2s; position: relative; }
         .message-header { display:flex; align-items:flex-start; gap:8px; margin-bottom:6px; }
         .my-message .message-header { flex-direction: row-reverse; }
@@ -32,12 +34,8 @@
         .sender-name-text { color:var(--sender-name-color, inherit); text-shadow:0 1px 8px color-mix(in srgb, var(--sender-name-color, #000) 45%, transparent); }
         .sender-name-text.christmas-animated-name { background:linear-gradient(90deg,#ff5d9e,#ffd166,#64d8ff,#ff5d9e); background-size:240% auto; -webkit-background-clip:text; background-clip:text; color:transparent; animation:christmasNameShift 3s linear infinite; }
         .message.christmas-message-background { background:linear-gradient(135deg,rgba(143,24,67,.94),rgba(24,75,125,.94) 52%,rgba(24,113,76,.94)) !important; border:2px solid #ffd166 !important; box-shadow:0 0 18px rgba(232,75,117,.32); }
-        .message.christmas-message-background::before, .message.christmas-message-background::after { content:''; position:absolute; inset:0; pointer-events:none; border-radius:inherit; z-index:0; background-repeat:repeat; }
-        .message.christmas-message-background::before { opacity:.42; background-image:radial-gradient(circle,rgba(255,255,255,.9) 0 1.5px,transparent 2px),radial-gradient(circle,rgba(255,255,255,.72) 0 1px,transparent 1.8px); background-size:42px 42px,68px 68px; background-position:8px -42px,24px -68px; animation:christmasSnowFallSlow 22s linear infinite; }
-        .message.christmas-message-background::after { opacity:.22; background-image:radial-gradient(circle,rgba(255,255,255,.95) 0 1px,transparent 1.8px); background-size:31px 31px; background-position:0 -31px; animation:christmasSnowFallSoft 30s linear infinite; }
-        .message.christmas-message-background > * { position:relative; z-index:1; }
-        @keyframes christmasSnowFallSlow { from { background-position:8px -42px,24px -68px; } to { background-position:22px 420px,2px 612px; } }
-        @keyframes christmasSnowFallSoft { from { background-position:0 -31px; } to { background-position:18px 465px; } }
+        .message.christmas-message-background::before, .message.christmas-message-background::after { display:none; }
+        @keyframes chatSnowFallSlow { from { background-position:8px -44px,22px -72px; } to { background-position:24px 520px,4px 760px; } }
         @keyframes christmasFrameShift { to { background-position:0 0,260% 260%; } }
         @keyframes christmasNameShift { to { background-position:240% center; } }
         .verified-badge-img { width:18px; height:18px; object-fit:contain; display:inline-block; vertical-align:middle; mix-blend-mode:screen; filter:drop-shadow(0 1px 4px rgba(0,0,0,.45)); }
