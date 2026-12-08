@@ -1004,6 +1004,7 @@
             <div id="my-profile-trigger-avatar">?</div>
         </div>
         <button id="lite-version-btn" type="button" onclick="openLiteVersion()">النسخة اللايت</button>
+        <button id="christmas-pass-btn" type="button" class="top-button" style="background:linear-gradient(135deg,#b83280,#e85d75); color:#fff; border-color:#f49ab3;" onclick="openChristmasPass()" title="فتح Christmas Pass">🎄 Christmas Pass</button>
         <div class="wallet-widget" title="فتح المتجر وشراء العملات" aria-label="فتح المتجر وشراء العملات" role="button" tabindex="0" onclick="openStorePage()" onkeydown="if(event.key === 'Enter' || event.key === ' ') openStorePage()">
             <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310519663070103937/TvkTWQncSLUSsuMG.png" alt="Z Coin">
             <span id="wallet-balance" class="wallet-widget-balance">0</span>
@@ -2118,7 +2119,8 @@
         }
         const updates = {
             [`users/${userId}/wallet/zCoins`]: firebase.database.ServerValue.increment(def.reward),
-            [`users/${userId}/walletHistory/${rewardId}`]: { type:'daily_task_reward', taskKey:def.key, coins:def.reward, itemName:def.label, itemImage:DAILY_TASKS_REWARD_IMAGE, status:'approved', createdAt:firebase.database.ServerValue.TIMESTAMP },
+            [`users/${userId}/christmasPass/xp`]: firebase.database.ServerValue.increment(20),
+            [`users/${userId}/walletHistory/${rewardId}`]: { type:'daily_task_reward', taskKey:def.key, coins:def.reward, passXp:20, itemName:def.label, itemImage:DAILY_TASKS_REWARD_IMAGE, status:'approved', createdAt:firebase.database.ServerValue.TIMESTAMP },
             [`users/${userId}/dailyStats/totalCoins`]: firebase.database.ServerValue.increment(def.reward),
             [`users/${userId}/dailyStats/completedTasks`]: firebase.database.ServerValue.increment(1)
         };
@@ -10053,6 +10055,9 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
     }
     function openStorePage() {
         window.location.href = 'store.html';
+    }
+    function openChristmasPass() {
+        window.location.href = 'store.html#christmas-pass';
     }
 
     function updateRequestsBadge(count = 0) {
