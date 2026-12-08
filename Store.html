@@ -166,6 +166,11 @@
         .pass-frame-avatar { width:100%; height:100%; border-radius:50%; overflow:hidden; background:#222b3b; display:flex; align-items:center; justify-content:center; font-size:1.6rem; }
         .pass-frame-avatar img { width:100%; height:100%; object-fit:cover; display:block; margin:0; max-width:none; filter:none; }
         .pass-frame-preview::after { content:''; position:absolute; left:-25%; top:-32.5%; width:150%; height:150%; background:url("christmas-frame.png") center/100% 100% no-repeat; pointer-events:none; }
+        .pass-name-color-preview { min-height:58px; display:flex; align-items:center; justify-content:center; font-size:2rem; font-weight:900; background:linear-gradient(90deg,#ff5d9e,#ffd166,#64d8ff,#ff5d9e); background-size:240% auto; -webkit-background-clip:text; background-clip:text; color:transparent; animation:christmasNameShift 3s linear infinite; text-shadow:0 0 18px rgba(255,209,102,.28); }
+        .pass-message-preview { position:relative; min-height:58px; display:flex; align-items:center; justify-content:center; overflow:hidden; border:1px solid #ffd166; border-radius:12px; background:linear-gradient(135deg,#9a1e4c,#235b91 52%,#278968); font-size:2rem; }
+        .pass-message-preview::before { content:''; position:absolute; inset:-30px; background-image:radial-gradient(circle,rgba(255,255,255,.95) 0 1.5px,transparent 2px),radial-gradient(circle,rgba(255,255,255,.78) 0 1px,transparent 1.8px); background-size:28px 28px,47px 47px; animation:storeSnowFall 8s linear infinite; opacity:.82; }
+        .pass-message-preview span { position:relative; z-index:1; filter:drop-shadow(0 2px 5px rgba(0,0,0,.45)); }
+        @keyframes storeSnowFall { from { transform:translateY(-36px); } to { transform:translateY(80px); } }
     </style>
 </head>
 <body>
@@ -199,7 +204,7 @@
                 </div>
                 <div class="pass-action-card premium">
                     <h3>👑 Premium — ١٠٠٠ Z Coin</h3>
-                    <p>افتح المسار الذهبي واحصل على هدايا فخمة ومعاينات حصرية، منها لقب ملك الثلج وبطاقة تغيير الاسم وخلفية الرسائل.</p>
+                    <p>افتح المسار الذهبي واحصل على هدايا فخمة ومعاينات حصرية، منها لقب موسم Christmas Pass وبطاقة تغيير الاسم وخلفية الرسائل.</p>
                     <button id="pass-premium-btn" class="pass-premium-btn" type="button" onclick="buyChristmasPremium()">فتح Premium — ١٠٠٠ Z Coin</button>
                     <div class="pass-status" id="pass-status" style="margin-top:8px;">الموسم الأول: Christmas Pass</div>
                 </div>
@@ -398,7 +403,7 @@
             : { type:'coins', amount:2 + (level % 4), icon:'🪙', name:`${2 + (level % 4)} Z Coin` };
         const unique = {
             2: { type:'name_card', icon:'✏️', image:'name_card.png', name:'بطاقة تغيير الاسم' },
-            5: { type:'title', icon:'👑', name:'لقب ملك الثلج', key:'christmas_king' },
+            5: { type:'title', icon:'🎄', name:'لقب موسم Christmas Pass', key:'christmas' },
             8: { type:'animated_color', color:'#ff5d9e', icon:'🎨', name:'وهج أضواء Christmas المتحرك' },
             11: { type:'frame', icon:'🦌', name:'إطار Christmas — قرون غزال' },
             15: { type:'message_background', icon:'💬', name:'خلفية الرسالة: ليلة الثلج' }
@@ -465,8 +470,9 @@
         if (item.type === 'frame') return frameRewardVisual();
         if (item.type === 'coins' || item.type === 'free_bundle') return `<div class="pass-icon"><img src="${kind === 'premium' ? '50.png' : 'z_coin.png'}" alt="Z Coin" style="width:58px;height:58px;object-fit:contain;"></div>`;
         if (item.type === 'name_card') return `<div class="pass-icon"><img src="name_card.png" alt="بطاقة تغيير الاسم" style="width:92px;height:58px;object-fit:contain;border-radius:9px;"></div>`;
-        if (item.type === 'title') return `<div class="pass-icon">👑</div>`;
-        if (item.type === 'message_background') return `<div class="pass-icon" style="font-size:2.8rem; padding:10px; border:1px solid #ffd166; border-radius:12px; background:linear-gradient(135deg,#9a1e4c,#235b91 52%,#278968);">💬</div>`;
+        if (item.type === 'title') return `<div class="pass-icon">🎄</div>`;
+        if (item.type === 'animated_color') return `<div class="pass-name-color-preview">Aa</div>`;
+        if (item.type === 'message_background') return `<div class="pass-message-preview"><span>💬</span></div>`;
         return `<div class="pass-icon">${item.icon || '🎁'}</div>`;
     }
 

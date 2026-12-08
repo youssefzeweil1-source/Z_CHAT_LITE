@@ -824,7 +824,11 @@
         .inventory-item-card.has-frame { overflow:visible; }
         .inventory-item-preview.frame { height:68px; width:68px; margin:30px auto 10px; border-radius:50%; background:#101824; display:flex; align-items:center; justify-content:center; font-size:1.7rem; }
         .inventory-item-preview.frame > img { width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
-        .inventory-item-preview.message { height:42px; background:linear-gradient(135deg,#9a1e4c,#235b91 52%,#278968); border:1px solid #ffd166; animation:none; }
+        .inventory-item-preview.color { height:42px; display:flex; align-items:center; justify-content:center; font-size:1.9rem; font-weight:900; background:linear-gradient(90deg,#ff5d9e,#ffd166,#64d8ff,#ff5d9e); background-size:240% auto; -webkit-background-clip:text; background-clip:text; color:transparent; animation:christmasNameShift 3s linear infinite; text-shadow:0 0 14px rgba(255,209,102,.25); }
+        .inventory-item-preview.message { position:relative; height:58px; display:flex; align-items:center; justify-content:center; overflow:hidden; background:linear-gradient(135deg,#9a1e4c,#235b91 52%,#278968); border:1px solid #ffd166; animation:none; font-size:1.8rem; }
+        .inventory-item-preview.message::before { content:''; position:absolute; inset:-30px; background-image:radial-gradient(circle,rgba(255,255,255,.95) 0 1.5px,transparent 2px),radial-gradient(circle,rgba(255,255,255,.78) 0 1px,transparent 1.8px); background-size:28px 28px,47px 47px; animation:inventorySnowFall 8s linear infinite; opacity:.82; }
+        .inventory-item-preview.message::after { content:'💬'; position:relative; z-index:1; filter:drop-shadow(0 2px 5px rgba(0,0,0,.45)); }
+        @keyframes inventorySnowFall { from { transform:translateY(-36px); } to { transform:translateY(80px); } }
         .inventory-item-preview.name-card { height:72px; border-radius:10px; overflow:hidden; background:#1c2944; }
         .inventory-item-preview.name-card img { width:100%; height:100%; object-fit:cover; display:block; }
         .inventory-item-action { width:100%; border:0; border-radius:9px; padding:8px; cursor:pointer; font-weight:bold; color:#081018; background:linear-gradient(135deg,#7ee787,#25c5a8); }
@@ -2244,8 +2248,7 @@
 
     // ---- الألقاب ----
     const TITLE_DEFS = {
-        christmas: { icon:'🎄', label:'Christmas', css:'t-christmas', hint:'لقب موسم Christmas Pass' },
-        christmas_king: { icon:'👑', label:'ملك الثلج', css:'t-christmas', hint:'لقب Premium من Christmas Pass — Level 5' },
+        christmas: { icon:'🎄', label:'Christmas Pass', css:'t-christmas', hint:'لقب موسم Christmas Pass' },
         promoter:  { icon:'📣', label:'مروّج',  css:'t-promoter',  hint:'ادعُ صديق جديد برابطك' },
         streak7:   { icon:'🔥', label:'مثابر',  css:'t-streak7',   hint:'٧ أيام دخول متتالية' },
         streak30:  { icon:'⚡', label:'مواظب',  css:'t-streak30',  hint:'٣٠ يوم دخول متتالي' },
@@ -2328,7 +2331,7 @@
             if (!grid) return;
             const actionLabel = active ? 'مجهز الآن ✅' : hasItem ? 'تجهيز العنصر' : 'مغلق — افتحه من Christmas Pass';
             const frameInner = item.preview === 'frame' ? (data.profileImage ? `<img src="${escapeHTML(data.profileImage)}" alt="avatar">` : escapeHTML(((data.name || '').trim()[0]) || '🙂')) : '';
-            const preview = item.preview ? `<div class="inventory-item-preview ${item.preview}">${frameInner}</div>` : `<div class="inventory-item-icon">${item.icon}</div>`;
+            const preview = item.preview ? `<div class="inventory-item-preview ${item.preview}">${item.preview === 'color' ? 'Aa' : frameInner}</div>` : `<div class="inventory-item-icon">${item.icon}</div>`;
             grid.insertAdjacentHTML('beforeend', `<article class="inventory-item-card${hasItem ? ' owned' : ' locked'}${active ? ' equipped' : ''}${item.preview === 'frame' ? ' has-frame' : ''}">
                 <div class="inventory-item-type">${item.icon} ${item.kind}</div>${preview}<div class="inventory-item-name">${item.name}</div><div class="pass-status">${item.hint}</div>
                 <button class="inventory-item-action" type="button" onclick="${item.type === 'title' ? `equipTitle('${item.id}')` : `equipChristmasInventoryItem('${item.type}')`}" ${!hasItem || !isMine || active ? 'disabled' : ''}>${actionLabel}</button>
@@ -2346,8 +2349,7 @@
         grids.other.insertAdjacentHTML('beforeend', `<article class="inventory-item-card${nameCards ? ' owned' : ' locked'}"><div class="inventory-item-type">✏️ بطاقة استعمال</div><div class="inventory-item-preview name-card"><img src="name_card.png" alt="بطاقة تغيير الاسم"></div><div class="inventory-item-name">بطاقة تغيير الاسم</div><div class="pass-status">${nameCards ? `لديك ${nameCards} بطاقة — تُستخدم تلقائيًا عند تغيير الاسم أثناء فترة الانتظار.` : 'افتحها من Christmas Pass Premium في Level 2.'}</div><button class="inventory-item-action" type="button" onclick="changeProfileName()" ${!nameCards || !isMine ? 'disabled' : ''}>${nameCards ? 'استخدام البطاقة' : 'مغلقة'}</button></article>`);
         const titleOwned = new Set();
         if (data.isPromoter || (isMine && engagementState.isPromoter)) titleOwned.add('promoter');
-        if (data.titles?.christmas) titleOwned.add('christmas');
-        if (data.titles?.christmas_king || passClaims.premium_5) titleOwned.add('christmas_king');
+        if (data.titles?.christmas || data.titles?.christmas_king || passClaims.premium_5) titleOwned.add('christmas');
         Object.keys(data.titles || {}).forEach(id => { if (TITLE_DEFS[id]) titleOwned.add(id); });
         if (isMine) ownedTitleIds().forEach(id => titleOwned.add(id));
         const currentTitle = isMine ? engagementState.equipped : (data.equippedTitle || '');
