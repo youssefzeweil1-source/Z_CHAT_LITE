@@ -201,6 +201,7 @@
                     <h3>👑 Premium — ١٠٠٠ Z Coin</h3>
                     <p>افتح المسار الذهبي واحصل على هدايا فخمة ومعاينات حصرية، منها لقب ملك الثلج وبطاقة تغيير الاسم وخلفية الرسائل.</p>
                     <button id="pass-premium-btn" class="pass-premium-btn" type="button" onclick="buyChristmasPremium()">فتح Premium — ١٠٠٠ Z Coin</button>
+                    <div class="pass-status" id="pass-status" style="margin-top:8px;">الموسم الأول: Christmas Pass</div>
                 </div>
             </div>
             <div class="pass-progress-card">
@@ -772,6 +773,9 @@
     // فتح التبويب المطلوب من الرابط (مثلاً Store.html#christmas-pass أو Store.html#coins)
     switchStoreTab(tabFromHash(), false);
     if (location.hash.includes('xp=1')) setTimeout(openChristmasXPTasks, 500);
+    // اعرض محتوى المتجر فورًا حتى لو تأخر Firebase Auth أو كان المستخدم غير مسجل.
+    // سيتم تحديث الرصيد والعناصر المقفولة تلقائيًا عند وصول بيانات الحساب.
+    renderAll();
 
     firebase.auth().onAuthStateChanged(user => {
         userId = user?.uid || '';
