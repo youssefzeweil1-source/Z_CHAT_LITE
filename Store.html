@@ -275,7 +275,9 @@
     const CHRISTMAS_PASS_XP_PACK = { xp:500, price:250 };
     const CHRISTMAS_PASS_REWARDS = Array.from({ length: CHRISTMAS_PASS_LEVELS }, (_, i) => {
         const level = i + 1;
-        const free = { type:'coins', amount:25 + level * 5, icon:'🪙', name:`${25 + level * 5} Z Coin` };
+        const free = level === 15
+            ? { type:'free_bundle', amount:50, color:'#ff5d9e', icon:'🎁', name:'هدية Christmas الفخمة: لون اسم متحرك + 50 Z Coin' }
+            : { type:'coins', amount:2 + (level % 4), icon:'🪙', name:`${2 + (level % 4)} Z Coin` };
         const unique = {
             5: { type:'title', icon:'👑', name:'لقب Christmas الوحيد', key:'christmas' },
             8: { type:'animated_color', color:'#ff5d9e', icon:'🎨', name:'لون اسم Christmas متحرك' },
@@ -371,11 +373,14 @@
         if (reward.type === 'coins') updates[`users/${userId}/wallet/zCoins`] = firebase.database.ServerValue.increment(reward.amount);
         if (reward.type === 'title') updates[`users/${userId}/titles/${reward.key}`] = firebase.database.ServerValue.TIMESTAMP;
         if (reward.type === 'animated_color') {
-            updates[`users/${userId}/appearance/nameColor`] = reward.color;
-            updates[`users/${userId}/appearance/nameColorAnimated`] = true;
+            updates[`users/${userId}/inventory/christmasPass/animatedColor`] = true;
         }
-        if (reward.type === 'frame') updates[`users/${userId}/appearance/avatarFrame`] = 'christmas';
-        if (reward.type === 'message_background') updates[`users/${userId}/appearance/messageBackground`] = 'christmas';
+        if (reward.type === 'frame') updates[`users/${userId}/inventory/christmasPass/frame`] = true;
+        if (reward.type === 'message_background') updates[`users/${userId}/inventory/christmasPass/messageBackground`] = true;
+        if (reward.type === 'free_bundle') {
+            updates[`users/${userId}/wallet/zCoins`] = firebase.database.ServerValue.increment(reward.amount);
+            updates[`users/${userId}/inventory/christmasPass/animatedColor`] = true;
+        }
         updates[`users/${userId}/walletHistory/christmas_pass_${key}`] = { type:'christmas_pass_reward', itemName:reward.name, level, passTrack:kind, coins:reward.amount || 0, status:'approved', createdAt:firebase.database.ServerValue.TIMESTAMP };
         try { await db.ref().update(updates); alert(`تم استلام مكافأة Level ${level} 🎄`); }
         catch (error) { await claimRef.remove(); alert('تعذر استلام المكافأة، حاول مرة أخرى.'); }

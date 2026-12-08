@@ -25,13 +25,14 @@
         .message-header { display:flex; align-items:flex-start; gap:8px; margin-bottom:6px; }
         .my-message .message-header { flex-direction: row-reverse; }
         .message-avatar { width:34px; height:34px; border-radius:50%; overflow:hidden; flex-shrink:0; background:rgba(0,0,0,0.28); border:1px solid rgba(255,255,255,0.18); display:flex; align-items:center; justify-content:center; font-weight:bold; color:#fff; }
-        .message-avatar.christmas-frame, .profile-avatar-large.christmas-frame { border:3px solid #e84b75; box-shadow:0 0 0 2px #71d6ff, 0 0 18px rgba(232,75,117,.72); }
+        .message-avatar.christmas-frame, .profile-avatar-large.christmas-frame { border:3px solid transparent; background:linear-gradient(#222b3b,#222b3b) padding-box,linear-gradient(135deg,#e84b75,#71d6ff,#ffd166,#49b879,#e84b75) border-box; background-size:auto,260% 260%; animation:christmasFrameShift 3s linear infinite; box-shadow:0 0 16px rgba(232,75,117,.72); }
         .message-avatar img { width:100%; height:100%; object-fit:cover; display:block; }
         .message-sender-meta { display:flex; flex-direction:column; min-width:0; }
         .message-sender-name { font-weight:bold; display:flex; align-items:center; gap:6px; flex-wrap:wrap; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .sender-name-text { color:var(--sender-name-color, inherit); text-shadow:0 1px 8px color-mix(in srgb, var(--sender-name-color, #000) 45%, transparent); }
         .sender-name-text.christmas-animated-name { background:linear-gradient(90deg,#ff5d9e,#ffd166,#64d8ff,#ff5d9e); background-size:240% auto; -webkit-background-clip:text; background-clip:text; color:transparent; animation:christmasNameShift 3s linear infinite; }
-        .message.christmas-message-background { background:linear-gradient(135deg,rgba(184,50,128,.82),rgba(35,91,145,.88),rgba(39,137,104,.84)) !important; border-color:#e86c9a !important; }
+        .message.christmas-message-background { background:radial-gradient(circle at 18% 18%,rgba(255,255,255,.28) 0 2px,transparent 3px),radial-gradient(circle at 82% 28%,rgba(255,255,255,.22) 0 2px,transparent 3px),linear-gradient(135deg,rgba(143,24,67,.94),rgba(24,75,125,.94) 52%,rgba(24,113,76,.94)) !important; background-size:34px 34px,46px 46px,auto !important; border:2px solid #ffd166 !important; box-shadow:0 0 18px rgba(232,75,117,.32); }
+        @keyframes christmasFrameShift { to { background-position:0 0,260% 260%; } }
         @keyframes christmasNameShift { to { background-position:240% center; } }
         .verified-badge-img { width:18px; height:18px; object-fit:contain; display:inline-block; vertical-align:middle; mix-blend-mode:screen; filter:drop-shadow(0 1px 4px rgba(0,0,0,.45)); }
         .friend-badge { display:inline-flex; align-items:center; padding:2px 7px; border-radius:999px; background:rgba(34, 197, 94, 0.18); color:#7ef0a6; font-size:0.68rem; font-weight:bold; border:1px solid rgba(34, 197, 94, 0.4); }
@@ -795,6 +796,12 @@
         .profile-inventory-kicker { color:#ffd166; font-size:.74rem; font-weight:800; letter-spacing:.08em; }
         .profile-inventory-title { color:#fff; font-size:1.12rem; font-weight:800; margin-top:4px; }
         .profile-inventory-subtitle { color:#f0dce8; font-size:.78rem; line-height:1.6; margin-top:4px; }
+        .inventory-tabs { display:flex; gap:7px; margin-top:14px; overflow-x:auto; padding-bottom:3px; }
+        .inventory-tab-btn { flex:1 0 auto; border:1px solid #34445f; border-radius:11px; padding:10px 12px; color:#9fb1cc; background:#101824; cursor:pointer; font-family:inherit; font-weight:800; font-size:.76rem; }
+        .inventory-tab-btn:hover { color:#fff; border-color:#6c83aa; }
+        .inventory-tab-btn.active { color:#fff; border-color:#ffd166; background:linear-gradient(135deg,#6d315f,#234b72); box-shadow:0 5px 14px rgba(0,0,0,.2); }
+        .inventory-tab-panel { display:none; }
+        .inventory-tab-panel.active { display:block; animation:profilePanelIn .2s ease-out; }
         .profile-inventory-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; margin-top:14px; }
         .inventory-item-card { position:relative; min-height:178px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; padding:13px; border:1px solid #34445f; border-radius:15px; background:linear-gradient(180deg,rgba(255,255,255,.06),transparent),#101824; overflow:hidden; }
         .inventory-item-card.owned { border-color:#d18a62; }
@@ -804,8 +811,8 @@
         .inventory-item-icon { min-height:52px; display:flex; align-items:center; justify-content:center; font-size:2.25rem; }
         .inventory-item-name { color:#fff; font-size:.84rem; font-weight:800; text-align:center; line-height:1.4; }
         .inventory-item-preview { height:8px; border-radius:999px; background:linear-gradient(90deg,#ff5d9e,#ffd166,#64d8ff,#ff5d9e); background-size:220% auto; animation:christmasNameShift 3s linear infinite; }
-        .inventory-item-preview.frame { height:54px; width:54px; margin:auto; border-radius:50%; border:3px solid #e84b75; box-shadow:0 0 0 2px #71d6ff,0 0 15px rgba(232,75,117,.7); }
-        .inventory-item-preview.message { height:42px; background:linear-gradient(135deg,#b83280,#235b91,#278968); border:1px solid #e86c9a; animation:none; }
+        .inventory-item-preview.frame { height:54px; width:54px; margin:auto; border-radius:50%; border:3px solid transparent; background:linear-gradient(#101824,#101824) padding-box,linear-gradient(135deg,#e84b75,#71d6ff,#ffd166,#49b879,#e84b75) border-box; background-size:auto,260% 260%; animation:christmasFrameShift 3s linear infinite; box-shadow:0 0 15px rgba(232,75,117,.7); }
+        .inventory-item-preview.message { height:42px; background:radial-gradient(circle at 20% 20%,#fff 0 2px,transparent 3px),radial-gradient(circle at 80% 70%,#fff 0 2px,transparent 3px),linear-gradient(135deg,#9a1e4c,#235b91 52%,#278968); background-size:28px 28px,38px 38px,auto; border:1px solid #ffd166; animation:none; }
         .inventory-item-action { width:100%; border:0; border-radius:9px; padding:8px; cursor:pointer; font-weight:bold; color:#081018; background:linear-gradient(135deg,#7ee787,#25c5a8); }
         .inventory-item-action:disabled { cursor:default; opacity:.72; background:#35435a; color:#dce5f5; }
         @media (max-width:560px) { .profile-inventory-grid { grid-template-columns:1fr; } }
@@ -1380,7 +1387,16 @@
                     <div class="profile-inventory-title">مخزون Christmas Pass</div>
                     <div class="profile-inventory-subtitle">هنا كل العناصر الموسمية التي امتلكتها. جهّز العنصر الذي تريد أن يظهر في الشات والملف الشخصي.</div>
                 </div>
-                <div id="profile-inventory-grid" class="profile-inventory-grid"></div>
+                <div class="inventory-tabs" role="tablist" aria-label="تبويبات المخزون">
+                    <button type="button" class="inventory-tab-btn active" data-inventory-tab="frames" onclick="switchInventoryTab('frames')">🖼️ الإطارات</button>
+                    <button type="button" class="inventory-tab-btn" data-inventory-tab="colors" onclick="switchInventoryTab('colors')">🎨 ألوان الاسم</button>
+                    <button type="button" class="inventory-tab-btn" data-inventory-tab="titles" onclick="switchInventoryTab('titles')">🏷️ الألقاب</button>
+                    <button type="button" class="inventory-tab-btn" data-inventory-tab="backgrounds" onclick="switchInventoryTab('backgrounds')">🎄 خلفيات الرسائل</button>
+                </div>
+                <div id="profile-inventory-panel-frames" class="inventory-tab-panel active"><div id="profile-inventory-grid-frames" class="profile-inventory-grid"></div></div>
+                <div id="profile-inventory-panel-colors" class="inventory-tab-panel"><div id="profile-inventory-grid-colors" class="profile-inventory-grid"></div></div>
+                <div id="profile-inventory-panel-titles" class="inventory-tab-panel"><div id="profile-inventory-grid-titles" class="profile-inventory-grid"></div></div>
+                <div id="profile-inventory-panel-backgrounds" class="inventory-tab-panel"><div id="profile-inventory-grid-backgrounds" class="profile-inventory-grid"></div></div>
             </div>
             <div id="profile-tab-edit" class="profile-tab-panel">
                 <div class="profile-section-card">
@@ -2255,38 +2271,58 @@
         catch (error) { engagementState.equipped = previous; renderProfileTitles(true); alert('تعذر حفظ اللقب الآن، حاول مرة أخرى.'); }
     }
 
+    function switchInventoryTab(tab = 'frames') {
+        const allowed = ['frames','colors','titles','backgrounds'];
+        const target = allowed.includes(tab) ? tab : 'frames';
+        document.querySelectorAll('.inventory-tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.inventoryTab === target));
+        document.querySelectorAll('.inventory-tab-panel').forEach(panel => panel.classList.toggle('active', panel.id === `profile-inventory-panel-${target}`));
+    }
+
     function renderProfileInventory(data = {}, isMine = false) {
-        const grid = document.getElementById('profile-inventory-grid');
-        if (!grid) return;
+        const grids = {
+            frames: document.getElementById('profile-inventory-grid-frames'),
+            colors: document.getElementById('profile-inventory-grid-colors'),
+            titles: document.getElementById('profile-inventory-grid-titles'),
+            backgrounds: document.getElementById('profile-inventory-grid-backgrounds')
+        };
+        if (!grids.frames) return;
         const appearance = data.appearance || {};
-        const owned = {
-            title: !!data.titles?.christmas,
-            color: !!appearance.nameColorAnimated,
-            frame: appearance.avatarFrame === 'christmas',
-            message: appearance.messageBackground === 'christmas'
-        };
-        const equipped = {
-            title: (isMine ? engagementState.equipped : data.equippedTitle) === 'christmas',
-            color: !!appearance.nameColorAnimated,
-            frame: appearance.avatarFrame === 'christmas',
-            message: appearance.messageBackground === 'christmas'
-        };
-        const items = [
-            { type:'title', icon:'🎄', kind:'لقب', name:'Christmas', preview:'', hint:'يظهر بجانب اسمك في الشات والبروفايل' },
-            { type:'color', icon:'🎨', kind:'لون اسم', name:'لون Christmas متحرك', preview:'color', hint:'لون متحرك يظهر على اسمك في الرسائل' },
-            { type:'frame', icon:'🖼️', kind:'إطار صورة', name:'إطار Christmas', preview:'frame', hint:'إطار ثلجي يحيط بصورة البروفايل' },
-            { type:'message', icon:'💬', kind:'خلفية رسالة', name:'خلفية Christmas', preview:'message', hint:'خلفية موسمية لرسائلك في الشات' }
-        ];
-        grid.innerHTML = items.map(item => {
-            const hasItem = owned[item.type];
-            const active = equipped[item.type];
+        const inv = data.inventory?.christmasPass || {};
+        const owned = { frame:!!inv.frame || appearance.avatarFrame === 'christmas', color:!!inv.animatedColor || !!appearance.nameColorAnimated, message:!!inv.messageBackground || appearance.messageBackground === 'christmas' };
+        const equipped = { frame:appearance.avatarFrame === 'christmas', color:!!appearance.nameColorAnimated, message:appearance.messageBackground === 'christmas' };
+        const renderCard = (item, grid, hasItem, active) => {
+            if (!grid) return;
             const actionLabel = active ? 'مجهز الآن ✅' : hasItem ? 'تجهيز العنصر' : 'مغلق — افتحه من Christmas Pass';
             const preview = item.preview ? `<div class="inventory-item-preview ${item.preview}"></div>` : `<div class="inventory-item-icon">${item.icon}</div>`;
-            return `<article class="inventory-item-card${hasItem ? ' owned' : ' locked'}${active ? ' equipped' : ''}">
+            grid.insertAdjacentHTML('beforeend', `<article class="inventory-item-card${hasItem ? ' owned' : ' locked'}${active ? ' equipped' : ''}">
                 <div class="inventory-item-type">${item.icon} ${item.kind}</div>${preview}<div class="inventory-item-name">${item.name}</div><div class="pass-status">${item.hint}</div>
-                <button class="inventory-item-action" type="button" onclick="equipChristmasInventoryItem('${item.type}')" ${!hasItem || !isMine || active ? 'disabled' : ''}>${actionLabel}</button>
-            </article>`;
-        }).join('');
+                <button class="inventory-item-action" type="button" onclick="${item.type === 'title' ? `equipTitle('${item.id}')` : `equipChristmasInventoryItem('${item.type}')`}" ${!hasItem || !isMine || active ? 'disabled' : ''}>${actionLabel}</button>
+            </article>`);
+        };
+        Object.values(grids).forEach(grid => { if (grid) grid.innerHTML = ''; });
+        const noButton = (type, label, active) => `<article class="inventory-item-card${active ? ' equipped' : ''}"><div class="inventory-item-type">🚫 اختيار افتراضي</div><div class="inventory-item-icon">▫️</div><div class="inventory-item-name">بدون ${label}</div><div class="pass-status">استخدم الشكل العادي بدون أي ميزة إضافية.</div><button class="inventory-item-action" type="button" onclick="clearChristmasInventoryItem('${type}')" ${!isMine || !active ? 'disabled' : ''}>${active ? 'استخدام بدون ميزة' : 'غير مستخدم'}</button></article>`;
+        grids.frames.insertAdjacentHTML('beforeend', noButton('frame','إطار',!equipped.frame));
+        renderCard({type:'frame',icon:'🖼️',kind:'إطار موسمي',name:'إطار Christmas متحرك',preview:'frame',hint:'إطار ثلجي بألوان كريسماس متحركة'}, grids.frames, owned.frame, equipped.frame);
+        grids.colors.insertAdjacentHTML('beforeend', noButton('color','لون الاسم',!equipped.color));
+        renderCard({type:'color',icon:'🎨',kind:'لون الاسم',name:'لون Christmas متحرك',preview:'color',hint:'لون متحرك يظهر على اسمك في الرسائل'}, grids.colors, owned.color, equipped.color);
+        grids.backgrounds.insertAdjacentHTML('beforeend', noButton('message','خلفية الرسائل',!equipped.message));
+        renderCard({type:'message',icon:'🎄',kind:'خلفية الرسائل',name:'ليلة Christmas الثلجية',preview:'message',hint:'ثلج وألوان أحمر وأخضر وذهبي في رسائلك'}, grids.backgrounds, owned.message, equipped.message);
+        const titleOwned = new Set();
+        if (data.isPromoter || (isMine && engagementState.isPromoter)) titleOwned.add('promoter');
+        Object.keys(data.titles || {}).forEach(id => { if (TITLE_DEFS[id]) titleOwned.add(id); });
+        if (isMine) ownedTitleIds().forEach(id => titleOwned.add(id));
+        const currentTitle = isMine ? engagementState.equipped : (data.equippedTitle || '');
+        grids.titles.insertAdjacentHTML('beforeend', `<article class="inventory-item-card${!currentTitle ? ' equipped' : ''}"><div class="inventory-item-type">🚫 اختيار افتراضي</div><div class="inventory-item-icon">▫️</div><div class="inventory-item-name">بدون لقب</div><div class="pass-status">إخفاء اللقب من الشات والبروفايل.</div><button class="inventory-item-action" type="button" onclick="equipTitle('')" ${!isMine || !currentTitle ? 'disabled' : ''}>${!currentTitle ? 'مجهز الآن ✅' : 'استخدام بدون لقب'}</button></article>`);
+        [...titleOwned].forEach(id => { const def = TITLE_DEFS[id]; if (def) renderCard({type:'title',id,icon:def.icon,kind:'لقب',name:def.label,preview:'',hint:def.hint}, grids.titles, true, currentTitle === id); });
+        switchInventoryTab('frames');
+    }
+
+    async function clearChristmasInventoryItem(type = '') {
+        if (!userId) return;
+        if (type === 'frame') await db.ref(`users/${userId}/appearance/avatarFrame`).remove();
+        else if (type === 'color') await db.ref(`users/${userId}/appearance`).update({ nameColor:null, nameColorAnimated:null });
+        else if (type === 'message') await db.ref(`users/${userId}/appearance/messageBackground`).remove();
+        openMyProfile();
     }
 
     async function equipChristmasInventoryItem(type = '') {
@@ -2294,7 +2330,8 @@
         const profileSnap = await db.ref(`users/${userId}`).once('value');
         const profile = profileSnap.val() || {};
         const appearance = profile.appearance || {};
-        const owned = type === 'title' ? !!profile.titles?.christmas : type === 'color' ? !!appearance.nameColorAnimated : type === 'frame' ? appearance.avatarFrame === 'christmas' : appearance.messageBackground === 'christmas';
+        const passInventory = profile.inventory?.christmasPass || {};
+        const owned = type === 'title' ? !!profile.titles?.christmas : type === 'color' ? !!passInventory.animatedColor || !!appearance.nameColorAnimated : type === 'frame' ? !!passInventory.frame || appearance.avatarFrame === 'christmas' : !!passInventory.messageBackground || appearance.messageBackground === 'christmas';
         if (!owned) { alert('العنصر غير مفتوح بعد.'); return; }
         if (type === 'title') { await equipTitle('christmas'); }
         else if (type === 'color') await db.ref(`users/${userId}/appearance`).update({ nameColor:'#ff5d9e', nameColorAnimated:true });
