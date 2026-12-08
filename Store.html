@@ -115,25 +115,19 @@
         .confirm:disabled { opacity:.6; cursor:not-allowed; }
         .close { background:#30394c; color:#fff; }
         .note { max-width:1050px; margin:18px auto 0; color:#aeb9cc; font-size:.9rem; line-height:1.7; text-align:center; }
-        .pass-hero { max-width:1050px; margin:0 auto 14px; padding:14px 16px; border:1px solid #765b88; border-radius:18px; background:radial-gradient(circle at 12% 10%, rgba(255,255,255,.15), transparent 24%), linear-gradient(135deg,#26396b,#5a294d 58%,#9a5b32); box-shadow:0 14px 30px rgba(0,0,0,.3); }
-        .pass-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
-        .pass-kicker { color:#ffd98a; font-size:.8rem; font-weight:bold; letter-spacing:.08em; }
-        .pass-title { margin:2px 0 0; font-size:clamp(1.2rem,3.5vw,1.75rem); }
-        .pass-subtitle { color:#f0dce8; margin:5px 0 0; line-height:1.5; font-size:.78rem; }
-        .pass-premium-btn { border:0; border-radius:12px; padding:11px 15px; cursor:pointer; font-weight:bold; background:linear-gradient(135deg,#ffd166,#ff8a5b); color:#27121a; }
-        .pass-premium-btn.active { background:linear-gradient(135deg,#7ee787,#25c5a8); }
-        .pass-progress-meta { display:flex; justify-content:space-between; gap:8px; margin-top:18px; color:#fff; font-weight:bold; }
-        .pass-progress { height:14px; margin-top:8px; border:1px solid rgba(255,255,255,.35); border-radius:999px; background:rgba(0,0,0,.32); overflow:hidden; }
+        .pass-hero { max-width:1050px; margin:0 auto 14px; padding:10px 12px; border:1px solid #394b68; border-radius:14px; background:linear-gradient(135deg,#18243d,#25213e); box-shadow:0 10px 24px rgba(0,0,0,.22); }
+        .pass-compact { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; }
+        .pass-progress-meta { display:flex; justify-content:space-between; gap:8px; color:#fff; font-size:.78rem; font-weight:bold; }
+        .pass-progress { height:8px; margin-top:6px; border:1px solid rgba(255,255,255,.3); border-radius:999px; background:rgba(0,0,0,.32); overflow:hidden; }
         .pass-progress span { display:block; height:100%; background:linear-gradient(90deg,#7ee787,#ffd166,#ff7aa2); border-radius:inherit; transition:width .3s; }
-        .pass-progress-card { margin-top:10px; padding:10px 12px; border:1px solid rgba(255,255,255,.24); border-radius:14px; background:rgba(7,13,28,.3); }
-        .pass-progress-explainer { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:7px; }
-        .pass-progress-step { padding:6px; border-radius:9px; background:rgba(0,0,0,.18); color:#f6e9ef; font-size:.66rem; line-height:1.35; text-align:center; }
-        .pass-progress-step strong { display:block; color:#ffd166; font-size:.76rem; }
-        .pass-action-card { flex:1 1 250px; padding:9px 11px; border-radius:12px; background:rgba(6,12,25,.34); border:1px solid rgba(255,255,255,.18); }
-        .pass-action-card.premium { border-color:#ffd166; box-shadow:0 0 24px rgba(255,209,102,.16); }
-        .pass-action-card h3 { margin:0 0 6px; font-size:.95rem; }
-        .pass-action-card p { margin:0 0 7px; color:#f0dce8; font-size:.7rem; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-        .pass-action-card button { width:100%; }
+        .pass-quick-actions { display:flex; gap:7px; flex-wrap:wrap; justify-content:flex-end; }
+        .pass-quick-btn { min-width:126px; border:0; border-radius:10px; padding:9px 11px; cursor:pointer; font-size:.76rem; font-weight:bold; transition:transform .2s,filter .2s; }
+        .pass-quick-btn:hover { transform:translateY(-1px); filter:brightness(1.1); }
+        .pass-quick-btn.premium { background:linear-gradient(135deg,#b14cff,#6637d9); color:#fff; box-shadow:0 5px 14px rgba(145,66,255,.25); }
+        .pass-quick-btn.premium.active { background:linear-gradient(135deg,#35c98a,#168b78); box-shadow:0 5px 14px rgba(35,201,138,.25); }
+        .pass-quick-btn.xp { background:linear-gradient(135deg,#22c1c3,#1769aa); color:#fff; box-shadow:0 5px 14px rgba(23,145,190,.25); }
+        .pass-quick-btn.tasks { background:linear-gradient(135deg,#ff8a5b,#d94378); color:#fff; box-shadow:0 5px 14px rgba(217,67,120,.25); }
+        .pass-status { color:#b9c6db; font-size:.7rem; margin-top:5px; }
         .xp-task-launch { width:100%; margin-top:12px; border:1px solid #ffd166; border-radius:12px; padding:11px; cursor:pointer; color:#fff; background:linear-gradient(135deg,#7e315e,#244e7d); font-weight:bold; }
         .xp-task-launch.ready { animation:xpPulse 1.8s ease-in-out infinite; }
         @keyframes xpPulse { 50% { box-shadow:0 0 0 5px rgba(255,209,102,.13), 0 0 24px rgba(255,122,162,.35); } }
@@ -147,7 +141,7 @@
         .xp-task-meta { display:flex; justify-content:space-between; gap:8px; margin-top:6px; color:#aeb9cc; font-size:.72rem; }
         .xp-task-claim { width:100%; margin-top:8px; border:0; border-radius:9px; padding:8px; cursor:pointer; font-weight:bold; background:linear-gradient(135deg,#ffd166,#ff7aa2); color:#251423; }
         .xp-task-claim:disabled { opacity:.5; cursor:not-allowed; }
-        @media (max-width:560px) { .pass-progress-explainer { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+        @media (max-width:560px) { .pass-compact { grid-template-columns:1fr; } .pass-quick-actions { justify-content:stretch; } .pass-quick-btn { flex:1; min-width:0; } }
         .pass-rewards-shell { max-width:1050px; margin:0 auto; position:relative; }
         .pass-grid { max-width:1050px; margin:0 auto; display:flex; gap:12px; overflow-x:auto; overscroll-behavior-x:contain; scroll-behavior:smooth; scroll-snap-type:x mandatory; padding:6px 8px 16px; scrollbar-width:thin; scrollbar-color:#ffd166 #222b3d; direction:rtl; }
         .pass-grid::-webkit-scrollbar { height:8px; }
@@ -205,36 +199,18 @@
     <!-- تبويب: Christmas Pass -->
     <div id="store-tab-christmas-pass" class="store-tab-panel active" role="tabpanel">
         <section class="pass-hero" id="christmas-pass">
-            <div class="pass-head">
+            <div class="pass-compact">
                 <div>
-                    <div class="pass-kicker">🎄 SEASON 01</div>
-                    <h2 class="pass-title">Christmas Pass</h2>
-                    <p class="pass-subtitle">اجمع XP من المهام والتفاعل، وافتح مكافآت الموسم قبل انتهائه.</p>
+                    <div class="pass-progress-meta"><span id="pass-level-label">المستوى 1 / 15</span><span id="pass-xp-label">0 / 500 XP</span></div>
+                    <div class="pass-progress" aria-label="مؤشر تقدم XP في Christmas Pass"><span id="pass-progress-fill" style="width:0%"></span></div>
+                    <div class="pass-status" id="pass-status">الموسم الأول: Christmas Pass</div>
                 </div>
-                <div class="pass-action-card premium">
-                    <h3>👑 Premium — ١٠٠٠ Z Coin</h3>
-                    <p>افتح المسار الذهبي واحصل على هدايا فخمة ومعاينات حصرية، منها لقب موسم Christmas Pass وبطاقة تغيير الاسم وخلفية الرسائل.</p>
-                    <button id="pass-premium-btn" class="pass-premium-btn" type="button" onclick="buyChristmasPremium()">فتح Premium — ١٠٠٠ Z Coin</button>
-                    <div class="pass-status" id="pass-status" style="margin-top:8px;">الموسم الأول: Christmas Pass</div>
-                </div>
-            </div>
-            <div class="pass-progress-card">
-                <div class="pass-progress-meta"><span id="pass-level-label">المستوى 1 / 15</span><span id="pass-xp-label">0 / 500 XP</span></div>
-                <div class="pass-progress" aria-label="مؤشر تقدم XP في Christmas Pass"><span id="pass-progress-fill" style="width:0%"></span></div>
-                <div class="pass-progress-explainer">
-                    <div class="pass-progress-step"><strong>+500 XP</strong>تفتح مستوى جديد</div>
-                    <div class="pass-progress-step"><strong>المهام</strong>أنجزها ثم استلم XP</div>
-                    <div class="pass-progress-step"><strong>المكافأة</strong>استلمها يدويًا بعد الفتح</div>
+                <div class="pass-quick-actions">
+                    <button id="pass-premium-btn" class="pass-quick-btn premium" type="button" onclick="buyChristmasPremium()">👑 Premium<br><small>١٠٠٠ Z Coin</small></button>
+                    <button class="pass-quick-btn xp" type="button" onclick="buyChristmasXP()">⚡ شراء XP<br><small>٢٥٠ Z Coin</small></button>
+                    <button id="xp-task-launch" class="pass-quick-btn tasks" type="button" onclick="openChristmasXPTasks()">🎯 مهام Pass XP<br><small>أكمل واستلم</small></button>
                 </div>
             </div>
-            <div class="pass-head" style="margin-top:12px; align-items:stretch;">
-                <div class="pass-action-card">
-                    <h3>⚡ شراء XP</h3>
-                    <p>أضف ٥٠٠ XP فورًا لتقريبك من المستوى التالي. الشراء لا يستلم المكافآت تلقائيًا.</p>
-                    <button class="pass-premium-btn" type="button" onclick="buyChristmasXP()">شراء ٥٠٠ XP — ٢٥٠ Z Coin</button>
-                </div>
-            </div>
-            <button id="xp-task-launch" class="xp-task-launch" type="button" onclick="openChristmasXPTasks()">🎯 مهام Christmas XP — أكمل المهام واستلم XP</button>
         </section>
 
         <div class="section-title">🎁 مكافآت Christmas Pass</div>
@@ -512,7 +488,7 @@
         xpLabel.textContent = currentLevel >= CHRISTMAS_PASS_LEVELS ? 'الموسم مكتمل 🎉' : `${levelXp} / ${CHRISTMAS_PASS_XP_PER_LEVEL} XP`;
         fill.style.width = `${currentLevel >= CHRISTMAS_PASS_LEVELS ? 100 : (levelXp / CHRISTMAS_PASS_XP_PER_LEVEL) * 100}%`;
         status.textContent = data.premium ? 'Premium مفتوح — استلم مكافآت المسارين' : 'الموسم الأول: Christmas Pass — افتح Premium للمسار الذهبي';
-        premiumBtn.textContent = data.premium ? '✅ Premium مفتوح' : `فتح Premium — ${CHRISTMAS_PASS_PREMIUM_PRICE} Z Coin`;
+        premiumBtn.innerHTML = data.premium ? '✅ Premium مفتوح' : `👑 Premium<br><small>${CHRISTMAS_PASS_PREMIUM_PRICE} Z Coin</small>`;
         premiumBtn.classList.toggle('active', data.premium);
         premiumBtn.disabled = data.premium;
         document.getElementById('christmas-pass-rewards').innerHTML = CHRISTMAS_PASS_REWARDS.map(reward => {
