@@ -2265,10 +2265,11 @@
         const previous = engagementState.equipped;
         engagementState.equipped = id;
         renderProfileTitles(true);
+        renderProfileInventory({ ...(getCachedUserProfileData(userId) || myProfileSnapshot || {}), equippedTitle:id }, true);
         const badge = document.getElementById('profile-badge');
         if (badge && document.getElementById('profile-modal-overlay')?.dataset.mode === 'mine') badge.innerHTML = buildProfileBadgesHTML(getCachedUserProfileData(userId) || myProfileSnapshot || {}, true);
         try { await db.ref(`users/${userId}/equippedTitle`).set(id || ''); }
-        catch (error) { engagementState.equipped = previous; renderProfileTitles(true); alert('تعذر حفظ اللقب الآن، حاول مرة أخرى.'); }
+        catch (error) { engagementState.equipped = previous; renderProfileTitles(true); renderProfileInventory({ ...(getCachedUserProfileData(userId) || myProfileSnapshot || {}), equippedTitle:previous }, true); alert('تعذر حفظ اللقب الآن، حاول مرة أخرى.'); }
     }
 
     function switchInventoryTab(tab = 'frames') {
@@ -2300,7 +2301,7 @@
             </article>`);
         };
         Object.values(grids).forEach(grid => { if (grid) grid.innerHTML = ''; });
-        const noButton = (type, label, active) => `<article class="inventory-item-card${active ? ' equipped' : ''}"><div class="inventory-item-type">🚫 اختيار افتراضي</div><div class="inventory-item-icon">▫️</div><div class="inventory-item-name">بدون ${label}</div><div class="pass-status">استخدم الشكل العادي بدون أي ميزة إضافية.</div><button class="inventory-item-action" type="button" onclick="clearChristmasInventoryItem('${type}')" ${!isMine || !active ? 'disabled' : ''}>${active ? 'استخدام بدون ميزة' : 'غير مستخدم'}</button></article>`;
+        const noButton = (type, label, active) => `<article class="inventory-item-card${active ? ' equipped' : ''}"><div class="inventory-item-type">🚫 اختيار افتراضي</div><div class="inventory-item-icon">▫️</div><div class="inventory-item-name">بدون ${label}</div><div class="pass-status">استخدم الشكل العادي بدون أي ميزة إضافية.</div><button class="inventory-item-action" type="button" onclick="clearChristmasInventoryItem('${type}')" ${!isMine || active ? 'disabled' : ''}>${active ? 'مجهز الآن ✅' : 'استخدام بدون ميزة'}</button></article>`;
         grids.frames.insertAdjacentHTML('beforeend', noButton('frame','إطار',!equipped.frame));
         renderCard({type:'frame',icon:'🖼️',kind:'إطار موسمي',name:'إطار Christmas متحرك',preview:'frame',hint:'إطار ثلجي بألوان كريسماس متحركة'}, grids.frames, owned.frame, equipped.frame);
         grids.colors.insertAdjacentHTML('beforeend', noButton('color','لون الاسم',!equipped.color));
