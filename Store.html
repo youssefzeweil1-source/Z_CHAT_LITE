@@ -147,7 +147,7 @@
         .pass-grid::-webkit-scrollbar { height:8px; }
         .pass-grid::-webkit-scrollbar-track { background:#222b3d; border-radius:99px; }
         .pass-grid::-webkit-scrollbar-thumb { background:linear-gradient(90deg,#ff7aa2,#ffd166); border-radius:99px; }
-        .pass-reward { flex:0 0 176px; min-height:154px; position:relative; display:flex; flex-direction:column; justify-content:space-between; gap:8px; padding:13px; border:1px solid var(--border); border-radius:16px; background:linear-gradient(180deg,rgba(255,255,255,.06),transparent),var(--card); text-align:center; scroll-snap-align:start; }
+        .pass-reward { flex:0 0 218px; min-height:190px; position:relative; display:flex; flex-direction:column; justify-content:space-between; gap:10px; padding:16px; border:1px solid var(--border); border-radius:18px; background:linear-gradient(180deg,rgba(255,255,255,.06),transparent),var(--card); text-align:center; scroll-snap-align:start; }
         .pass-rail-controls { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0 0 5px; }
         .pass-rail-hint { color:#aeb9cc; font-size:.74rem; }
         .pass-rail-buttons { display:flex; gap:6px; direction:ltr; }
@@ -155,22 +155,22 @@
         .pass-rail-btn:hover { background:#405477; }
         .pass-reward.locked { opacity:.55; }
         .pass-reward.premium { border-color:rgba(255,177,84,.7); }
-        .pass-reward.has-frame { min-height:196px; }
-        .pass-level { color:#ffd166; font-size:.78rem; font-weight:bold; }
-        .pass-icon { font-size:2rem; }
-        .pass-reward-name { min-height:38px; font-weight:bold; line-height:1.4; }
-        .pass-claim { border:0; border-radius:9px; padding:8px; cursor:pointer; font-weight:bold; background:linear-gradient(135deg,var(--green),var(--main)); color:#081018; }
+        .pass-reward.has-frame { min-height:232px; }
+        .pass-level { color:#ffd166; font-size:.84rem; font-weight:bold; }
+        .pass-icon { min-height:76px; display:flex; align-items:center; justify-content:center; font-size:2.8rem; }
+        .pass-reward-name { min-height:44px; font-size:1rem; font-weight:bold; line-height:1.4; }
+        .pass-claim { border:0; border-radius:10px; padding:10px; cursor:pointer; font-weight:bold; background:linear-gradient(135deg,var(--green),var(--main)); color:#081018; }
         .pass-claim:disabled { cursor:not-allowed; opacity:.55; background:#3b4558; color:#c5ccda; }
         .pass-status { color:#b9c6db; font-size:.75rem; }
         .pass-legend { max-width:1050px; margin:12px auto 0; color:#b9c6db; font-size:.8rem; text-align:center; }
 
         /* معاينة إطار قرون الغزال داخل مكافآت الباس */
-        .pass-frame-preview { position:relative; width:56px; height:56px; margin:24px auto 12px; }
+        .pass-frame-preview { position:relative; width:78px; height:78px; margin:18px auto 10px; }
         .pass-frame-avatar { width:100%; height:100%; border-radius:50%; overflow:hidden; background:#222b3b; display:flex; align-items:center; justify-content:center; font-size:1.6rem; }
         .pass-frame-avatar img { width:100%; height:100%; object-fit:cover; display:block; margin:0; max-width:none; filter:none; }
         .pass-frame-preview::after { content:''; position:absolute; left:-25%; top:-32.5%; width:150%; height:150%; background:url("christmas-frame.png") center/100% 100% no-repeat; pointer-events:none; }
-        .pass-name-color-preview { min-height:58px; display:flex; align-items:center; justify-content:center; font-size:2rem; font-weight:900; background:linear-gradient(90deg,#ff5d9e,#ffd166,#64d8ff,#ff5d9e); background-size:240% auto; -webkit-background-clip:text; background-clip:text; color:transparent; animation:christmasNameShift 3s linear infinite; text-shadow:0 0 18px rgba(255,209,102,.28); }
-        .pass-message-preview { position:relative; min-height:58px; display:flex; align-items:center; justify-content:center; overflow:hidden; border:1px solid #ffd166; border-radius:12px; background:linear-gradient(135deg,#9a1e4c,#235b91 52%,#278968); font-size:2rem; }
+        .pass-name-color-preview { min-height:78px; display:flex; align-items:center; justify-content:center; font-size:2.5rem; font-weight:900; background:linear-gradient(90deg,#ff5d9e,#ffd166,#64d8ff,#ff5d9e); background-size:240% auto; -webkit-background-clip:text; background-clip:text; color:transparent; animation:christmasNameShift 3s linear infinite; text-shadow:0 0 18px rgba(255,209,102,.28); }
+        .pass-message-preview { position:relative; min-height:78px; display:flex; align-items:center; justify-content:center; overflow:hidden; border:1px solid #ffd166; border-radius:12px; background:linear-gradient(135deg,#9a1e4c,#235b91 52%,#278968); font-size:2.5rem; }
         .pass-message-preview::before { content:''; position:absolute; inset:-30px; background-image:radial-gradient(circle,rgba(255,255,255,.95) 0 1.5px,transparent 2px),radial-gradient(circle,rgba(255,255,255,.78) 0 1px,transparent 1.8px); background-size:28px 28px,47px 47px; animation:storeSnowFall 8s linear infinite; opacity:.82; }
         .pass-message-preview span { position:relative; z-index:1; filter:drop-shadow(0 2px 5px rgba(0,0,0,.45)); }
         @keyframes storeSnowFall { from { transform:translateY(-36px); } to { transform:translateY(80px); } }
@@ -466,8 +466,8 @@
     }
     function rewardVisual(item, kind) {
         if (item.type === 'frame') return frameRewardVisual();
-        if (item.type === 'coins' || item.type === 'free_bundle') return `<div class="pass-icon"><img src="${kind === 'premium' ? '50.png' : 'z_coin.png'}" alt="Z Coin" style="width:58px;height:58px;object-fit:contain;"></div>`;
-        if (item.type === 'name_card') return `<div class="pass-icon"><img src="name_card.png" alt="بطاقة تغيير الاسم" style="width:92px;height:58px;object-fit:contain;border-radius:9px;"></div>`;
+        if (item.type === 'coins' || item.type === 'free_bundle') return `<div class="pass-icon"><img src="${kind === 'premium' ? '50.png' : 'z_coin.png'}" alt="Z Coin" style="width:82px;height:82px;object-fit:contain;"></div>`;
+        if (item.type === 'name_card') return `<div class="pass-icon"><img src="name_card.png" alt="بطاقة تغيير الاسم" style="width:130px;height:76px;object-fit:contain;border-radius:9px;"></div>`;
         if (item.type === 'title') return `<div class="pass-icon">🎄</div>`;
         if (item.type === 'animated_color') return `<div class="pass-name-color-preview">Aa</div>`;
         if (item.type === 'message_background') return `<div class="pass-message-preview"><span>💬</span></div>`;
