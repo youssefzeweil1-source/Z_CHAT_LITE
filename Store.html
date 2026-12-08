@@ -115,24 +115,24 @@
         .confirm:disabled { opacity:.6; cursor:not-allowed; }
         .close { background:#30394c; color:#fff; }
         .note { max-width:1050px; margin:18px auto 0; color:#aeb9cc; font-size:.9rem; line-height:1.7; text-align:center; }
-        .pass-hero { max-width:1050px; margin:0 auto 18px; padding:20px; border:1px solid #765b88; border-radius:22px; background:radial-gradient(circle at 12% 10%, rgba(255,255,255,.18), transparent 24%), linear-gradient(135deg,#26396b,#5a294d 58%,#9a5b32); box-shadow:0 18px 40px rgba(0,0,0,.35); }
-        .pass-head { display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
+        .pass-hero { max-width:1050px; margin:0 auto 14px; padding:14px 16px; border:1px solid #765b88; border-radius:18px; background:radial-gradient(circle at 12% 10%, rgba(255,255,255,.15), transparent 24%), linear-gradient(135deg,#26396b,#5a294d 58%,#9a5b32); box-shadow:0 14px 30px rgba(0,0,0,.3); }
+        .pass-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
         .pass-kicker { color:#ffd98a; font-size:.8rem; font-weight:bold; letter-spacing:.08em; }
-        .pass-title { margin:3px 0 0; font-size:clamp(1.35rem,4vw,2rem); }
-        .pass-subtitle { color:#f0dce8; margin:8px 0 0; line-height:1.7; }
+        .pass-title { margin:2px 0 0; font-size:clamp(1.2rem,3.5vw,1.75rem); }
+        .pass-subtitle { color:#f0dce8; margin:5px 0 0; line-height:1.5; font-size:.78rem; }
         .pass-premium-btn { border:0; border-radius:12px; padding:11px 15px; cursor:pointer; font-weight:bold; background:linear-gradient(135deg,#ffd166,#ff8a5b); color:#27121a; }
         .pass-premium-btn.active { background:linear-gradient(135deg,#7ee787,#25c5a8); }
         .pass-progress-meta { display:flex; justify-content:space-between; gap:8px; margin-top:18px; color:#fff; font-weight:bold; }
         .pass-progress { height:14px; margin-top:8px; border:1px solid rgba(255,255,255,.35); border-radius:999px; background:rgba(0,0,0,.32); overflow:hidden; }
         .pass-progress span { display:block; height:100%; background:linear-gradient(90deg,#7ee787,#ffd166,#ff7aa2); border-radius:inherit; transition:width .3s; }
-        .pass-progress-card { margin-top:16px; padding:14px; border:1px solid rgba(255,255,255,.24); border-radius:16px; background:rgba(7,13,28,.3); }
-        .pass-progress-explainer { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:10px; }
-        .pass-progress-step { padding:9px; border-radius:11px; background:rgba(0,0,0,.18); color:#f6e9ef; font-size:.72rem; line-height:1.5; text-align:center; }
-        .pass-progress-step strong { display:block; color:#ffd166; font-size:.85rem; }
-        .pass-action-card { flex:1 1 250px; padding:12px; border-radius:14px; background:rgba(6,12,25,.34); border:1px solid rgba(255,255,255,.18); }
+        .pass-progress-card { margin-top:10px; padding:10px 12px; border:1px solid rgba(255,255,255,.24); border-radius:14px; background:rgba(7,13,28,.3); }
+        .pass-progress-explainer { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:7px; }
+        .pass-progress-step { padding:6px; border-radius:9px; background:rgba(0,0,0,.18); color:#f6e9ef; font-size:.66rem; line-height:1.35; text-align:center; }
+        .pass-progress-step strong { display:block; color:#ffd166; font-size:.76rem; }
+        .pass-action-card { flex:1 1 250px; padding:9px 11px; border-radius:12px; background:rgba(6,12,25,.34); border:1px solid rgba(255,255,255,.18); }
         .pass-action-card.premium { border-color:#ffd166; box-shadow:0 0 24px rgba(255,209,102,.16); }
         .pass-action-card h3 { margin:0 0 6px; font-size:.95rem; }
-        .pass-action-card p { margin:0 0 10px; color:#f0dce8; font-size:.76rem; line-height:1.6; }
+        .pass-action-card p { margin:0 0 7px; color:#f0dce8; font-size:.7rem; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
         .pass-action-card button { width:100%; }
         .xp-task-launch { width:100%; margin-top:12px; border:1px solid #ffd166; border-radius:12px; padding:11px; cursor:pointer; color:#fff; background:linear-gradient(135deg,#7e315e,#244e7d); font-weight:bold; }
         .xp-task-launch.ready { animation:xpPulse 1.8s ease-in-out infinite; }
@@ -147,9 +147,18 @@
         .xp-task-meta { display:flex; justify-content:space-between; gap:8px; margin-top:6px; color:#aeb9cc; font-size:.72rem; }
         .xp-task-claim { width:100%; margin-top:8px; border:0; border-radius:9px; padding:8px; cursor:pointer; font-weight:bold; background:linear-gradient(135deg,#ffd166,#ff7aa2); color:#251423; }
         .xp-task-claim:disabled { opacity:.5; cursor:not-allowed; }
-        @media (max-width:560px) { .pass-progress-explainer { grid-template-columns:1fr; } }
-        .pass-grid { max-width:1050px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); gap:12px; }
-        .pass-reward { min-height:154px; position:relative; display:flex; flex-direction:column; justify-content:space-between; gap:8px; padding:13px; border:1px solid var(--border); border-radius:16px; background:linear-gradient(180deg,rgba(255,255,255,.06),transparent),var(--card); text-align:center; }
+        @media (max-width:560px) { .pass-progress-explainer { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+        .pass-rewards-shell { max-width:1050px; margin:0 auto; position:relative; }
+        .pass-grid { max-width:1050px; margin:0 auto; display:flex; gap:12px; overflow-x:auto; overscroll-behavior-x:contain; scroll-behavior:smooth; scroll-snap-type:x mandatory; padding:6px 8px 16px; scrollbar-width:thin; scrollbar-color:#ffd166 #222b3d; direction:rtl; }
+        .pass-grid::-webkit-scrollbar { height:8px; }
+        .pass-grid::-webkit-scrollbar-track { background:#222b3d; border-radius:99px; }
+        .pass-grid::-webkit-scrollbar-thumb { background:linear-gradient(90deg,#ff7aa2,#ffd166); border-radius:99px; }
+        .pass-reward { flex:0 0 176px; min-height:154px; position:relative; display:flex; flex-direction:column; justify-content:space-between; gap:8px; padding:13px; border:1px solid var(--border); border-radius:16px; background:linear-gradient(180deg,rgba(255,255,255,.06),transparent),var(--card); text-align:center; scroll-snap-align:start; }
+        .pass-rail-controls { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0 0 5px; }
+        .pass-rail-hint { color:#aeb9cc; font-size:.74rem; }
+        .pass-rail-buttons { display:flex; gap:6px; direction:ltr; }
+        .pass-rail-btn { width:34px; height:30px; border:1px solid #ffd166; border-radius:9px; cursor:pointer; color:#fff; background:#263754; font-weight:bold; }
+        .pass-rail-btn:hover { background:#405477; }
         .pass-reward.locked { opacity:.55; }
         .pass-reward.premium { border-color:rgba(255,177,84,.7); }
         .pass-reward.has-frame { min-height:196px; }
@@ -229,7 +238,13 @@
         </section>
 
         <div class="section-title">🎁 مكافآت Christmas Pass</div>
-        <main class="pass-grid" id="christmas-pass-rewards"></main>
+        <div class="pass-rewards-shell">
+            <div class="pass-rail-controls">
+                <span class="pass-rail-hint">حرّك البكرة يمينًا وشمالًا لمشاهدة كل الجوائز</span>
+                <div class="pass-rail-buttons"><button class="pass-rail-btn" type="button" onclick="scrollPassRewards(-1)" aria-label="الجائزة التالية">‹</button><button class="pass-rail-btn" type="button" onclick="scrollPassRewards(1)" aria-label="الجائزة السابقة">›</button></div>
+            </div>
+            <main class="pass-grid" id="christmas-pass-rewards"></main>
+        </div>
         <p class="pass-legend">المكافآت الذهبية لمسار Premium. XP المشترى أو المكتسب من المهام يرفع مستوى الباس فقط ولا يمنح مكافأة تلقائيًا؛ اضغط «استلام» عند فتح المستوى.</p>
     </div>
 
@@ -313,6 +328,13 @@
         const wrap = document.querySelector('.store-tabs-wrap');
         if (wrap && window.scrollY > wrap.offsetTop) window.scrollTo({ top: Math.max(0, wrap.offsetTop - 8), behavior:'auto' });
         if (target === 'coins') renderPayPalHostedButtons();
+    }
+    function scrollPassRewards(direction = 1) {
+        const rail = document.getElementById('christmas-pass-rewards');
+        if (!rail) return;
+        const card = rail.querySelector('.pass-reward');
+        const amount = (card?.getBoundingClientRect().width || 176) + 12;
+        rail.scrollBy({ left: direction * amount, behavior:'smooth' });
     }
     function tabFromHash() { const h = decodeURIComponent(location.hash || '').replace('#', ''); return STORE_TABS.includes(h) ? h : 'christmas-pass'; }
     window.addEventListener('hashchange', () => switchStoreTab(tabFromHash(), false));
