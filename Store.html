@@ -125,6 +125,29 @@
         .pass-progress-meta { display:flex; justify-content:space-between; gap:8px; margin-top:18px; color:#fff; font-weight:bold; }
         .pass-progress { height:14px; margin-top:8px; border:1px solid rgba(255,255,255,.35); border-radius:999px; background:rgba(0,0,0,.32); overflow:hidden; }
         .pass-progress span { display:block; height:100%; background:linear-gradient(90deg,#7ee787,#ffd166,#ff7aa2); border-radius:inherit; transition:width .3s; }
+        .pass-progress-card { margin-top:16px; padding:14px; border:1px solid rgba(255,255,255,.24); border-radius:16px; background:rgba(7,13,28,.3); }
+        .pass-progress-explainer { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:10px; }
+        .pass-progress-step { padding:9px; border-radius:11px; background:rgba(0,0,0,.18); color:#f6e9ef; font-size:.72rem; line-height:1.5; text-align:center; }
+        .pass-progress-step strong { display:block; color:#ffd166; font-size:.85rem; }
+        .pass-action-card { flex:1 1 250px; padding:12px; border-radius:14px; background:rgba(6,12,25,.34); border:1px solid rgba(255,255,255,.18); }
+        .pass-action-card.premium { border-color:#ffd166; box-shadow:0 0 24px rgba(255,209,102,.16); }
+        .pass-action-card h3 { margin:0 0 6px; font-size:.95rem; }
+        .pass-action-card p { margin:0 0 10px; color:#f0dce8; font-size:.76rem; line-height:1.6; }
+        .pass-action-card button { width:100%; }
+        .xp-task-launch { width:100%; margin-top:12px; border:1px solid #ffd166; border-radius:12px; padding:11px; cursor:pointer; color:#fff; background:linear-gradient(135deg,#7e315e,#244e7d); font-weight:bold; }
+        .xp-task-launch.ready { animation:xpPulse 1.8s ease-in-out infinite; }
+        @keyframes xpPulse { 50% { box-shadow:0 0 0 5px rgba(255,209,102,.13), 0 0 24px rgba(255,122,162,.35); } }
+        .xp-task-modal { width:min(94vw,520px); max-height:90vh; overflow:auto; background:#151b27; border:1px solid #ffd166; border-radius:20px; padding:18px; text-align:right; box-shadow:0 24px 60px rgba(0,0,0,.6); }
+        .xp-task-card { padding:11px; margin-top:9px; border-radius:12px; border:1px solid #34445f; background:#101824; }
+        .xp-task-card.done { border-color:#ffd166; background:linear-gradient(135deg,rgba(255,209,102,.15),rgba(16,24,36,.96)); }
+        .xp-task-head { display:flex; justify-content:space-between; gap:8px; font-weight:bold; }
+        .xp-task-reward { color:#ffd166; white-space:nowrap; }
+        .xp-task-progress { height:7px; margin-top:8px; border-radius:99px; background:#28334a; overflow:hidden; }
+        .xp-task-progress span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#ffd166,#ff7aa2,#5b8cff); }
+        .xp-task-meta { display:flex; justify-content:space-between; gap:8px; margin-top:6px; color:#aeb9cc; font-size:.72rem; }
+        .xp-task-claim { width:100%; margin-top:8px; border:0; border-radius:9px; padding:8px; cursor:pointer; font-weight:bold; background:linear-gradient(135deg,#ffd166,#ff7aa2); color:#251423; }
+        .xp-task-claim:disabled { opacity:.5; cursor:not-allowed; }
+        @media (max-width:560px) { .pass-progress-explainer { grid-template-columns:1fr; } }
         .pass-grid { max-width:1050px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); gap:12px; }
         .pass-reward { min-height:154px; position:relative; display:flex; flex-direction:column; justify-content:space-between; gap:8px; padding:13px; border:1px solid var(--border); border-radius:16px; background:linear-gradient(180deg,rgba(255,255,255,.06),transparent),var(--card); text-align:center; }
         .pass-reward.locked { opacity:.55; }
@@ -174,19 +197,42 @@
                     <h2 class="pass-title">Christmas Pass</h2>
                     <p class="pass-subtitle">اجمع XP من المهام والتفاعل، وافتح مكافآت الموسم قبل انتهائه.</p>
                 </div>
-                <button id="pass-premium-btn" class="pass-premium-btn" type="button" onclick="buyChristmasPremium()">فتح Premium — 500 Z Coin</button>
+                <div class="pass-action-card premium">
+                    <h3>👑 Premium — ١٠٠٠ Z Coin</h3>
+                    <p>افتح المسار الذهبي واحصل على هدايا فخمة ومعاينات حصرية، منها لقب ملك الثلج وبطاقة تغيير الاسم وخلفية الرسائل.</p>
+                    <button id="pass-premium-btn" class="pass-premium-btn" type="button" onclick="buyChristmasPremium()">فتح Premium — ١٠٠٠ Z Coin</button>
+                </div>
             </div>
-            <div class="pass-progress-meta"><span id="pass-level-label">المستوى 1 / 15</span><span id="pass-xp-label">0 / 500 XP</span></div>
-            <div class="pass-progress" aria-label="تقدم Christmas Pass"><span id="pass-progress-fill" style="width:0%"></span></div>
-            <div class="pass-head" style="margin-top:12px; align-items:flex-end;">
-                <div class="pass-status" id="pass-status">الموسم الأول: Christmas Pass</div>
-                <button class="pass-premium-btn" type="button" onclick="buyChristmasXP()">شراء 500 XP — 250 Z Coin</button>
+            <div class="pass-progress-card">
+                <div class="pass-progress-meta"><span id="pass-level-label">المستوى 1 / 15</span><span id="pass-xp-label">0 / 500 XP</span></div>
+                <div class="pass-progress" aria-label="مؤشر تقدم XP في Christmas Pass"><span id="pass-progress-fill" style="width:0%"></span></div>
+                <div class="pass-progress-explainer">
+                    <div class="pass-progress-step"><strong>+500 XP</strong>تفتح مستوى جديد</div>
+                    <div class="pass-progress-step"><strong>المهام</strong>أنجزها ثم استلم XP</div>
+                    <div class="pass-progress-step"><strong>المكافأة</strong>استلمها يدويًا بعد الفتح</div>
+                </div>
             </div>
+            <div class="pass-head" style="margin-top:12px; align-items:stretch;">
+                <div class="pass-action-card">
+                    <h3>⚡ شراء XP</h3>
+                    <p>أضف ٥٠٠ XP فورًا لتقريبك من المستوى التالي. الشراء لا يستلم المكافآت تلقائيًا.</p>
+                    <button class="pass-premium-btn" type="button" onclick="buyChristmasXP()">شراء ٥٠٠ XP — ٢٥٠ Z Coin</button>
+                </div>
+            </div>
+            <button id="xp-task-launch" class="xp-task-launch" type="button" onclick="openChristmasXPTasks()">🎯 مهام Christmas XP — أكمل المهام واستلم XP</button>
         </section>
 
         <div class="section-title">🎁 مكافآت Christmas Pass</div>
         <main class="pass-grid" id="christmas-pass-rewards"></main>
-        <p class="pass-legend">المكافآت الذهبية لمسار Premium. XP المشترى يرفع مستوى الباس فقط ولا يمنح مكافأة تلقائيًا؛ اضغط «استلام» عند فتح المستوى.</p>
+        <p class="pass-legend">المكافآت الذهبية لمسار Premium. XP المشترى أو المكتسب من المهام يرفع مستوى الباس فقط ولا يمنح مكافأة تلقائيًا؛ اضغط «استلام» عند فتح المستوى.</p>
+    </div>
+
+    <div class="modal" id="xp-tasks-modal" onclick="closeChristmasXPTasks()">
+        <section class="xp-task-modal" onclick="event.stopPropagation()">
+            <div class="panel-title-row"><h2 style="margin:0; color:#ffd166;">🎯 مهام Christmas XP</h2><button class="close" type="button" onclick="closeChristmasXPTasks()">إغلاق</button></div>
+            <p class="note" style="margin:8px 0; text-align:right;">أنجز المهمة من الشات، ثم اضغط «استلام XP» هنا. الإشعار يوضح لك عندما تصبح المهمة جاهزة.</p>
+            <div id="christmas-xp-tasks-list"></div>
+        </section>
     </div>
 
     <!-- تبويب: العملات -->
@@ -333,22 +379,74 @@
 
     const CHRISTMAS_PASS_LEVELS = 15;
     const CHRISTMAS_PASS_XP_PER_LEVEL = 500;
-    const CHRISTMAS_PASS_PREMIUM_PRICE = 500;
+    const CHRISTMAS_PASS_PREMIUM_PRICE = 1000;
     const CHRISTMAS_PASS_XP_PACK = { xp:500, price:250 };
+    const PREMIUM_COIN_REWARDS = { 1:40, 3:50, 4:60, 6:70, 7:80, 9:90, 10:100, 12:110, 13:120, 14:120 };
+    const CHRISTMAS_XP_TASK_DEFS = [
+        { key:'time', icon:'⏱️', label:'خليك موجود 10 دقائق', target:10, unit:'دقيقة', xp:50, get:s => Math.min(10, Math.floor(Number(s.openMs || 0) / 60000)) },
+        { key:'messages', icon:'💬', label:'ابعت 10 رسائل في أي غرفة', target:10, unit:'رسالة', xp:50, get:s => Math.min(10, Number(s.messagesSent || 0)) },
+        { key:'publicRoom', icon:'🌐', label:'ادخل غرفة الدردشة العامة', target:1, unit:'دخول', xp:75, get:s => s.joinedPublicRoom ? 1 : 0 },
+        { key:'publicMessages', icon:'🔥', label:'ابعت 3 رسائل في الغرفة العامة', target:3, unit:'رسالة عامة', xp:75, get:s => Math.min(3, Number(s.publicMessages || 0)) },
+        { key:'rooms', icon:'🧭', label:'زر غرفتين مختلفتين اليوم', target:2, unit:'غرفة', xp:100, get:s => Math.min(2, Object.keys(s.roomsVisited || {}).length) },
+        { key:'friends', icon:'🤝', label:'كوّن صداقة جديدة اليوم', target:1, unit:'صديق', xp:100, get:s => Math.min(1, Number(s.friendsAdded || 0)) }
+    ];
     const CHRISTMAS_PASS_REWARDS = Array.from({ length: CHRISTMAS_PASS_LEVELS }, (_, i) => {
         const level = i + 1;
         const free = level === 15
-            ? { type:'free_bundle', amount:50, color:'#ff5d9e', icon:'🎁', name:'هدية Christmas الفخمة: لون اسم متحرك + 50 Z Coin' }
+            ? { type:'free_bundle', amount:50, color:'#ff5d9e', icon:'🎁', name:'هدية Christmas: وهج أضواء Christmas + 50 Z Coin' }
             : { type:'coins', amount:2 + (level % 4), icon:'🪙', name:`${2 + (level % 4)} Z Coin` };
         const unique = {
-            5: { type:'title', icon:'👑', name:'لقب Christmas الوحيد', key:'christmas' },
-            8: { type:'animated_color', color:'#ff5d9e', icon:'🎨', name:'لون اسم Christmas متحرك' },
+            2: { type:'name_card', icon:'✏️', image:'name_card.png', name:'بطاقة تغيير الاسم' },
+            5: { type:'title', icon:'👑', name:'لقب ملك الثلج', key:'christmas_king' },
+            8: { type:'animated_color', color:'#ff5d9e', icon:'🎨', name:'وهج أضواء Christmas المتحرك' },
             11: { type:'frame', icon:'🦌', name:'إطار Christmas — قرون غزال' },
-            15: { type:'message_background', icon:'💬', name:'خلفية رسالة Christmas' }
+            15: { type:'message_background', icon:'💬', name:'خلفية الرسالة: ليلة الثلج' }
         }[level];
-        const premium = unique || { type:'coins', amount:100 + level * 10, icon:'✨', name:`${100 + level * 10} Z Coin` };
+        const premium = unique || { type:'coins', amount:PREMIUM_COIN_REWARDS[level] || 40, icon:'✨', name:`${PREMIUM_COIN_REWARDS[level] || 40} Z Coin` };
         return { level, free, premium };
     });
+
+    function cairoDay() { return new Intl.DateTimeFormat('en-CA', { timeZone:'Africa/Cairo', year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date()); }
+    function getChristmasTaskState() {
+        let state = {};
+        try { state = JSON.parse(localStorage.getItem(`zeweil_daily_tasks_v2_${userId || 'guest'}_${cairoDay()}`) || '{}') || {}; } catch (_) {}
+        state.claimedTasks = state.claimedTasks || {};
+        state.xpClaimed = state.xpClaimed || {};
+        state.xpCompletedNotified = state.xpCompletedNotified || {};
+        state.roomsVisited = state.roomsVisited || {};
+        return state;
+    }
+    function saveChristmasTaskState(state) { localStorage.setItem(`zeweil_daily_tasks_v2_${userId || 'guest'}_${cairoDay()}`, JSON.stringify(state)); }
+    function getChristmasTaskProgress(def, state) { return Math.max(0, Math.min(def.target, Number(def.get(state) || 0))); }
+    function openChristmasXPTasks() { document.getElementById('xp-tasks-modal')?.classList.add('active'); renderChristmasXPTasks(); }
+    function closeChristmasXPTasks() { document.getElementById('xp-tasks-modal')?.classList.remove('active'); }
+    function renderChristmasXPTasks() {
+        const list = document.getElementById('christmas-xp-tasks-list');
+        if (!list) return;
+        const state = getChristmasTaskState();
+        const ready = CHRISTMAS_XP_TASK_DEFS.some(def => getChristmasTaskProgress(def, state) >= def.target && !state.xpClaimed[def.key]);
+        document.getElementById('xp-task-launch')?.classList.toggle('ready', ready);
+        list.innerHTML = CHRISTMAS_XP_TASK_DEFS.map(def => {
+            const progress = getChristmasTaskProgress(def, state);
+            const complete = progress >= def.target;
+            const claimed = !!state.xpClaimed[def.key];
+            return `<article class="xp-task-card${complete ? ' done' : ''}"><div class="xp-task-head"><span>${def.icon} ${def.label}</span><span class="xp-task-reward">+${def.xp} XP</span></div><div class="xp-task-progress"><span style="width:${Math.round(progress / def.target * 100)}%"></span></div><div class="xp-task-meta"><span>${complete ? 'اكتملت المهمة ✅' : `${progress}/${def.target} ${def.unit}`}</span><span>${claimed ? 'تم الاكتساب' : complete ? 'جاهزة للاكتساب' : 'استمر!'}</span></div><button class="xp-task-claim" type="button" onclick="claimChristmasXPTask('${def.key}')" ${!complete || claimed ? 'disabled' : ''}>${claimed ? 'تم اكتساب XP ✅' : complete ? `اكتساب ${def.xp} XP` : 'أكمل المهمة أولاً'}</button></article>`;
+        }).join('');
+    }
+    async function claimChristmasXPTask(taskKey) {
+        if (!userId) return alert('سجل الدخول أولاً');
+        const def = CHRISTMAS_XP_TASK_DEFS.find(item => item.key === taskKey);
+        const state = getChristmasTaskState();
+        if (!def || getChristmasTaskProgress(def, state) < def.target || state.xpClaimed[taskKey]) return;
+        const claimRef = db.ref(`users/${userId}/christmasPass/xpTasksClaimed/${cairoDay()}/${taskKey}`);
+        const tx = await claimRef.transaction(value => value ? undefined : { xp:def.xp, claimedAt:firebase.database.ServerValue.TIMESTAMP });
+        if (!tx.committed) return alert('تم اكتساب مكافأة هذه المهمة من قبل.');
+        const historyId = `christmas_xp_task_${cairoDay()}_${taskKey}`;
+        await db.ref().update({ [`users/${userId}/christmasPass/xp`]:firebase.database.ServerValue.increment(def.xp), [`users/${userId}/walletHistory/${historyId}`]:{ type:'christmas_xp_task', taskKey, xp:def.xp, itemName:def.label, status:'approved', createdAt:firebase.database.ServerValue.TIMESTAMP } });
+        state.xpClaimed[taskKey] = true;
+        saveChristmasTaskState(state);
+        renderChristmasPass(); renderChristmasXPTasks();
+    }
 
     function getChristmasPassData() {
         const pass = userProfile?.christmasPass || {};
@@ -361,6 +459,14 @@
         const image = String(userProfile?.profileImage || '').trim();
         const inner = image ? `<img src="${escapeAttr(image)}" alt="">` : '🙂';
         return `<div class="pass-frame-preview"><span class="pass-frame-avatar">${inner}</span></div>`;
+    }
+    function rewardVisual(item, kind) {
+        if (item.type === 'frame') return frameRewardVisual();
+        if (item.type === 'coins' || item.type === 'free_bundle') return `<div class="pass-icon"><img src="${kind === 'premium' ? '50.png' : 'z_coin.png'}" alt="Z Coin" style="width:58px;height:58px;object-fit:contain;"></div>`;
+        if (item.type === 'name_card') return `<div class="pass-icon"><img src="name_card.png" alt="بطاقة تغيير الاسم" style="width:92px;height:58px;object-fit:contain;border-radius:9px;"></div>`;
+        if (item.type === 'title') return `<div class="pass-icon">👑</div>`;
+        if (item.type === 'message_background') return `<div class="pass-icon" style="font-size:2.8rem; padding:10px; border:1px solid #ffd166; border-radius:12px; background:linear-gradient(135deg,#9a1e4c,#235b91 52%,#278968);">💬</div>`;
+        return `<div class="pass-icon">${item.icon || '🎁'}</div>`;
     }
 
     function renderChristmasPass() {
@@ -385,7 +491,7 @@
             const freeClaimed = !!data.claimed[`free_${reward.level}`];
             const premiumClaimed = !!data.claimed[`premium_${reward.level}`];
             const card = (kind, item, claimed) => `<article class="pass-reward ${kind === 'premium' ? 'premium' : ''} ${item.type === 'frame' ? 'has-frame' : ''} ${unlocked ? '' : 'locked'}">
-                <div class="pass-level">Level ${reward.level} · ${kind === 'premium' ? 'Premium' : 'Free'}</div>${item.type === 'frame' ? frameRewardVisual() : `<div class="pass-icon">${item.icon}</div>`}<div class="pass-reward-name">${item.name}</div>
+                <div class="pass-level">Level ${reward.level} · ${kind === 'premium' ? 'Premium' : 'Free'}</div>${rewardVisual(item, kind)}<div class="pass-reward-name">${item.name}</div>
                 <button class="pass-claim" type="button" onclick="claimChristmasReward('${kind}', ${reward.level})" ${!unlocked || claimed || (kind === 'premium' && !data.premium) ? 'disabled' : ''}>${claimed ? 'تم الاستلام ✅' : !unlocked ? 'مغلق 🔒' : (kind === 'premium' && !data.premium ? 'يتطلب Premium' : 'استلام')}</button>
             </article>`;
             return card('free', reward.free, freeClaimed) + card('premium', reward.premium, premiumClaimed);
@@ -442,6 +548,7 @@
         const updates = {};
         if (reward.type === 'coins') updates[`users/${userId}/wallet/zCoins`] = firebase.database.ServerValue.increment(reward.amount);
         if (reward.type === 'title') updates[`users/${userId}/titles/${reward.key}`] = firebase.database.ServerValue.TIMESTAMP;
+        if (reward.type === 'name_card') updates[`users/${userId}/inventory/nameCards`] = firebase.database.ServerValue.increment(1);
         if (reward.type === 'animated_color') {
             updates[`users/${userId}/inventory/christmasPass/animatedColor`] = true;
         }
@@ -459,6 +566,7 @@
     // رندرة العناصر
     function renderAll() {
         renderChristmasPass();
+        renderChristmasXPTasks();
         // العملات
         document.getElementById('packs').innerHTML = coinPacks.map(p => {
             const discount = calculateDiscount(p.oldPrice, p.price);
@@ -663,6 +771,7 @@
 
     // فتح التبويب المطلوب من الرابط (مثلاً Store.html#christmas-pass أو Store.html#coins)
     switchStoreTab(tabFromHash(), false);
+    if (location.hash.includes('xp=1')) setTimeout(openChristmasXPTasks, 500);
 
     firebase.auth().onAuthStateChanged(user => {
         userId = user?.uid || '';

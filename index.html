@@ -825,6 +825,8 @@
         .inventory-item-preview.frame { height:68px; width:68px; margin:30px auto 10px; border-radius:50%; background:#101824; display:flex; align-items:center; justify-content:center; font-size:1.7rem; }
         .inventory-item-preview.frame > img { width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
         .inventory-item-preview.message { height:42px; background:linear-gradient(135deg,#9a1e4c,#235b91 52%,#278968); border:1px solid #ffd166; animation:none; }
+        .inventory-item-preview.name-card { height:72px; border-radius:10px; overflow:hidden; background:#1c2944; }
+        .inventory-item-preview.name-card img { width:100%; height:100%; object-fit:cover; display:block; }
         .inventory-item-action { width:100%; border:0; border-radius:9px; padding:8px; cursor:pointer; font-weight:bold; color:#081018; background:linear-gradient(135deg,#7ee787,#25c5a8); }
         .inventory-item-action:disabled { cursor:default; opacity:.72; background:#35435a; color:#dce5f5; }
         @media (max-width:560px) { .profile-inventory-grid { grid-template-columns:1fr; } }
@@ -1404,11 +1406,13 @@
                     <button type="button" class="inventory-tab-btn" data-inventory-tab="colors" onclick="switchInventoryTab('colors')">🎨 ألوان الاسم</button>
                     <button type="button" class="inventory-tab-btn" data-inventory-tab="titles" onclick="switchInventoryTab('titles')">🏷️ الألقاب</button>
                     <button type="button" class="inventory-tab-btn" data-inventory-tab="backgrounds" onclick="switchInventoryTab('backgrounds')">🎄 خلفيات الرسائل</button>
+                    <button type="button" class="inventory-tab-btn" data-inventory-tab="other" onclick="switchInventoryTab('other')">🧩 أخرى</button>
                 </div>
                 <div id="profile-inventory-panel-frames" class="inventory-tab-panel active"><div id="profile-inventory-grid-frames" class="profile-inventory-grid"></div></div>
                 <div id="profile-inventory-panel-colors" class="inventory-tab-panel"><div id="profile-inventory-grid-colors" class="profile-inventory-grid"></div></div>
                 <div id="profile-inventory-panel-titles" class="inventory-tab-panel"><div id="profile-inventory-grid-titles" class="profile-inventory-grid"></div></div>
                 <div id="profile-inventory-panel-backgrounds" class="inventory-tab-panel"><div id="profile-inventory-grid-backgrounds" class="profile-inventory-grid"></div></div>
+                <div id="profile-inventory-panel-other" class="inventory-tab-panel"><div id="profile-inventory-grid-other" class="profile-inventory-grid"></div></div>
             </div>
             <div id="profile-tab-edit" class="profile-tab-panel">
                 <div class="profile-section-card">
@@ -2068,6 +2072,8 @@
         dailyTasksState.helpedNewbie = !!dailyTasksState.helpedNewbie;
         dailyTasksState.claimedTasks = dailyTasksState.claimedTasks && typeof dailyTasksState.claimedTasks === 'object' ? dailyTasksState.claimedTasks : {};
         dailyTasksState.completedNotified = dailyTasksState.completedNotified && typeof dailyTasksState.completedNotified === 'object' ? dailyTasksState.completedNotified : {};
+        dailyTasksState.xpCompletedNotified = dailyTasksState.xpCompletedNotified && typeof dailyTasksState.xpCompletedNotified === 'object' ? dailyTasksState.xpCompletedNotified : {};
+        dailyTasksState.xpClaimed = dailyTasksState.xpClaimed && typeof dailyTasksState.xpClaimed === 'object' ? dailyTasksState.xpClaimed : {};
     }
 
     function saveDailyTasksState() { localStorage.setItem(getDailyTasksKey(), JSON.stringify(dailyTasksState)); }
@@ -2102,6 +2108,14 @@
             taskKey:def.key,
             sourceId:`daily-task-ready-${cairoDay()}-${def.key}`
         });
+        if (!dailyTasksState.xpCompletedNotified[def.key]) {
+            dailyTasksState.xpCompletedNotified[def.key] = true;
+            addNotification({
+                text:`مهمة Christmas XP مكتملة: «${def.label}». اضغط هنا لاكتساب ${({ time:50, messages:50, publicRoom:75, publicMessages:75, rooms:100, friends:100 }[def.key] || 50)} XP.`,
+                image:'50.png', category:'christmas_xp', taskKey:def.key,
+                sourceId:`christmas-xp-ready-${cairoDay()}-${def.key}`
+            });
+        }
     }
 
     function updateDailyTasksUI() {
@@ -2231,6 +2245,7 @@
     // ---- الألقاب ----
     const TITLE_DEFS = {
         christmas: { icon:'🎄', label:'Christmas', css:'t-christmas', hint:'لقب موسم Christmas Pass' },
+        christmas_king: { icon:'👑', label:'ملك الثلج', css:'t-christmas', hint:'لقب Premium من Christmas Pass — Level 5' },
         promoter:  { icon:'📣', label:'مروّج',  css:'t-promoter',  hint:'ادعُ صديق جديد برابطك' },
         streak7:   { icon:'🔥', label:'مثابر',  css:'t-streak7',   hint:'٧ أيام دخول متتالية' },
         streak30:  { icon:'⚡', label:'مواظب',  css:'t-streak30',  hint:'٣٠ يوم دخول متتالي' },
@@ -2285,7 +2300,7 @@
     }
 
     function switchInventoryTab(tab = 'frames') {
-        const allowed = ['frames','colors','titles','backgrounds'];
+        const allowed = ['frames','colors','titles','backgrounds','other'];
         const target = allowed.includes(tab) ? tab : 'frames';
         document.querySelectorAll('.inventory-tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.inventoryTab === target));
         document.querySelectorAll('.inventory-tab-panel').forEach(panel => panel.classList.toggle('active', panel.id === `profile-inventory-panel-${target}`));
@@ -2296,7 +2311,8 @@
             frames: document.getElementById('profile-inventory-grid-frames'),
             colors: document.getElementById('profile-inventory-grid-colors'),
             titles: document.getElementById('profile-inventory-grid-titles'),
-            backgrounds: document.getElementById('profile-inventory-grid-backgrounds')
+            backgrounds: document.getElementById('profile-inventory-grid-backgrounds'),
+            other: document.getElementById('profile-inventory-grid-other')
         };
         if (!grids.frames) return;
         const appearance = data.appearance || {};
@@ -2326,8 +2342,12 @@
         renderCard({type:'color',icon:'🎨',kind:'لون الاسم',name:'لون Christmas متحرك',preview:'color',hint:'لون متحرك يظهر على اسمك في الرسائل'}, grids.colors, owned.color, equipped.color);
         grids.backgrounds.insertAdjacentHTML('beforeend', noButton('message','خلفية الرسائل',!equipped.message));
         renderCard({type:'message',icon:'🎄',kind:'خلفية الرسائل',name:'ليلة Christmas الثلجية',preview:'message',hint:'ثلج وألوان أحمر وأخضر وذهبي في رسائلك'}, grids.backgrounds, owned.message, equipped.message);
+        const nameCards = Math.max(0, Number(data.inventory?.nameCards || 0));
+        grids.other.insertAdjacentHTML('beforeend', `<article class="inventory-item-card${nameCards ? ' owned' : ' locked'}"><div class="inventory-item-type">✏️ بطاقة استعمال</div><div class="inventory-item-preview name-card"><img src="name_card.png" alt="بطاقة تغيير الاسم"></div><div class="inventory-item-name">بطاقة تغيير الاسم</div><div class="pass-status">${nameCards ? `لديك ${nameCards} بطاقة — تُستخدم تلقائيًا عند تغيير الاسم أثناء فترة الانتظار.` : 'افتحها من Christmas Pass Premium في Level 2.'}</div><button class="inventory-item-action" type="button" onclick="changeProfileName()" ${!nameCards || !isMine ? 'disabled' : ''}>${nameCards ? 'استخدام البطاقة' : 'مغلقة'}</button></article>`);
         const titleOwned = new Set();
         if (data.isPromoter || (isMine && engagementState.isPromoter)) titleOwned.add('promoter');
+        if (data.titles?.christmas) titleOwned.add('christmas');
+        if (data.titles?.christmas_king || passClaims.premium_5) titleOwned.add('christmas_king');
         Object.keys(data.titles || {}).forEach(id => { if (TITLE_DEFS[id]) titleOwned.add(id); });
         if (isMine) ownedTitleIds().forEach(id => titleOwned.add(id));
         const currentTitle = isMine ? engagementState.equipped : (data.equippedTitle || '');
@@ -3825,6 +3845,7 @@
         banner.style.cursor = 'pointer';
         banner.onclick = () => {
             if (notification.category === 'daily_task') openDailyTasksPanel();
+            else if (notification.category === 'christmas_xp') window.location.href = 'Store.html#christmas-pass&xp=1';
             else if (notification.senderId) openFriendSimpleChat(notification.senderId);
             banner.classList.remove('active');
         };
@@ -3989,6 +4010,7 @@
         if (!item) return;
         markNotificationRead(id);
         if (item.category === 'daily_task') openDailyTasksPanel();
+        else if (item.category === 'christmas_xp') window.location.href = 'Store.html#christmas-pass&xp=1';
         else if (item.senderId) { openFriendSimpleChat(item.senderId); closeNotificationsPanel(); }
     }
 
@@ -7850,14 +7872,10 @@
         const cooldown = 7 * 24 * 60 * 60 * 1000;
         const last = Number(u.nameChangedAt || 0);
         const leftMs = freeUsed ? Math.max(0, cooldown - (now - last)) : 0;
+        const nameCards = Math.max(0, Number(u.inventory?.nameCards || 0));
         return {
-            freeUsed,
-            cooldown,
-            last,
-            leftMs,
-            adminGrantCount,
-            hasAdminGrant,
-            canChange: hasAdminGrant || !freeUsed || leftMs <= 0
+            freeUsed, cooldown, last, leftMs, adminGrantCount, hasAdminGrant, nameCards,
+            canChange: hasAdminGrant || !freeUsed || leftMs <= 0 || nameCards > 0
         };
     }
 
@@ -7886,7 +7904,9 @@
         if (hint) {
             hint.innerText = state?.hasAdminGrant
                 ? 'عندك محاولة إضافية من الأدمن. استخدمها بحكمة.'
-                : 'اختار اسم أنيق يظهر للجميع داخل الشات.';
+                : state?.freeUsed && state?.leftMs > 0 && state?.nameCards > 0
+                    ? 'سيتم استهلاك بطاقة تغيير اسم من مخزونك لتغيير الاسم الآن.'
+                    : 'اختار اسم أنيق يظهر للجميع داخل الشات.';
         }
         input.value = (defaultValue || '').trim();
         wrap.style.display = 'flex';
@@ -7923,6 +7943,8 @@
                 freeNameChangeUsed: true
             };
             if (state.hasAdminGrant) updatePayload.adminNameChangeGrantCount = Math.max(0, state.adminGrantCount - 1);
+            const useNameCard = !state.hasAdminGrant && state.freeUsed && state.leftMs > 0 && state.nameCards > 0;
+            if (useNameCard) updatePayload['inventory/nameCards'] = state.nameCards - 1;
             db.ref(`users/${userId}`).update(updatePayload);
             myProfileSnapshot = {
                 ...myProfileSnapshot,
