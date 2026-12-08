@@ -25,10 +25,14 @@
         .message-header { display:flex; align-items:flex-start; gap:8px; margin-bottom:6px; }
         .my-message .message-header { flex-direction: row-reverse; }
         .message-avatar { width:34px; height:34px; border-radius:50%; overflow:hidden; flex-shrink:0; background:rgba(0,0,0,0.28); border:1px solid rgba(255,255,255,0.18); display:flex; align-items:center; justify-content:center; font-weight:bold; color:#fff; }
+        .message-avatar.christmas-frame, .profile-avatar-large.christmas-frame { border:3px solid #e84b75; box-shadow:0 0 0 2px #71d6ff, 0 0 18px rgba(232,75,117,.72); }
         .message-avatar img { width:100%; height:100%; object-fit:cover; display:block; }
         .message-sender-meta { display:flex; flex-direction:column; min-width:0; }
         .message-sender-name { font-weight:bold; display:flex; align-items:center; gap:6px; flex-wrap:wrap; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .sender-name-text { color:var(--sender-name-color, inherit); text-shadow:0 1px 8px color-mix(in srgb, var(--sender-name-color, #000) 45%, transparent); }
+        .sender-name-text.christmas-animated-name { background:linear-gradient(90deg,#ff5d9e,#ffd166,#64d8ff,#ff5d9e); background-size:240% auto; -webkit-background-clip:text; background-clip:text; color:transparent; animation:christmasNameShift 3s linear infinite; }
+        .message.christmas-message-background { background:linear-gradient(135deg,rgba(184,50,128,.82),rgba(35,91,145,.88),rgba(39,137,104,.84)) !important; border-color:#e86c9a !important; }
+        @keyframes christmasNameShift { to { background-position:240% center; } }
         .verified-badge-img { width:18px; height:18px; object-fit:contain; display:inline-block; vertical-align:middle; mix-blend-mode:screen; filter:drop-shadow(0 1px 4px rgba(0,0,0,.45)); }
         .friend-badge { display:inline-flex; align-items:center; padding:2px 7px; border-radius:999px; background:rgba(34, 197, 94, 0.18); color:#7ef0a6; font-size:0.68rem; font-weight:bold; border:1px solid rgba(34, 197, 94, 0.4); }
         .message-text-content { display:block; white-space:pre-wrap; word-break:break-word; }
@@ -2169,6 +2173,7 @@
 
     // ---- الألقاب ----
     const TITLE_DEFS = {
+        christmas: { icon:'🎄', label:'Christmas', css:'t-christmas', hint:'لقب موسم Christmas Pass' },
         promoter:  { icon:'📣', label:'مروّج',  css:'t-promoter',  hint:'ادعُ صديق جديد برابطك' },
         streak7:   { icon:'🔥', label:'مثابر',  css:'t-streak7',   hint:'٧ أيام دخول متتالية' },
         streak30:  { icon:'⚡', label:'مواظب',  css:'t-streak30',  hint:'٣٠ يوم دخول متتالي' },
@@ -7455,6 +7460,7 @@
         const coverWrap = document.getElementById('profile-cover-media');
         const bioPreview = document.getElementById('profile-bio-preview');
         if (avatarWrap) {
+            avatarWrap.classList.toggle('christmas-frame', data?.appearance?.avatarFrame === 'christmas');
             if (data.profileImage) {
                 avatarWrap.innerHTML = `<img src="${escapeHTML(data.profileImage)}" alt="avatar" style="width:100%;height:100%;object-fit:cover;">`;
             } else {
@@ -7564,13 +7570,15 @@
 
     function buildOutgoingMessagePayload(extra = {}) {
         const profileImage = getCurrentProfileImage();
+        const myProfile = getCachedUserProfileData(userId) || {};
+        const myAppearance = myProfile.appearance || {};
         return {
             userId,
             name: currentUser,
             ...(profileImage ? { profileImage } : {}),
             ...(isProfileVerified(getCachedUserProfileData(userId) || {}) ? { isVerified: true, verifiedUntil: (getCachedUserProfileData(userId) || {}).verifiedUntil || 0 } : {}),
             ...(engagementState.equipped ? { equippedTitle: engagementState.equipped } : {}),
-            ...(getProfileNameColor(getCachedUserProfileData(userId) || {}) !== 'inherit' ? { appearance: { nameColor: getProfileNameColor(getCachedUserProfileData(userId) || {}) } } : {}),
+            ...((getProfileNameColor(myProfile) !== 'inherit' || myAppearance.nameColorAnimated || myAppearance.avatarFrame || myAppearance.messageBackground) ? { appearance: { nameColor: getProfileNameColor(myProfile), ...(myAppearance.nameColorAnimated ? { nameColorAnimated:true } : {}), ...(myAppearance.avatarFrame ? { avatarFrame:myAppearance.avatarFrame } : {}), ...(myAppearance.messageBackground ? { messageBackground:myAppearance.messageBackground } : {}) } } : {}),
             ...extra
         };
     }
@@ -7604,12 +7612,14 @@
         return { ...(getCachedUserProfileData(data.userId || '') || {}), ...(data || {}) };
     }
 
-    function createMessageAvatarMarkup(name = 'مستخدم', imageUrl = '') {
+    function createMessageAvatarMarkup(name = 'مستخدم', imageUrl = '', targetUserId = '') {
         const safeInitial = escapeHTML((String(name).trim()[0] || '?'));
+        const profile = getMessageDisplayProfile({ name, userId: targetUserId });
+        const frameClass = profile?.appearance?.avatarFrame === 'christmas' ? ' christmas-frame' : '';
         if (imageUrl) {
-            return `<span class="message-avatar"><img src="${escapeHTML(imageUrl)}" alt="avatar"></span>`;
+            return `<span class="message-avatar${frameClass}"><img src="${escapeHTML(imageUrl)}" alt="avatar"></span>`;
         }
-        return `<span class="message-avatar">${safeInitial}</span>`;
+        return `<span class="message-avatar${frameClass}">${safeInitial}</span>`;
     }
 
     function isFriendUser(targetUserId = '') {
@@ -7650,7 +7660,7 @@
             if (!avatarWrap) return;
             const senderName = node.dataset.senderName || 'مستخدم';
             const imageUrl = getMessageProfileImage({ userId: targetUserId });
-            avatarWrap.outerHTML = createMessageAvatarMarkup(senderName, imageUrl);
+            avatarWrap.outerHTML = createMessageAvatarMarkup(senderName, imageUrl, targetUserId);
         });
     }
 
@@ -9193,16 +9203,18 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
 
         const isMine = data.userId === userId;
         const emojiOnly = isOnlyEmoji(data.message);
-        div.className = `message ${isMine ? 'my-message' : 'other-message'}${data.isBot ? ' ai-message' : ''}`;
         div.dataset.userId = String(data.userId || '');
         div.dataset.senderName = String(data.name || 'مستخدم');
 
         const senderName = data.name || 'مستخدم';
         const displayProfile = getMessageDisplayProfile(data);
+        const hasChristmasMessageBackground = displayProfile?.appearance?.messageBackground === 'christmas';
+        div.className = `message ${isMine ? 'my-message' : 'other-message'}${data.isBot ? ' ai-message' : ''}${hasChristmasMessageBackground ? ' christmas-message-background' : ''}`;
         const safeName = escapeHTML(senderName);
         const senderNameColor = escapeHTML(getProfileNameColor(displayProfile));
         const verifiedBadge = isProfileVerified(displayProfile) ? '<img src="verified.png" class="verified-badge-img" alt="verified">' : '';
         const titleBadge = titleBadgeMarkup(getDisplayTitleId(data));
+        const animatedNameClass = displayProfile?.appearance?.nameColorAnimated ? ' christmas-animated-name' : '';
         const friendBadge = !isMine && isFriendUser(data.userId || '') ? '<span class="friend-badge">صديق</span>' : '';
         const rawMessage = data.message || '';
         const safeMessage = escapeHTML(rawMessage);
@@ -9214,8 +9226,8 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
         const hasRecordedAudio = !!data.audioData; // التسجيلات القديمة (dataURL)
         const safeGifUrl = escapeHTML(rawMessage);
         const editedTag = data.editedAt ? ' <span style="font-size:0.75em; color:#bbb;">(تم التعديل)</span>' : '';
-        const avatarMarkup = createMessageAvatarMarkup(senderName, getMessageProfileImage(data));
-        let content = `<div class="message-header">${avatarMarkup}<div class="message-sender-meta"><div class="message-sender-name" style="--sender-name-color:${senderNameColor}"><span class="sender-name-text">${safeName}</span>${verifiedBadge}${titleBadge}${friendBadge}${editedTag}</div></div></div>`;
+        const avatarMarkup = createMessageAvatarMarkup(senderName, getMessageProfileImage(data), data.userId || '');
+        let content = `<div class="message-header">${avatarMarkup}<div class="message-sender-meta"><div class="message-sender-name" style="--sender-name-color:${senderNameColor}"><span class="sender-name-text${animatedNameClass}">${safeName}</span>${verifiedBadge}${titleBadge}${friendBadge}${editedTag}</div></div></div>`;
         if (data.replyTo) {
             content += renderReplyPreviewMarkup(data.replyTo);
         }
