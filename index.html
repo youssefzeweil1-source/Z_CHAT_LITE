@@ -2289,7 +2289,12 @@
         if (!grids.frames) return;
         const appearance = data.appearance || {};
         const inv = data.inventory?.christmasPass || {};
-        const owned = { frame:!!inv.frame || appearance.avatarFrame === 'christmas', color:!!inv.animatedColor || !!appearance.nameColorAnimated, message:!!inv.messageBackground || appearance.messageBackground === 'christmas' };
+        const passClaims = data.christmasPass?.claimed || {};
+        const owned = {
+            frame:!!inv.frame || appearance.avatarFrame === 'christmas' || !!passClaims.premium_11,
+            color:!!inv.animatedColor || !!appearance.nameColorAnimated || !!passClaims.premium_8 || !!passClaims.free_15,
+            message:!!inv.messageBackground || appearance.messageBackground === 'christmas' || !!passClaims.premium_15
+        };
         const equipped = { frame:appearance.avatarFrame === 'christmas', color:!!appearance.nameColorAnimated, message:appearance.messageBackground === 'christmas' };
         const renderCard = (item, grid, hasItem, active) => {
             if (!grid) return;
@@ -2320,9 +2325,22 @@
 
     async function clearChristmasInventoryItem(type = '') {
         if (!userId) return;
-        if (type === 'frame') await db.ref(`users/${userId}/appearance/avatarFrame`).remove();
-        else if (type === 'color') await db.ref(`users/${userId}/appearance`).update({ nameColor:null, nameColorAnimated:null });
-        else if (type === 'message') await db.ref(`users/${userId}/appearance/messageBackground`).remove();
+        const snap = await db.ref(`users/${userId}`).once('value');
+        const profile = snap.val() || {};
+        const appearance = profile.appearance || {};
+        const updates = {};
+        if (type === 'frame') {
+            if (appearance.avatarFrame === 'christmas') updates[`users/${userId}/inventory/christmasPass/frame`] = true;
+            updates[`users/${userId}/appearance/avatarFrame`] = null;
+        } else if (type === 'color') {
+            if (appearance.nameColorAnimated) updates[`users/${userId}/inventory/christmasPass/animatedColor`] = true;
+            updates[`users/${userId}/appearance/nameColor`] = null;
+            updates[`users/${userId}/appearance/nameColorAnimated`] = null;
+        } else if (type === 'message') {
+            if (appearance.messageBackground === 'christmas') updates[`users/${userId}/inventory/christmasPass/messageBackground`] = true;
+            updates[`users/${userId}/appearance/messageBackground`] = null;
+        }
+        if (Object.keys(updates).length) await db.ref().update(updates);
         openMyProfile();
     }
 
@@ -2332,7 +2350,8 @@
         const profile = profileSnap.val() || {};
         const appearance = profile.appearance || {};
         const passInventory = profile.inventory?.christmasPass || {};
-        const owned = type === 'title' ? !!profile.titles?.christmas : type === 'color' ? !!passInventory.animatedColor || !!appearance.nameColorAnimated : type === 'frame' ? !!passInventory.frame || appearance.avatarFrame === 'christmas' : !!passInventory.messageBackground || appearance.messageBackground === 'christmas';
+        const passClaims = profile.christmasPass?.claimed || {};
+        const owned = type === 'title' ? !!profile.titles?.christmas || !!passClaims.premium_5 : type === 'color' ? !!passInventory.animatedColor || !!appearance.nameColorAnimated || !!passClaims.premium_8 || !!passClaims.free_15 : type === 'frame' ? !!passInventory.frame || appearance.avatarFrame === 'christmas' || !!passClaims.premium_11 : !!passInventory.messageBackground || appearance.messageBackground === 'christmas' || !!passClaims.premium_15;
         if (!owned) { alert('العنصر غير مفتوح بعد.'); return; }
         if (type === 'title') { await equipTitle('christmas'); }
         else if (type === 'color') await db.ref(`users/${userId}/appearance`).update({ nameColor:'#ff5d9e', nameColorAnimated:true });
