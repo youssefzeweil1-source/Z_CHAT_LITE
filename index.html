@@ -787,9 +787,28 @@
         .user-title { display:inline-flex; align-items:center; gap:3px; padding:2px 8px; margin-inline-start:4px; border-radius:999px; font-size:.68rem; font-weight:800; color:#fff; vertical-align:middle; border:1px solid rgba(255,255,255,.4); text-shadow:0 1px 2px rgba(0,0,0,.35); white-space:nowrap; }
         .user-title.large { padding:4px 11px; font-size:.78rem; margin:0; }
         .user-title.t-promoter { background:linear-gradient(135deg,#ff3d8b 0%,#ff8a3c 100%); box-shadow:0 0 10px rgba(255,92,140,.5); }
+        .user-title.t-christmas { background:linear-gradient(135deg,#c52f69,#35a9d8 52%,#49b879); box-shadow:0 0 12px rgba(232,75,117,.65); border-color:#ffd166; }
         .user-title.t-streak7 { background:linear-gradient(135deg,#ff9a3c,#ef4444); box-shadow:0 0 10px rgba(255,120,60,.45); }
         .user-title.t-streak30 { background:linear-gradient(135deg,#25c5a8,#3b82f6); box-shadow:0 0 10px rgba(59,150,246,.45); }
         .user-title.t-streak100 { background:linear-gradient(135deg,#f6d365,#c9852b); color:#3a2300; text-shadow:none; box-shadow:0 0 12px rgba(246,190,80,.6); }
+        .profile-inventory-hero { margin-top:16px; padding:16px; border:1px solid #7f4e77; border-radius:18px; background:radial-gradient(circle at 8% 10%,rgba(255,255,255,.16),transparent 24%),linear-gradient(135deg,#26396b,#5a294d 58%,#9a5b32); box-shadow:0 12px 28px rgba(0,0,0,.22); }
+        .profile-inventory-kicker { color:#ffd166; font-size:.74rem; font-weight:800; letter-spacing:.08em; }
+        .profile-inventory-title { color:#fff; font-size:1.12rem; font-weight:800; margin-top:4px; }
+        .profile-inventory-subtitle { color:#f0dce8; font-size:.78rem; line-height:1.6; margin-top:4px; }
+        .profile-inventory-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; margin-top:14px; }
+        .inventory-item-card { position:relative; min-height:178px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; padding:13px; border:1px solid #34445f; border-radius:15px; background:linear-gradient(180deg,rgba(255,255,255,.06),transparent),#101824; overflow:hidden; }
+        .inventory-item-card.owned { border-color:#d18a62; }
+        .inventory-item-card.equipped { border-color:#7ee787; box-shadow:0 0 0 1px rgba(126,231,135,.25),0 8px 22px rgba(37,197,168,.12); }
+        .inventory-item-card.locked { opacity:.58; filter:saturate(.55); }
+        .inventory-item-type { color:#8ea4c6; font-size:.7rem; font-weight:bold; }
+        .inventory-item-icon { min-height:52px; display:flex; align-items:center; justify-content:center; font-size:2.25rem; }
+        .inventory-item-name { color:#fff; font-size:.84rem; font-weight:800; text-align:center; line-height:1.4; }
+        .inventory-item-preview { height:8px; border-radius:999px; background:linear-gradient(90deg,#ff5d9e,#ffd166,#64d8ff,#ff5d9e); background-size:220% auto; animation:christmasNameShift 3s linear infinite; }
+        .inventory-item-preview.frame { height:54px; width:54px; margin:auto; border-radius:50%; border:3px solid #e84b75; box-shadow:0 0 0 2px #71d6ff,0 0 15px rgba(232,75,117,.7); }
+        .inventory-item-preview.message { height:42px; background:linear-gradient(135deg,#b83280,#235b91,#278968); border:1px solid #e86c9a; animation:none; }
+        .inventory-item-action { width:100%; border:0; border-radius:9px; padding:8px; cursor:pointer; font-weight:bold; color:#081018; background:linear-gradient(135deg,#7ee787,#25c5a8); }
+        .inventory-item-action:disabled { cursor:default; opacity:.72; background:#35435a; color:#dce5f5; }
+        @media (max-width:560px) { .profile-inventory-grid { grid-template-columns:1fr; } }
         .title-chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
         .title-chip { border:1px solid #3a4d6c; border-radius:999px; padding:6px 10px; background:#1b273b; color:#dbe5f7; cursor:pointer; font-family:inherit; font-weight:bold; font-size:.74rem; }
         .title-chip.on { border-color:#ffd477; box-shadow:0 0 0 2px rgba(255,212,119,.25); }
@@ -1306,6 +1325,7 @@
             <div class="profile-tabs" role="tablist" aria-label="أقسام الملف الشخصي">
                 <button type="button" class="profile-tab-btn active" data-profile-tab="overview" onclick="switchProfileTab('overview')">نظرة عامة</button>
                 <button type="button" class="profile-tab-btn" data-profile-tab="studio" onclick="switchProfileTab('studio')">🎬 الجالري</button>
+                <button type="button" class="profile-tab-btn" data-profile-tab="inventory" onclick="switchProfileTab('inventory')">🎒 المخزون</button>
                 <button id="profile-edit-tab-btn" type="button" class="profile-tab-btn" data-profile-tab="edit" onclick="switchProfileTab('edit')">✏️ تحرير الملف</button>
                 <button id="profile-account-tab-btn" type="button" class="profile-tab-btn" data-profile-tab="account" onclick="switchProfileTab('account')">⚙️ الحساب</button>
             </div>
@@ -1329,6 +1349,7 @@
                     <div class="profile-section-title">ملخص الملف</div>
                     <div class="profile-quick-actions">
                         <button type="button" class="profile-quick-action primary" onclick="switchProfileTab('studio')">🎬 استعراض الجالري</button>
+                        <button type="button" class="profile-quick-action" onclick="switchProfileTab('inventory')">🎒 فتح المخزون</button>
                         <button id="profile-overview-edit-btn" type="button" class="profile-quick-action" onclick="switchProfileTab('edit')">✏️ تعديل الملف</button>
                         <button id="profile-invite-btn" type="button" class="profile-quick-action invite" style="display:none;" onclick="shareMyInviteLink()">📣 ادعُ صديق</button>
                     </div>
@@ -1352,6 +1373,14 @@
                     </div>
                     <div id="profile-studio-grid" class="profile-studio-grid"></div>
                 </div>
+            </div>
+            <div id="profile-tab-inventory" class="profile-tab-panel">
+                <div class="profile-inventory-hero">
+                    <div class="profile-inventory-kicker">🎄 CHRISTMAS COLLECTION</div>
+                    <div class="profile-inventory-title">مخزون Christmas Pass</div>
+                    <div class="profile-inventory-subtitle">هنا كل العناصر الموسمية التي امتلكتها. جهّز العنصر الذي تريد أن يظهر في الشات والملف الشخصي.</div>
+                </div>
+                <div id="profile-inventory-grid" class="profile-inventory-grid"></div>
             </div>
             <div id="profile-tab-edit" class="profile-tab-panel">
                 <div class="profile-section-card">
@@ -2224,6 +2253,55 @@
         if (badge && document.getElementById('profile-modal-overlay')?.dataset.mode === 'mine') badge.innerHTML = buildProfileBadgesHTML(getCachedUserProfileData(userId) || myProfileSnapshot || {}, true);
         try { await db.ref(`users/${userId}/equippedTitle`).set(id || ''); }
         catch (error) { engagementState.equipped = previous; renderProfileTitles(true); alert('تعذر حفظ اللقب الآن، حاول مرة أخرى.'); }
+    }
+
+    function renderProfileInventory(data = {}, isMine = false) {
+        const grid = document.getElementById('profile-inventory-grid');
+        if (!grid) return;
+        const appearance = data.appearance || {};
+        const owned = {
+            title: !!data.titles?.christmas,
+            color: !!appearance.nameColorAnimated,
+            frame: appearance.avatarFrame === 'christmas',
+            message: appearance.messageBackground === 'christmas'
+        };
+        const equipped = {
+            title: (isMine ? engagementState.equipped : data.equippedTitle) === 'christmas',
+            color: !!appearance.nameColorAnimated,
+            frame: appearance.avatarFrame === 'christmas',
+            message: appearance.messageBackground === 'christmas'
+        };
+        const items = [
+            { type:'title', icon:'🎄', kind:'لقب', name:'Christmas', preview:'', hint:'يظهر بجانب اسمك في الشات والبروفايل' },
+            { type:'color', icon:'🎨', kind:'لون اسم', name:'لون Christmas متحرك', preview:'color', hint:'لون متحرك يظهر على اسمك في الرسائل' },
+            { type:'frame', icon:'🖼️', kind:'إطار صورة', name:'إطار Christmas', preview:'frame', hint:'إطار ثلجي يحيط بصورة البروفايل' },
+            { type:'message', icon:'💬', kind:'خلفية رسالة', name:'خلفية Christmas', preview:'message', hint:'خلفية موسمية لرسائلك في الشات' }
+        ];
+        grid.innerHTML = items.map(item => {
+            const hasItem = owned[item.type];
+            const active = equipped[item.type];
+            const actionLabel = active ? 'مجهز الآن ✅' : hasItem ? 'تجهيز العنصر' : 'مغلق — افتحه من Christmas Pass';
+            const preview = item.preview ? `<div class="inventory-item-preview ${item.preview}"></div>` : `<div class="inventory-item-icon">${item.icon}</div>`;
+            return `<article class="inventory-item-card${hasItem ? ' owned' : ' locked'}${active ? ' equipped' : ''}">
+                <div class="inventory-item-type">${item.icon} ${item.kind}</div>${preview}<div class="inventory-item-name">${item.name}</div><div class="pass-status">${item.hint}</div>
+                <button class="inventory-item-action" type="button" onclick="equipChristmasInventoryItem('${item.type}')" ${!hasItem || !isMine || active ? 'disabled' : ''}>${actionLabel}</button>
+            </article>`;
+        }).join('');
+    }
+
+    async function equipChristmasInventoryItem(type = '') {
+        if (!userId) return;
+        const profileSnap = await db.ref(`users/${userId}`).once('value');
+        const profile = profileSnap.val() || {};
+        const appearance = profile.appearance || {};
+        const owned = type === 'title' ? !!profile.titles?.christmas : type === 'color' ? !!appearance.nameColorAnimated : type === 'frame' ? appearance.avatarFrame === 'christmas' : appearance.messageBackground === 'christmas';
+        if (!owned) { alert('العنصر غير مفتوح بعد.'); return; }
+        if (type === 'title') { await equipTitle('christmas'); }
+        else if (type === 'color') await db.ref(`users/${userId}/appearance`).update({ nameColor:'#ff5d9e', nameColorAnimated:true });
+        else if (type === 'frame') await db.ref(`users/${userId}/appearance/avatarFrame`).set('christmas');
+        else if (type === 'message') await db.ref(`users/${userId}/appearance/messageBackground`).set('christmas');
+        alert('تم تجهيز عنصر Christmas 🎄');
+        if (type !== 'title') openMyProfile();
     }
 
     // ---- صناديق الحظ ----
@@ -7440,7 +7518,7 @@
     }
 
     function switchProfileTab(tabName = 'overview') {
-        const allowedTabs = ['overview', 'studio', 'edit', 'account'];
+        const allowedTabs = ['overview', 'studio', 'inventory', 'edit', 'account'];
         const target = allowedTabs.includes(tabName) ? tabName : 'overview';
         document.querySelectorAll('.profile-tab-btn').forEach(btn => {
             const isActive = btn.dataset.profileTab === target && btn.style.display !== 'none';
@@ -7523,6 +7601,7 @@
         renderProfileStudio(data, isMine);
         updateProfileInviteUI(data, isMine);
         renderProfileTitles(isMine);
+        renderProfileInventory(data, isMine);
         if (isMine) {
             maybeNotifyProfileStudioMembership(data);
             enforceProfileStudioLimit(data).catch(() => {});
