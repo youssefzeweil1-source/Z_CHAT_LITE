@@ -110,9 +110,8 @@
         .friend-avatar img { width:100%; height:100%; object-fit:cover; }
         #profile-modal-overlay { position: fixed; inset:0; background: rgba(0,0,0,0.86); display:none; justify-content:center; align-items:center; z-index: 3800; }
         #profile-modal-card { width:min(92vw, 360px); max-height:85vh; overflow-y:auto; background:#1a1a1a; border:2px solid var(--main-color); border-radius:14px; padding:16px; }
-        #profile-modal-card.profile-window-frame { position:relative; border-color:#d6a34f; box-shadow:0 24px 70px rgba(0,0,0,.58),0 0 0 2px rgba(214,163,79,.22); }
-        #profile-modal-card.profile-window-frame::after { content:''; position:absolute; z-index:8; inset:0; background:url("christmas-profile-window-frame.png") center/100% 100% no-repeat; pointer-events:none; }
-        #profile-modal-card.profile-window-frame > * { position:relative; z-index:1; }
+        #profile-modal-card.profile-window-frame { position:relative; z-index:2; border-color:#d6a34f; box-shadow:0 24px 70px rgba(0,0,0,.58),0 0 0 2px rgba(214,163,79,.22); }
+        #profile-window-frame-decoration { display:none; position:absolute; z-index:1; pointer-events:none; background:url("christmas-profile-window-frame.png") center/100% 100% no-repeat; }
         .online-dot { width: 10px; height: 10px; background: #0f0; border-radius: 50%; display: inline-block; margin-right: 5px; box-shadow: 0 0 5px #0f0; }
         .offline-dot { width: 10px; height: 10px; background: #ff3333; border-radius: 50%; display: inline-block; margin-right: 5px; box-shadow: 0 0 5px #ff3333; }
         .friend-status { font-size: 0.75rem; margin-top: 4px; }
@@ -1343,6 +1342,7 @@
     </div>
 
     <div id="profile-modal-overlay" onclick="closeProfileModal()">
+        <div id="profile-window-frame-decoration" aria-hidden="true"></div>
         <div id="profile-modal-card" onclick="event.stopPropagation()">
             <div id="profile-cover" class="profile-cover" onclick="openImageSourceModal('cover')" title="اضغط لتغيير الغلاف">
                 <div id="profile-cover-media" class="profile-cover-fallback">ملف شخصي مرتب وجاهز</div>
@@ -7695,8 +7695,11 @@
         const overlay = document.getElementById('profile-modal-overlay');
         if (!overlay) return;
         const profileModalCard = document.getElementById('profile-modal-card');
+        const profileFrameDecoration = document.getElementById('profile-window-frame-decoration');
         const name = (data.name || 'مستخدم').trim();
-        profileModalCard?.classList.toggle('profile-window-frame', data?.appearance?.profileFrame === 'christmas-profile');
+        const hasProfileWindowFrame = data?.appearance?.profileFrame === 'christmas-profile';
+        profileModalCard?.classList.toggle('profile-window-frame', hasProfileWindowFrame);
+        if (profileFrameDecoration) profileFrameDecoration.style.display = hasProfileWindowFrame ? 'block' : 'none';
         const avatarWrap = document.getElementById('profile-avatar-wrap');
         const coverWrap = document.getElementById('profile-cover-media');
         const bioPreview = document.getElementById('profile-bio-preview');
@@ -7781,11 +7784,23 @@
 
         overlay.dataset.mode = isMine ? 'mine' : 'friend';
         overlay.style.display = 'flex';
+        if (hasProfileWindowFrame && profileModalCard && profileFrameDecoration) {
+            requestAnimationFrame(() => {
+                const rect = profileModalCard.getBoundingClientRect();
+                const frameGap = Math.max(28, Math.min(48, rect.width * 0.06));
+                profileFrameDecoration.style.left = `${rect.left - frameGap}px`;
+                profileFrameDecoration.style.top = `${rect.top - frameGap}px`;
+                profileFrameDecoration.style.width = `${rect.width + frameGap * 2}px`;
+                profileFrameDecoration.style.height = `${rect.height + frameGap * 2}px`;
+            });
+        }
     }
 
     function closeProfileModal() {
         const overlay = document.getElementById('profile-modal-overlay');
+        const profileFrameDecoration = document.getElementById('profile-window-frame-decoration');
         if (overlay) overlay.style.display = 'none';
+        if (profileFrameDecoration) profileFrameDecoration.style.display = 'none';
     }
 
     function openMyProfile() {
