@@ -7702,6 +7702,11 @@
         const hasProfileWindowFrame = data?.appearance?.profileFrame === 'christmas-profile';
         profileModalCard?.classList.toggle('profile-window-frame', hasProfileWindowFrame);
         overlay.classList.toggle('has-profile-window-frame', hasProfileWindowFrame);
+        if (profileModalCard) {
+            profileModalCard.style.height = hasProfileWindowFrame ? 'calc(100vh - 230px)' : '';
+            profileModalCard.style.maxHeight = hasProfileWindowFrame ? 'calc(100vh - 230px)' : '';
+            profileModalCard.style.boxSizing = hasProfileWindowFrame ? 'border-box' : '';
+        }
         if (profileFrameDecoration) profileFrameDecoration.style.display = hasProfileWindowFrame ? 'block' : 'none';
         const avatarWrap = document.getElementById('profile-avatar-wrap');
         const coverWrap = document.getElementById('profile-cover-media');
@@ -7790,7 +7795,7 @@
         if (hasProfileWindowFrame && profileModalCard && profileFrameDecoration) {
             requestAnimationFrame(() => {
                 const rect = profileModalCard.getBoundingClientRect();
-                const frameGap = Math.max(28, Math.min(48, rect.width * 0.06));
+                const frameGap = Math.max(18, Math.min(30, rect.width * 0.04));
                 profileFrameDecoration.style.left = `${rect.left - frameGap}px`;
                 profileFrameDecoration.style.top = `${rect.top - frameGap}px`;
                 profileFrameDecoration.style.width = `${rect.width + frameGap * 2}px`;
@@ -7802,9 +7807,15 @@
     function closeProfileModal() {
         const overlay = document.getElementById('profile-modal-overlay');
         const profileFrameDecoration = document.getElementById('profile-window-frame-decoration');
+        const profileModalCard = document.getElementById('profile-modal-card');
         if (overlay) overlay.style.display = 'none';
         overlay?.classList.remove('has-profile-window-frame');
         if (profileFrameDecoration) profileFrameDecoration.style.display = 'none';
+        if (profileModalCard) {
+            profileModalCard.style.height = '';
+            profileModalCard.style.maxHeight = '';
+            profileModalCard.style.boxSizing = '';
+        }
     }
 
     function openMyProfile() {
