@@ -111,9 +111,7 @@
         #profile-modal-overlay { position: fixed; inset:0; background: rgba(0,0,0,0.86); display:none; justify-content:center; align-items:center; z-index: 3800; }
         #profile-modal-card { width:min(92vw, 360px); max-height:85vh; overflow-y:auto; background:#1a1a1a; border:2px solid var(--main-color); border-radius:14px; padding:16px; }
         #profile-modal-card.profile-window-frame { position:relative; z-index:2; border-color:#d6a34f; box-shadow:0 24px 70px rgba(0,0,0,.58),0 0 0 2px rgba(214,163,79,.22); }
-        #profile-window-frame-decoration { display:none; position:absolute; z-index:1; pointer-events:none; background:url("christmas-profile-window-frame.png") center/100% 100% no-repeat; }
-        #profile-modal-overlay.has-profile-window-frame { padding-top:clamp(58px, 8vh, 90px); padding-bottom:clamp(58px, 8vh, 90px); }
-        #profile-modal-card.profile-window-frame { max-height:calc(100vh - 180px); }
+        #profile-window-frame-decoration { display:none; position:absolute; z-index:3; pointer-events:none; background:url("christmas-profile-window-frame.png") center/100% 100% no-repeat; }
         .online-dot { width: 10px; height: 10px; background: #0f0; border-radius: 50%; display: inline-block; margin-right: 5px; box-shadow: 0 0 5px #0f0; }
         .offline-dot { width: 10px; height: 10px; background: #ff3333; border-radius: 50%; display: inline-block; margin-right: 5px; box-shadow: 0 0 5px #ff3333; }
         .friend-status { font-size: 0.75rem; margin-top: 4px; }
@@ -7703,9 +7701,9 @@
         profileModalCard?.classList.toggle('profile-window-frame', hasProfileWindowFrame);
         overlay.classList.toggle('has-profile-window-frame', hasProfileWindowFrame);
         if (profileModalCard) {
-            profileModalCard.style.height = hasProfileWindowFrame ? 'calc(100vh - 230px)' : '';
-            profileModalCard.style.maxHeight = hasProfileWindowFrame ? 'calc(100vh - 230px)' : '';
-            profileModalCard.style.boxSizing = hasProfileWindowFrame ? 'border-box' : '';
+            profileModalCard.style.height = '';
+            profileModalCard.style.maxHeight = '';
+            profileModalCard.style.boxSizing = '';
         }
         if (profileFrameDecoration) profileFrameDecoration.style.display = hasProfileWindowFrame ? 'block' : 'none';
         const avatarWrap = document.getElementById('profile-avatar-wrap');
@@ -7795,11 +7793,10 @@
         if (hasProfileWindowFrame && profileModalCard && profileFrameDecoration) {
             requestAnimationFrame(() => {
                 const rect = profileModalCard.getBoundingClientRect();
-                const frameGap = Math.max(18, Math.min(30, rect.width * 0.04));
-                profileFrameDecoration.style.left = `${rect.left - frameGap}px`;
-                profileFrameDecoration.style.top = `${rect.top - frameGap}px`;
-                profileFrameDecoration.style.width = `${rect.width + frameGap * 2}px`;
-                profileFrameDecoration.style.height = `${rect.height + frameGap * 2}px`;
+                profileFrameDecoration.style.left = `${rect.left}px`;
+                profileFrameDecoration.style.top = `${rect.top}px`;
+                profileFrameDecoration.style.width = `${rect.width}px`;
+                profileFrameDecoration.style.height = `${rect.height}px`;
             });
         }
     }
