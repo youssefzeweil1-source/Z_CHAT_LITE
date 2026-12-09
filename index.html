@@ -526,6 +526,20 @@
         @keyframes profilePanelIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
         .profile-section-card { margin-top:16px; background:#151e2d; border:1px solid #2c3c57; border-radius:16px; padding:16px; text-align:right; box-shadow:0 10px 24px rgba(0,0,0,.14); }
         .profile-section-title { color:#fff; font-weight:800; font-size:.92rem; margin-bottom:10px; }
+        .profile-passes-list { display:grid; gap:10px; }
+        .profile-pass-card { position:relative; overflow:hidden; display:flex; align-items:center; gap:12px; padding:12px; border:1px solid #405574; border-radius:14px; background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(91,140,255,.05)),#101824; }
+        .profile-pass-card::before { content:''; position:absolute; inset:0 auto 0 0; width:4px; background:linear-gradient(180deg,#e84b75,#ffd166,#49b879); }
+        .profile-pass-emoji { width:44px; height:44px; flex:0 0 44px; display:flex; align-items:center; justify-content:center; border-radius:13px; font-size:1.75rem; background:linear-gradient(135deg,#6d315f,#234b72); border:1px solid #d18a62; }
+        .profile-pass-main { min-width:0; flex:1; }
+        .profile-pass-name { color:#fff; font-weight:800; font-size:.88rem; }
+        .profile-pass-meta { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:5px; color:#aebbd0; font-size:.72rem; }
+        .profile-pass-track { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-weight:800; border:1px solid rgba(255,255,255,.22); }
+        .profile-pass-track.free { color:#dbe8fa; background:rgba(91,140,255,.16); }
+        .profile-pass-track.premium { color:#ffb454; background:rgba(255,180,84,.14); border-color:rgba(255,180,84,.55); }
+        .profile-pass-xp { color:#dce8f8; font-size:.74rem; white-space:nowrap; }
+        .profile-pass-level { color:#ffd166; font-weight:800; white-space:nowrap; }
+        .profile-pass-bar { height:6px; margin-top:8px; border-radius:999px; background:#0b111b; overflow:hidden; border:1px solid #2b3c56; }
+        .profile-pass-bar span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#e84b75,#ffd166,#49b879); }
         .profile-overview-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; margin-top:16px; }
         .profile-overview-card { min-width:0; background:#101824; border:1px solid #293950; border-radius:14px; padding:14px; }
         .profile-overview-label { color:#8799b5; font-size:.74rem; margin-bottom:7px; }
@@ -1384,6 +1398,11 @@
                     <div class="profile-section-title">🏷️ ألقابي</div>
                     <div class="settings-extra-note">اختار لقب واحد يظهر جنب اسمك في الدردشة وفي البروفايل.</div>
                     <div id="profile-titles-list" class="title-chips"></div>
+                </div>
+                <div id="profile-passes-card" class="profile-section-card" style="display:none;">
+                    <div class="profile-section-title">🎟️ Z_PASS</div>
+                    <div class="settings-extra-note">الباسات التي شارك فيها المستخدم ومستواه في كل موسم.</div>
+                    <div id="profile-passes-list" class="profile-passes-list"></div>
                 </div>
             </div>
             <div id="profile-tab-studio" class="profile-tab-panel">
@@ -2289,6 +2308,35 @@
                 if (owned.includes(id)) return `<button type="button" class="title-chip${engagementState.equipped === id ? ' on' : ''}" onclick="equipTitle('${id}')">${def.icon} ${def.label}</button>`;
                 return `<button type="button" class="title-chip locked" disabled>🔒 ${def.label}<small>${def.hint}</small></button>`;
             }).join('');
+    }
+    function renderProfilePasses(data = {}) {
+        const card = document.getElementById('profile-passes-card');
+        const list = document.getElementById('profile-passes-list');
+        if (!card || !list) return;
+        const pass = data.christmasPass || {};
+        const hasChristmasPass = Object.keys(pass).length > 0;
+        if (!hasChristmasPass) { card.style.display = 'none'; list.innerHTML = ''; return; }
+        const maxLevel = 15;
+        const xpPerLevel = 500;
+        const totalXp = Math.max(0, Math.floor(Number(pass.xp || 0)));
+        const level = Math.min(maxLevel, Math.max(1, Math.floor(totalXp / xpPerLevel) + 1));
+        const currentLevelXp = level >= maxLevel ? xpPerLevel : totalXp % xpPerLevel;
+        const percent = level >= maxLevel ? 100 : Math.min(100, Math.round((currentLevelXp / xpPerLevel) * 100));
+        const premium = !!pass.premium;
+        card.style.display = '';
+        list.innerHTML = `<article class="profile-pass-card">
+            <div class="profile-pass-emoji">🎄</div>
+            <div class="profile-pass-main">
+                <div class="profile-pass-name">Christmas Pass</div>
+                <div class="profile-pass-meta">
+                    <span class="profile-pass-track free">عادي</span>
+                    <span class="profile-pass-track premium">Premium${premium ? '' : ' · غير مفتوح'}</span>
+                    <span class="profile-pass-level">المستوى ${level} / ${maxLevel}</span>
+                    <span class="profile-pass-xp">${totalXp.toLocaleString('ar-EG')} XP</span>
+                </div>
+                <div class="profile-pass-bar" aria-label="تقدم Christmas Pass"><span style="width:${percent}%"></span></div>
+            </div>
+        </article>`;
     }
     async function equipTitle(id = '') {
         if (!userId || (id && !ownedTitleIds().includes(id))) return;
@@ -7695,6 +7743,7 @@
         renderProfileStudio(data, isMine);
         updateProfileInviteUI(data, isMine);
         renderProfileTitles(isMine);
+        renderProfilePasses(data);
         renderProfileInventory(data, isMine);
         if (isMine) {
             maybeNotifyProfileStudioMembership(data);
