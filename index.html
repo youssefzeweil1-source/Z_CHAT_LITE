@@ -518,9 +518,9 @@
         .profile-chip-row { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:8px; margin-top:18px; }
         .profile-chip { min-width:0; background:#172133; border:1px solid #30425f; border-radius:12px; padding:9px 10px; color:#d5dfef; font-size:.73rem; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
         .profile-tabs { display:flex; gap:7px; padding:0 clamp(16px, 4vw, 32px); border-bottom:1px solid #29364d; background:#141b28; position:sticky; top:0; z-index:4; }
-        .profile-tab-btn { flex:1; border:none; border-bottom:3px solid transparent; padding:13px 8px 11px; color:#93a3be; background:transparent; cursor:pointer; font-family:inherit; font-weight:bold; font-size:.8rem; }
-        .profile-tab-btn:hover { color:#fff; background:#1a2639; }
-        .profile-tab-btn.active { color:#fff; border-bottom-color:var(--main-color); }
+        .profile-tab-btn { flex:1; border:1px solid transparent; border-bottom:3px solid transparent; border-radius:10px 10px 0 0; padding:13px 8px 11px; color:#93a3be; background:transparent; cursor:pointer; font-family:inherit; font-weight:bold; font-size:.8rem; }
+        .profile-tab-btn:hover { color:#fff; background:#211c27; border-color:#5c4737; }
+        .profile-tab-btn.active { color:#fff; border-color:#a87539; border-bottom-color:#ffd166; background:linear-gradient(180deg,rgba(126,37,47,.72),rgba(45,28,35,.88)); box-shadow:inset 0 -2px 0 #ffd166; }
         .profile-tab-panel { display:none; padding:0 clamp(16px, 4vw, 32px) 24px; }
         .profile-tab-panel.active { display:block; animation:profilePanelIn .2s ease-out; }
         @keyframes profilePanelIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
@@ -545,13 +545,16 @@
         .profile-overview-label { color:#8799b5; font-size:.74rem; margin-bottom:7px; }
         .profile-overview-copy { min-height:45px; color:#e3eaf7; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; }
         .profile-quick-actions { display:flex; gap:9px; flex-wrap:wrap; margin-top:16px; }
-        .profile-quick-action { flex:1 1 150px; border:1px solid #3a4d6c; border-radius:11px; padding:10px 12px; background:#24334b; color:#eef3ff; cursor:pointer; font-family:inherit; font-weight:bold; }
-        .profile-quick-action.primary { background:linear-gradient(135deg,var(--main-color),var(--accent-3)); color:#10141d; border:none; }
+        .profile-quick-action { flex:1 1 150px; border:1px solid #73552f; border-radius:11px; padding:10px 12px; background:linear-gradient(135deg,#252536,#182233); color:#f7ead4; cursor:pointer; font-family:inherit; font-weight:bold; box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 5px 12px rgba(0,0,0,.18); }
+        .profile-quick-action:hover { color:#fff; border-color:#d4a354; background:linear-gradient(135deg,#3c2b35,#1f3149); }
+        .profile-quick-action.primary { background:linear-gradient(135deg,#8d293f,#d08a3d); color:#fff8e8; border-color:#f2c46d; }
+        .profile-quick-action.primary:hover { background:linear-gradient(135deg,#a9364e,#e0a24d); }
         .profile-bio-box { white-space:pre-wrap; line-height:1.8; color:#dbe4f5; background:#101824; border:1px solid #293950; border-radius:12px; padding:14px; min-height:72px; overflow-wrap:anywhere; }
         .profile-studio-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
         .profile-studio-limit { color:#9ca3b3; font-size:.76rem; }
         .profile-studio-actions { display:flex; gap:8px; margin-top:10px; }
-        .profile-studio-btn { flex:1; border:none; border-radius:11px; padding:11px; cursor:pointer; font-weight:bold; color:#10141d; background:linear-gradient(135deg,var(--main-color),var(--accent-3)); }
+        .profile-studio-btn { flex:1; border:1px solid #d2a04d; border-radius:11px; padding:11px; cursor:pointer; font-weight:bold; color:#fff8e8; background:linear-gradient(135deg,#8d293f,#b86f36); box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 5px 12px rgba(0,0,0,.18); }
+        .profile-studio-btn:hover { background:linear-gradient(135deg,#a9364e,#d28b43); }
         .profile-studio-grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:11px; margin-top:12px; }
         .profile-studio-item { position:relative; min-height:130px; border-radius:14px; overflow:hidden; border:1px solid #33405a; background:#0f1520; transition:transform .18s ease, border-color .18s ease; }
         .profile-studio-item:hover { transform:translateY(-2px); border-color:#627da9; }
@@ -821,9 +824,9 @@
         .profile-inventory-title { color:#fff; font-size:1.12rem; font-weight:800; margin-top:4px; }
         .profile-inventory-subtitle { color:#f0dce8; font-size:.78rem; line-height:1.6; margin-top:4px; }
         .inventory-tabs { display:flex; gap:7px; margin-top:14px; overflow-x:auto; padding-bottom:3px; }
-        .inventory-tab-btn { flex:1 0 auto; border:1px solid #34445f; border-radius:11px; padding:10px 12px; color:#9fb1cc; background:#101824; cursor:pointer; font-family:inherit; font-weight:800; font-size:.76rem; }
-        .inventory-tab-btn:hover { color:#fff; border-color:#6c83aa; }
-        .inventory-tab-btn.active { color:#fff; border-color:#ffd166; background:linear-gradient(135deg,#6d315f,#234b72); box-shadow:0 5px 14px rgba(0,0,0,.2); }
+        .inventory-tab-btn { flex:1 0 auto; border:1px solid #73552f; border-radius:11px; padding:10px 12px; color:#bcae9b; background:linear-gradient(135deg,#171b29,#101824); cursor:pointer; font-family:inherit; font-weight:800; font-size:.76rem; box-shadow:inset 0 1px 0 rgba(255,255,255,.06); }
+        .inventory-tab-btn:hover { color:#fff; border-color:#d4a354; background:linear-gradient(135deg,#28202b,#17253a); }
+        .inventory-tab-btn.active { color:#fff8e8; border-color:#f0bd5e; background:linear-gradient(135deg,#8d293f,#9b6636); box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 5px 14px rgba(0,0,0,.24); }
         .inventory-tab-panel { display:none; }
         .inventory-tab-panel.active { display:block; animation:profilePanelIn .2s ease-out; }
         .profile-inventory-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; margin-top:14px; }
