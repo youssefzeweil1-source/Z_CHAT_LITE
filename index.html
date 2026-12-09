@@ -110,6 +110,9 @@
         .friend-avatar img { width:100%; height:100%; object-fit:cover; }
         #profile-modal-overlay { position: fixed; inset:0; background: rgba(0,0,0,0.86); display:none; justify-content:center; align-items:center; z-index: 3800; }
         #profile-modal-card { width:min(92vw, 360px); max-height:85vh; overflow-y:auto; background:#1a1a1a; border:2px solid var(--main-color); border-radius:14px; padding:16px; }
+        #profile-modal-card.profile-window-frame { position:relative; border-color:#d6a34f; box-shadow:0 24px 70px rgba(0,0,0,.58),0 0 0 2px rgba(214,163,79,.22); }
+        #profile-modal-card.profile-window-frame::after { content:''; position:absolute; z-index:8; inset:0; background:url("christmas-profile-window-frame.png") center/100% 100% no-repeat; pointer-events:none; }
+        #profile-modal-card.profile-window-frame > * { position:relative; z-index:1; }
         .online-dot { width: 10px; height: 10px; background: #0f0; border-radius: 50%; display: inline-block; margin-right: 5px; box-shadow: 0 0 5px #0f0; }
         .offline-dot { width: 10px; height: 10px; background: #ff3333; border-radius: 50%; display: inline-block; margin-right: 5px; box-shadow: 0 0 5px #ff3333; }
         .friend-status { font-size: 0.75rem; margin-top: 4px; }
@@ -841,6 +844,9 @@
         .inventory-item-card.has-frame { overflow:visible; }
         .inventory-item-preview.frame { height:68px; width:68px; margin:30px auto 10px; border-radius:50%; background:#101824; display:flex; align-items:center; justify-content:center; font-size:1.7rem; }
         .inventory-item-preview.frame > img { width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
+        .inventory-item-preview.profile-frame { position:relative; height:100px; border:1px solid #d6a34f; border-radius:10px; background:#101824; overflow:hidden; }
+        .inventory-item-preview.profile-frame::before { content:'👤'; position:absolute; inset:23% 31%; display:flex; align-items:center; justify-content:center; border-radius:8px; background:linear-gradient(135deg,#26396b,#5a294d 58%,#9a5b32); font-size:1.7rem; z-index:0; }
+        .inventory-item-preview.profile-frame::after { content:''; position:absolute; inset:0; background:url("christmas-profile-window-frame.png") center/100% 100% no-repeat; pointer-events:none; z-index:1; }
         .inventory-item-preview.color { height:42px; display:flex; align-items:center; justify-content:center; font-size:1.9rem; font-weight:900; background:linear-gradient(90deg,#ff5d9e,#ffd166,#64d8ff,#ff5d9e); background-size:240% auto; -webkit-background-clip:text; background-clip:text; color:transparent; animation:christmasNameShift 3s linear infinite; text-shadow:0 0 14px rgba(255,209,102,.25); }
         .inventory-item-preview.message { position:relative; height:58px; display:flex; align-items:center; justify-content:center; overflow:hidden; background:linear-gradient(135deg,#9a1e4c,#235b91 52%,#278968); border:1px solid #ffd166; animation:none; font-size:1.8rem; }
         .inventory-item-preview.message::before { content:''; position:absolute; inset:-30px; background-image:radial-gradient(circle,rgba(255,255,255,.95) 0 1.5px,transparent 2px),radial-gradient(circle,rgba(255,255,255,.78) 0 1px,transparent 1.8px); background-size:28px 28px,47px 47px; animation:inventorySnowFall 8s linear infinite; opacity:.82; }
@@ -1429,12 +1435,14 @@
                 </div>
                 <div class="inventory-tabs" role="tablist" aria-label="تبويبات المخزون">
                     <button type="button" class="inventory-tab-btn active" data-inventory-tab="frames" onclick="switchInventoryTab('frames')">🖼️ الإطارات</button>
+                    <button type="button" class="inventory-tab-btn" data-inventory-tab="profileFrames" onclick="switchInventoryTab('profileFrames')">🪟 إطار الملف الشخصي</button>
                     <button type="button" class="inventory-tab-btn" data-inventory-tab="colors" onclick="switchInventoryTab('colors')">🎨 ألوان الاسم</button>
                     <button type="button" class="inventory-tab-btn" data-inventory-tab="titles" onclick="switchInventoryTab('titles')">🏷️ الألقاب</button>
                     <button type="button" class="inventory-tab-btn" data-inventory-tab="backgrounds" onclick="switchInventoryTab('backgrounds')">🎄 خلفيات الرسائل</button>
                     <button type="button" class="inventory-tab-btn" data-inventory-tab="other" onclick="switchInventoryTab('other')">🧩 أخرى</button>
                 </div>
                 <div id="profile-inventory-panel-frames" class="inventory-tab-panel active"><div id="profile-inventory-grid-frames" class="profile-inventory-grid"></div></div>
+                <div id="profile-inventory-panel-profileFrames" class="inventory-tab-panel"><div id="profile-inventory-grid-profileFrames" class="profile-inventory-grid"></div></div>
                 <div id="profile-inventory-panel-colors" class="inventory-tab-panel"><div id="profile-inventory-grid-colors" class="profile-inventory-grid"></div></div>
                 <div id="profile-inventory-panel-titles" class="inventory-tab-panel"><div id="profile-inventory-grid-titles" class="profile-inventory-grid"></div></div>
                 <div id="profile-inventory-panel-backgrounds" class="inventory-tab-panel"><div id="profile-inventory-grid-backgrounds" class="profile-inventory-grid"></div></div>
@@ -2319,7 +2327,7 @@
         const pass = data.christmasPass || {};
         const hasChristmasPass = Object.keys(pass).length > 0;
         if (!hasChristmasPass) { card.style.display = 'none'; list.innerHTML = ''; return; }
-        const maxLevel = 15;
+        const maxLevel = 16;
         const xpPerLevel = 500;
         const totalXp = Math.max(0, Math.floor(Number(pass.xp || 0)));
         const level = Math.min(maxLevel, Math.max(1, Math.floor(totalXp / xpPerLevel) + 1));
@@ -2354,7 +2362,7 @@
     }
 
     function switchInventoryTab(tab = 'frames') {
-        const allowed = ['frames','colors','titles','backgrounds','other'];
+        const allowed = ['frames','profileFrames','colors','titles','backgrounds','other'];
         const target = allowed.includes(tab) ? tab : 'frames';
         document.querySelectorAll('.inventory-tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.inventoryTab === target));
         document.querySelectorAll('.inventory-tab-panel').forEach(panel => panel.classList.toggle('active', panel.id === `profile-inventory-panel-${target}`));
@@ -2363,6 +2371,7 @@
     function renderProfileInventory(data = {}, isMine = false) {
         const grids = {
             frames: document.getElementById('profile-inventory-grid-frames'),
+            profileFrames: document.getElementById('profile-inventory-grid-profileFrames'),
             colors: document.getElementById('profile-inventory-grid-colors'),
             titles: document.getElementById('profile-inventory-grid-titles'),
             backgrounds: document.getElementById('profile-inventory-grid-backgrounds'),
@@ -2374,10 +2383,11 @@
         const passClaims = data.christmasPass?.claimed || {};
         const owned = {
             frame:!!inv.frame || appearance.avatarFrame === 'christmas' || !!passClaims.premium_11,
+            profileFrame:!!inv.profileFrame || appearance.profileFrame === 'christmas-profile' || !!passClaims.premium_16,
             color:!!inv.animatedColor || !!appearance.nameColorAnimated || !!passClaims.premium_8 || !!passClaims.free_15,
             message:!!inv.messageBackground || appearance.messageBackground === 'christmas' || !!passClaims.premium_15
         };
-        const equipped = { frame:appearance.avatarFrame === 'christmas', color:!!appearance.nameColorAnimated, message:appearance.messageBackground === 'christmas' };
+        const equipped = { frame:appearance.avatarFrame === 'christmas', profileFrame:appearance.profileFrame === 'christmas-profile', color:!!appearance.nameColorAnimated, message:appearance.messageBackground === 'christmas' };
         const renderCard = (item, grid, hasItem, active) => {
             if (!grid) return;
             const actionLabel = active ? 'مجهز الآن ✅' : hasItem ? 'تجهيز العنصر' : 'مغلق — افتحه من Christmas Pass';
@@ -2392,6 +2402,8 @@
         const noButton = (type, label, active) => `<article class="inventory-item-card${active ? ' equipped' : ''}"><div class="inventory-item-type">🚫 اختيار افتراضي</div><div class="inventory-item-icon">▫️</div><div class="inventory-item-name">بدون ${label}</div><div class="pass-status">استخدم الشكل العادي بدون أي ميزة إضافية.</div><button class="inventory-item-action" type="button" onclick="clearChristmasInventoryItem('${type}')" ${!isMine || active ? 'disabled' : ''}>${active ? 'مجهز الآن ✅' : 'استخدام بدون ميزة'}</button></article>`;
         grids.frames.insertAdjacentHTML('beforeend', noButton('frame','إطار',!equipped.frame));
         renderCard({type:'frame',icon:'🖼️',kind:'إطار موسمي',name:'إطار Christmas — قرون غزال',preview:'frame',hint:'قرون غزال دهبية مع حلقة وهولي كريسماس'}, grids.frames, owned.frame, equipped.frame);
+        grids.profileFrames.insertAdjacentHTML('beforeend', noButton('profileFrame','إطار الملف الشخصي',!equipped.profileFrame));
+        renderCard({type:'profileFrame',icon:'🪟',kind:'إطار الملف الشخصي',name:'Christmas Royal Profile Frame',preview:'profile-frame',hint:'إطار Premium يحيط بنافذة ملفك الشخصي بالكامل'}, grids.profileFrames, owned.profileFrame, equipped.profileFrame);
         grids.colors.insertAdjacentHTML('beforeend', noButton('color','لون الاسم',!equipped.color));
         renderCard({type:'color',icon:'🎨',kind:'لون الاسم',name:'لون Christmas متحرك',preview:'color',hint:'لون متحرك يظهر على اسمك في الرسائل'}, grids.colors, owned.color, equipped.color);
         grids.backgrounds.insertAdjacentHTML('beforeend', noButton('message','خلفية الرسائل',!equipped.message));
@@ -2425,6 +2437,9 @@
         } else if (type === 'message') {
             if (appearance.messageBackground === 'christmas') updates[`users/${userId}/inventory/christmasPass/messageBackground`] = true;
             updates[`users/${userId}/appearance/messageBackground`] = null;
+        } else if (type === 'profileFrame') {
+            if (appearance.profileFrame === 'christmas-profile') updates[`users/${userId}/inventory/christmasPass/profileFrame`] = true;
+            updates[`users/${userId}/appearance/profileFrame`] = null;
         }
         if (Object.keys(updates).length) await db.ref().update(updates);
         openMyProfile();
@@ -2437,11 +2452,12 @@
         const appearance = profile.appearance || {};
         const passInventory = profile.inventory?.christmasPass || {};
         const passClaims = profile.christmasPass?.claimed || {};
-        const owned = type === 'title' ? !!profile.titles?.christmas || !!passClaims.premium_5 : type === 'color' ? !!passInventory.animatedColor || !!appearance.nameColorAnimated || !!passClaims.premium_8 || !!passClaims.free_15 : type === 'frame' ? !!passInventory.frame || appearance.avatarFrame === 'christmas' || !!passClaims.premium_11 : !!passInventory.messageBackground || appearance.messageBackground === 'christmas' || !!passClaims.premium_15;
+        const owned = type === 'title' ? !!profile.titles?.christmas || !!passClaims.premium_5 : type === 'color' ? !!passInventory.animatedColor || !!appearance.nameColorAnimated || !!passClaims.premium_8 || !!passClaims.free_15 : type === 'frame' ? !!passInventory.frame || appearance.avatarFrame === 'christmas' || !!passClaims.premium_11 : type === 'profileFrame' ? !!passInventory.profileFrame || appearance.profileFrame === 'christmas-profile' || !!passClaims.premium_16 : !!passInventory.messageBackground || appearance.messageBackground === 'christmas' || !!passClaims.premium_15;
         if (!owned) { alert('العنصر غير مفتوح بعد.'); return; }
         if (type === 'title') { await equipTitle('christmas'); }
         else if (type === 'color') await db.ref(`users/${userId}/appearance`).update({ nameColor:'#ff5d9e', nameColorAnimated:true });
         else if (type === 'frame') await db.ref(`users/${userId}/appearance/avatarFrame`).set('christmas');
+        else if (type === 'profileFrame') await db.ref(`users/${userId}/appearance/profileFrame`).set('christmas-profile');
         else if (type === 'message') await db.ref(`users/${userId}/appearance/messageBackground`).set('christmas');
         alert('تم تجهيز عنصر Christmas 🎄');
         if (type !== 'title') openMyProfile();
@@ -7678,7 +7694,9 @@
     function openProfileModal(data = {}, isMine = false) {
         const overlay = document.getElementById('profile-modal-overlay');
         if (!overlay) return;
+        const profileModalCard = document.getElementById('profile-modal-card');
         const name = (data.name || 'مستخدم').trim();
+        profileModalCard?.classList.toggle('profile-window-frame', data?.appearance?.profileFrame === 'christmas-profile');
         const avatarWrap = document.getElementById('profile-avatar-wrap');
         const coverWrap = document.getElementById('profile-cover-media');
         const bioPreview = document.getElementById('profile-bio-preview');
