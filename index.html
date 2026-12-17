@@ -142,6 +142,8 @@
         .video-sticker-player .cmp-controls { position:relative; z-index:7; }
         .sticker-progress { display:none; margin-top:10px; height:8px; border-radius:99px; background:#27344b; overflow:hidden; }
         .sticker-progress span { display:block; width:0; height:100%; background:linear-gradient(90deg,#25c5a8,#ffd166); transition:width .15s ease; }
+        .gif-cell > video { width:100%; height:100%; object-fit:cover; display:block; border-radius:inherit; }
+        .gif-video-badge { position:absolute; top:6px; left:6px; z-index:2; padding:3px 6px; border-radius:99px; background:rgba(0,0,0,.7); font-size:.8rem; }
 
         #sticker-studio-overlay { position:fixed; inset:0; z-index:4800; display:none; align-items:center; justify-content:center; padding:14px; background:rgba(0,0,0,.86); }
         .sticker-studio-card { width:min(94vw,440px); max-height:92vh; overflow:auto; background:linear-gradient(180deg,#1c2638,#111722); border:1px solid #43577c; border-radius:18px; padding:16px; box-shadow:0 20px 55px rgba(0,0,0,.55); color:#fff; }
@@ -6613,18 +6615,24 @@
         cell.className = 'gif-cell';
         cell.dataset.gifId = String(item.id);
         cell.style.aspectRatio = item.w && item.h ? `${item.w} / ${item.h}` : '4 / 3';
-        const img = document.createElement('img');
-        img.loading = 'lazy'; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
-        img.alt = item.title || (item.type === 'video_sticker' ? 'ملصق بصوت' : 'gif');
-        img.src = /^https:\/\//i.test(item.preview || '') ? item.preview : item.url;
-        img.onerror = () => { if (img.src !== item.url && gifValidItem(item) && !img.dataset.retried) { img.dataset.retried = '1'; img.src = item.url; } else cell.remove(); };
-        if (item.type === 'video_sticker') { const badge=document.createElement('span'); badge.className='gif-video-badge'; badge.textContent='🔊'; cell.appendChild(badge); }
+        let media;
+        if (item.type === 'video_sticker') {
+            media = document.createElement('video'); media.muted = true; media.loop = true; media.autoplay = true; media.playsInline = true; media.preload = 'metadata'; media.src = item.url; media.setAttribute('playsinline','');
+            media.onerror = () => cell.remove();
+            const badge=document.createElement('span'); badge.className='gif-video-badge'; badge.textContent='🔊'; cell.appendChild(badge);
+        } else {
+            media = document.createElement('img');
+            media.loading = 'lazy'; media.decoding = 'async'; media.referrerPolicy = 'no-referrer';
+            media.alt = item.title || 'gif';
+            media.src = /^https:\/\//i.test(item.preview || '') ? item.preview : item.url;
+            media.onerror = () => { if (media.src !== item.url && gifValidItem(item) && !media.dataset.retried) { media.dataset.retried = '1'; media.src = item.url; } else cell.remove(); };
+        }
         const fav = document.createElement('button');
         const isFav = gifIsFav(item.id);
         fav.type = 'button'; fav.className = `gif-fav${isFav ? ' on' : ''}`; fav.textContent = isFav ? '★' : '☆'; fav.setAttribute('aria-label', 'مفضلة');
         fav.onclick = event => { event.stopPropagation(); gifToggleFav(item, fav); };
         cell.onclick = () => item.type === 'video_sticker' ? openStickerPreview({ message:item.url, stickerTitle:item.title, stickerCreatorName:item.creatorName || 'أنت', stickerId:item.id }) : gifPick(item);
-        cell.append(img, fav);
+        cell.append(media, fav);
         return cell;
     }
     function gifAppendItems(items) {
