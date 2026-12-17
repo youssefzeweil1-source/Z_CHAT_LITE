@@ -11905,7 +11905,7 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
             const progress = document.getElementById('sticker-studio-progress'); const fill = document.getElementById('sticker-studio-progress-fill');
             progress.style.display='block'; fill.style.width='0%';
             const originalUrl = await uploadToCloudinaryWithProgress(pendingStickerStudioFile, percent => { fill.style.width=`${percent}%`; status.textContent=`جاري الرفع والتصدير... ${percent}%`; }, 'original');
-            fill.style.width='100%'; status.textContent='تم القص، جاري إرسال الملصق...';
+            fill.style.width='100%'; status.textContent='تم القص، جاري تجهيز الملصق للحفظ...';
             const clipUrl = buildStickerClipUrl(originalUrl, start.toFixed(2), clipDuration.toFixed(2));
             const sticker = { id:`local-${Date.now()}`, type:'video_sticker', url:clipUrl, preview:clipUrl, title:title || 'ملصق متحرك', creatorId:userId || '', creatorName:currentUser || 'مستخدم', duration:clipDuration };
             gifAddRecent(sticker);
