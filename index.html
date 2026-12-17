@@ -133,6 +133,22 @@
         .gif-status { flex:0 0 auto; text-align:center; color:#9fb0cc; font-size:.82rem; padding:6px; }
         .gif-attr { flex:0 0 auto; text-align:center; font-size:.68rem; color:#7f8ea8; min-height:12px; }
         .gif-message { max-width: 220px; border-radius: 10px; display: block; }
+        .video-sticker-message { max-width:min(78%,360px); }
+        .video-sticker-player { position:relative; width:min(100%,340px); }
+        .video-sticker-player .sticker-creator { position:absolute; right:8px; bottom:48px; z-index:4; padding:4px 8px; border-radius:999px; background:rgba(0,0,0,.62); color:#fff; font-size:.72rem; pointer-events:none; }
+        .video-sticker-player .sticker-mute { position:absolute; left:8px; top:8px; z-index:5; border:1px solid rgba(255,255,255,.45); border-radius:999px; background:rgba(0,0,0,.66); color:#fff; width:34px; height:34px; cursor:pointer; }
+        #sticker-studio-overlay { position:fixed; inset:0; z-index:4800; display:none; align-items:center; justify-content:center; padding:14px; background:rgba(0,0,0,.86); }
+        .sticker-studio-card { width:min(94vw,440px); max-height:92vh; overflow:auto; background:linear-gradient(180deg,#1c2638,#111722); border:1px solid #43577c; border-radius:18px; padding:16px; box-shadow:0 20px 55px rgba(0,0,0,.55); color:#fff; }
+        .sticker-studio-card h3 { margin:0 0 8px; color:#ffd166; }
+        .sticker-studio-card video { width:100%; max-height:270px; background:#05070b; border-radius:12px; object-fit:contain; }
+        .sticker-studio-row { display:flex; gap:8px; align-items:center; margin-top:10px; }
+        .sticker-studio-row label { flex:1; color:#cbd6ea; font-size:.82rem; }
+        .sticker-studio-row input { width:90px; box-sizing:border-box; padding:8px; border-radius:8px; border:1px solid #3f506e; background:#0f1520; color:#fff; }
+        .sticker-studio-actions { display:flex; gap:8px; margin-top:14px; }
+        .sticker-studio-actions button { flex:1; border:0; border-radius:9px; padding:10px; cursor:pointer; font-weight:bold; }
+        #sticker-studio-export { background:linear-gradient(135deg,#25c5a8,#7ee787); color:#07120e; }
+        #sticker-studio-cancel { background:#3b465b; color:#fff; }
+
         .chat-image { max-width: 240px; max-height: 260px; border-radius: 10px; display:block; margin-top:6px; border:1px solid #444; object-fit: cover; cursor: zoom-in; }
         #image-viewer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.92); display:none; justify-content:center; align-items:center; z-index: 4600; padding: 20px; }
         #image-viewer-overlay img { max-width: min(96vw, 1100px); max-height: 90vh; border-radius: 10px; box-shadow: 0 0 24px rgba(0,0,0,0.7); }
@@ -1821,6 +1837,19 @@
         <button id="cancel-upload-btn" type="button" onclick="cancelActiveUpload()">إلغاء الرفع</button>
     </div>
 
+    <div id="sticker-studio-overlay" onclick="closeStickerStudio()">
+        <div class="sticker-studio-card" onclick="event.stopPropagation()">
+            <h3>🔊 Sticker Studio</h3>
+            <div style="color:#b8c5dc;font-size:.82rem;line-height:1.6;">اختار جزءًا من الفيديو لصنع ملصق بصوت. الحد الأقصى 10 ثوانٍ.</div>
+            <video id="sticker-studio-video" controls playsinline></video>
+            <div class="sticker-studio-row"><label>بداية القص (ثانية)</label><input id="sticker-start-input" type="number" min="0" step="0.1" value="0"></div>
+            <div class="sticker-studio-row"><label>مدة الملصق (حتى 10 ثوانٍ)</label><input id="sticker-duration-input" type="number" min="0.5" max="10" step="0.1" value="10"></div>
+            <div class="sticker-studio-row"><label>اسم الملصق (اختياري)</label><input id="sticker-title-input" type="text" maxlength="50" placeholder="مثلاً: ضحكتي"></div>
+            <div id="sticker-studio-status" style="margin-top:9px;color:#ffd166;font-size:.8rem;"></div>
+            <div class="sticker-studio-actions"><button id="sticker-studio-cancel" onclick="closeStickerStudio()">إلغاء</button><button id="sticker-studio-export" onclick="exportStickerFromStudio()">تصدير وإرسال</button></div>
+        </div>
+    </div>
+
     <!-- قائمة اختيار سرعة رفع الفيديو -->
     <div id="quality-selector-overlay" onclick="closeQualitySelector()">
         <div class="quality-selector-modal" onclick="event.stopPropagation()">
@@ -1843,6 +1872,7 @@
             <div id="media-menu" class="media-menu">
                 <button onclick="selectMediaType('image')"><span>🖼️</span> صورة</button>
                 <button onclick="selectMediaType('video')"><span>🎥</span> فيديو</button>
+                <button onclick="selectMediaType('video_sticker')"><span>🔊</span> ملصق متحرك بصوت</button>
                 <button onclick="selectMediaType('audio')"><span>🎵</span> ملف صوتي</button>
                 <button onclick="selectMediaType('pdf')"><span>📄</span> ملف PDF</button>
                 <button onclick="selectMediaType('apk')"><span>🤖</span> ملف APK</button>
@@ -1870,6 +1900,7 @@
     <input type="file" id="imageInput" accept="image/*" style="display:none">
     <input type="file" id="imageOnceInput" accept="image/*" style="display:none">
     <input type="file" id="videoInput" accept="video/*" style="display:none">
+    <input type="file" id="stickerVideoInput" accept="video/*" style="display:none">
     <input type="file" id="audioInput" accept="audio/*" style="display:none">
     <input type="file" id="pdfInput" accept="application/pdf,.pdf" style="display:none">
     <input type="file" id="apkInput" accept=".apk,application/vnd.android.package-archive" style="display:none">
@@ -10336,6 +10367,7 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
         const hasAudio = data.mediaType === 'audio';
         const hasImage = !!data.imageData || rawMessage.startsWith('data:image/');
         const hasVideo = data.mediaType === 'video';
+        const hasVideoSticker = data.mediaType === 'video_sticker';
         const hasFile = data.mediaType === 'file' && !!(data.fileUrl || rawMessage);
         const hasRecordedAudio = !!data.audioData; // التسجيلات القديمة (dataURL)
         const safeGifUrl = escapeHTML(rawMessage);
@@ -10403,6 +10435,22 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
                 };
                 div.appendChild(imageEl);
             }
+        } else if (hasVideoSticker) {
+            div.classList.add('media-message', 'video-sticker-message');
+            div.innerHTML = content + statusMarkup;
+            const player = createCustomVideoPlayer(data.message, { title: data.stickerTitle || 'ملصق متحرك بصوت', audioName: 'sticker.mp4' });
+            player.classList.add('video-sticker-player');
+            const video = player.querySelector('video');
+            const mute = document.createElement('button');
+            mute.type = 'button'; mute.className = 'sticker-mute'; mute.textContent = '🔇'; mute.title = 'تشغيل أو كتم صوت الملصق';
+            const creator = document.createElement('span'); creator.className = 'sticker-creator'; creator.textContent = `🔊 ${data.stickerCreatorName || data.name || 'مستخدم'}`;
+            player.append(creator, mute);
+            if (video) {
+                video.muted = true;
+                video.addEventListener('click', event => { event.stopPropagation(); openStickerPreview(data); });
+                mute.onclick = event => { event.stopPropagation(); video.muted = !video.muted; mute.textContent = video.muted ? '🔇' : '🔊'; if (!video.muted) video.play().catch(() => {}); };
+            }
+            div.appendChild(player);
         } else if (hasVideo) {
             div.classList.add('media-message');
             div.innerHTML = content + statusMarkup;
@@ -11736,6 +11784,73 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
         }
     }
 
+    let pendingStickerStudioFile = null;
+    let pendingStickerStudioDuration = 0;
+
+    function openStickerStudio(file) {
+        if (!file || !currentRoom) return alert('ادخل غرفة أولاً');
+        pendingStickerStudioFile = file;
+        const video = document.getElementById('sticker-studio-video');
+        video.src = URL.createObjectURL(file);
+        video.onloadedmetadata = () => {
+            pendingStickerStudioDuration = Number(video.duration) || 0;
+            document.getElementById('sticker-duration-input').value = Math.min(10, Math.max(.5, pendingStickerStudioDuration || 10));
+            document.getElementById('sticker-start-input').max = String(Math.max(0, pendingStickerStudioDuration - .5));
+        };
+        document.getElementById('sticker-studio-status').textContent = '';
+        document.getElementById('sticker-studio-overlay').style.display = 'flex';
+    }
+    function closeStickerStudio() {
+        const overlay = document.getElementById('sticker-studio-overlay');
+        const video = document.getElementById('sticker-studio-video');
+        if (video) { video.pause(); video.removeAttribute('src'); video.load(); }
+        if (overlay) overlay.style.display = 'none';
+        pendingStickerStudioFile = null;
+        const input = document.getElementById('stickerVideoInput'); if (input) input.value = '';
+    }
+    function buildStickerClipUrl(url, start, duration) {
+        try {
+            const parsed = new URL(String(url)); const marker='/upload/'; const i=parsed.pathname.indexOf(marker);
+            if (i < 0) return url;
+            const at=i+marker.length; parsed.pathname=`${parsed.pathname.slice(0,at)}so_${start},du_${duration}/f_mp4/q_auto/${parsed.pathname.slice(at)}`; return parsed.toString();
+        } catch (_) { return String(url).replace('/upload/', `/upload/so_${start},du_${duration}/f_mp4/q_auto/`); }
+    }
+    async function exportStickerFromStudio() {
+        if (!pendingStickerStudioFile) return;
+        const video = document.getElementById('sticker-studio-video');
+        const duration = Number(video.duration || pendingStickerStudioDuration || 0);
+        let start = Math.max(0, Number(document.getElementById('sticker-start-input').value) || 0);
+        let clipDuration = Math.min(10, Math.max(.5, Number(document.getElementById('sticker-duration-input').value) || 10));
+        if (start >= duration) start = 0;
+        if (start + clipDuration > duration) clipDuration = Math.max(.5, duration - start);
+        const title = String(document.getElementById('sticker-title-input').value || '').trim().slice(0,50);
+        const status = document.getElementById('sticker-studio-status');
+        const button = document.getElementById('sticker-studio-export');
+        button.disabled = true; status.textContent = 'جاري رفع وقص الملصق...';
+        try {
+            const originalUrl = await uploadToCloudinaryWithProgress(pendingStickerStudioFile, null, 'original');
+            const clipUrl = buildStickerClipUrl(originalUrl, start.toFixed(2), clipDuration.toFixed(2));
+            sendVideoStickerMessage({ url:clipUrl, title:title || 'ملصق متحرك', duration:clipDuration });
+            closeStickerStudio();
+        } catch (error) { status.textContent = `فشل إنشاء الملصق: ${error?.message || error}`; }
+        finally { button.disabled = false; }
+    }
+    function sendVideoStickerMessage(sticker) {
+        if (!currentRoom || !sticker?.url) return;
+        const msg = buildOutgoingMessagePayload({ message:sticker.url, mediaType:'video_sticker', stickerTitle:sticker.title || 'ملصق متحرك', stickerCreatorId:userId || '', stickerCreatorName:currentUser || 'مستخدم', stickerDuration:Number(sticker.duration || 0), timestamp:firebase.database.ServerValue.TIMESTAMP });
+        const ref=db.ref(`rooms/${currentRoom}/messages`).push(); const temp=`tmp-sticker-${Date.now()}`; pendingMessageMap[ref.key]=temp; addMessage(temp,{...msg,_localPending:true});
+        ref.set(msg).then(()=>{ removeMessage(temp); delete pendingMessageMap[ref.key]; recordDailyMessageSent(); }).catch(()=>{ removeMessage(temp); addMessage(`err-${temp}`,{...msg,_localError:true}); delete pendingMessageMap[ref.key]; });
+    }
+    function openStickerPreview(data) {
+        const overlay=document.getElementById('sticker-studio-overlay'); const video=document.getElementById('sticker-studio-video');
+        if (!overlay || !video) return;
+        pendingStickerStudioFile=null; video.src=String(data.message||''); video.controls=true; video.muted=true; video.loop=true; video.play().catch(()=>{});
+        document.getElementById('sticker-studio-status').textContent=`صنعه: ${data.stickerCreatorName || data.name || 'مستخدم'}`;
+        document.getElementById('sticker-start-input').parentElement.style.display='none'; document.getElementById('sticker-duration-input').parentElement.style.display='none'; document.getElementById('sticker-title-input').parentElement.style.display='none'; document.getElementById('sticker-studio-export').style.display='none';
+        overlay.style.display='flex';
+        const oldClose=window.closeStickerStudio; window.closeStickerStudio=()=>{ document.getElementById('sticker-start-input').parentElement.style.display='flex'; document.getElementById('sticker-duration-input').parentElement.style.display='flex'; document.getElementById('sticker-title-input').parentElement.style.display='flex'; document.getElementById('sticker-studio-export').style.display='block'; window.closeStickerStudio=oldClose; oldClose(); };
+    }
+
     // دالة إرسال رسالة فيديو
     function sendVideoMessage(videoUrl) {
         if (!videoUrl || !currentRoom) return;
@@ -11905,6 +12020,8 @@ ${mapUrl}`;
             document.getElementById('imageOnceInput').click();
         } else if (type === 'video') {
             document.getElementById('videoInput').click();
+        } else if (type === 'video_sticker') {
+            document.getElementById('stickerVideoInput').click();
         } else if (type === 'audio') {
             document.getElementById('audioInput').click();
         } else if (type === 'pdf') {
@@ -11915,6 +12032,13 @@ ${mapUrl}`;
     };
 
     // فتح قائمة اختيار سرعة الرفع عند اختيار ملف فيديو
+    document.getElementById('stickerVideoInput').addEventListener('change', function (e) {
+        const file=e.target.files[0];
+        if (!file) return;
+        if (!currentRoom) { alert('يجب أن تكون في غرفة أولاً'); e.target.value=''; return; }
+        openStickerStudio(file);
+    });
+
     document.getElementById('videoInput').addEventListener('change', function (e) {
         const file = e.target.files[0];
         if (!file || !currentRoom) {
