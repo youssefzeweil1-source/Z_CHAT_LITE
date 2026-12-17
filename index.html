@@ -12000,11 +12000,28 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
             const clipUrl = buildStickerClipUrl(originalUrl, start.toFixed(2), clipDuration.toFixed(2));
             const sticker = { id:`local-${Date.now()}`, type:'video_sticker', url:clipUrl, preview:clipUrl, title:title || 'ملصق متحرك', creatorId:userId || '', creatorName:currentUser || 'مستخدم', duration:clipDuration };
             gifAddRecent(sticker);
+            await rewardStickerCreation(sticker);
             closeStickerStudio();
-            setTimeout(() => alert('✅ الملصق جاهز للإرسال! هتلاقيه في تبويب 🔊 ملصقاتي داخل الملصقات.'), 80);
+            setTimeout(() => alert('✅ الملصق جاهز للإرسال! كسبت 5 كوينات 🎉 وهتلاقيه في تبويب 🔊 ملصقاتي داخل الملصقات.'), 80);
         } catch (error) { status.textContent = `فشل إنشاء الملصق: ${error?.message || error}`; }
         finally { button.disabled = false; }
     }
+    async function rewardStickerCreation(sticker) {
+        if (!userId || !db || !sticker?.id) return;
+        const rewardKey = String(sticker.id).replace(/[.#$\[\]\/]/g, '_');
+        const rewardRef = db.ref(`users/${userId}/stickerRewards/${rewardKey}`);
+        try {
+            const tx = await rewardRef.transaction(current => current || { coins:5, stickerId:sticker.id, title:sticker.title || 'ملصق متحرك', createdAt:firebase.database.ServerValue.TIMESTAMP });
+            if (!tx.committed || tx.previous) return;
+            const historyId = `sticker_creation_${rewardKey}`;
+            await db.ref().update({
+                [`users/${userId}/wallet/zCoins`]: firebase.database.ServerValue.increment(5),
+                [`users/${userId}/walletHistory/${historyId}`]: { type:'sticker_creation_reward', coins:5, stickerId:sticker.id, itemName:sticker.title || 'ملصق متحرك', status:'approved', createdAt:firebase.database.ServerValue.TIMESTAMP }
+            });
+            addNotification({ category:'sticker_reward', title:'مكافأة ملصق جديد', text:`🎉 مبروك! كسبت 5 كوينات عشان عملت الملصق «${sticker.title || 'ملصق متحرك'}».`, sourceId:historyId });
+        } catch (error) { console.warn('sticker reward failed', error); }
+    }
+
     function sendVideoStickerMessage(sticker) {
         if (!currentRoom || !sticker?.url) return;
         const msg = buildOutgoingMessagePayload({ message:sticker.url, mediaType:'video_sticker', stickerTitle:sticker.title || 'ملصق متحرك', stickerCreatorId:sticker.creatorId || userId || '', stickerCreatorName:sticker.creatorName || currentUser || 'مستخدم', stickerDuration:Number(sticker.duration || 0), timestamp:firebase.database.ServerValue.TIMESTAMP });
