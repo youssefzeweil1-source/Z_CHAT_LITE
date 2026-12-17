@@ -133,8 +133,9 @@
         .gif-status { flex:0 0 auto; text-align:center; color:#9fb0cc; font-size:.82rem; padding:6px; }
         .gif-attr { flex:0 0 auto; text-align:center; font-size:.68rem; color:#7f8ea8; min-height:12px; }
         .gif-message { max-width: 220px; border-radius: 10px; display: block; }
-        .video-sticker-message { max-width:min(78%,360px); }
-        .video-sticker-player { position:relative; width:min(100%,340px); }
+        .video-sticker-message { max-width:min(78%,220px); }
+        .video-sticker-player { position:relative; width:180px; max-width:100%; aspect-ratio:1 / 1; overflow:hidden; border-radius:14px; background:#101722; }
+        .video-sticker-player > video { display:block; width:100%; height:100%; object-fit:cover; }
         .video-sticker-player .sticker-creator { position:absolute; right:8px; bottom:48px; z-index:4; padding:4px 8px; border-radius:999px; background:rgba(0,0,0,.62); color:#fff; font-size:.72rem; pointer-events:none; }
         .video-sticker-player .sticker-mute { position:absolute; left:8px; top:8px; z-index:5; border:1px solid rgba(255,255,255,.45); border-radius:999px; background:rgba(0,0,0,.66); color:#fff; width:34px; height:34px; cursor:pointer; }
         .video-sticker-player .sticker-preview-btn { position:absolute; inset:0; z-index:3; border:0; background:transparent; cursor:zoom-in; }
@@ -6634,7 +6635,7 @@
         const isFav = gifIsFav(item.id);
         fav.type = 'button'; fav.className = `gif-fav${isFav ? ' on' : ''}`; fav.textContent = isFav ? '★' : '☆'; fav.setAttribute('aria-label', 'مفضلة');
         fav.onclick = event => { event.stopPropagation(); gifToggleFav(item, fav); };
-        cell.onclick = () => item.type === 'video_sticker' ? openStickerPreview({ message:item.url, stickerTitle:item.title, stickerCreatorName:item.creatorName || 'أنت', stickerId:item.id }) : gifPick(item);
+        cell.onclick = () => item.type === 'video_sticker' ? sendStickerFromPicker(item) : gifPick(item);
         cell.append(media, fav);
         return cell;
     }
@@ -6695,6 +6696,13 @@
         } finally {
             if (reqId === state.reqId) state.loading = false;
         }
+    }
+    function sendStickerFromPicker(item) {
+        if (!item || item.type !== 'video_sticker' || !item.url) return;
+        if (!currentRoom) { alert('ادخل غرفة أولاً'); return; }
+        sendVideoStickerMessage({ url:item.url, title:item.title || 'ملصق متحرك', duration:Number(item.duration || 0) });
+        gifAddRecent(item);
+        closeGifPicker();
     }
     function gifPick(item) {
         if (!gifValidItem(item)) return;
