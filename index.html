@@ -147,6 +147,20 @@
         .gif-video-badge { position:absolute; top:6px; left:6px; z-index:2; padding:3px 6px; border-radius:99px; background:rgba(0,0,0,.7); font-size:.8rem; }
         .sticker-create-from-tab { width:100%; margin:8px 0 10px; padding:11px 14px; border:1px solid #25c5a8; border-radius:10px; background:linear-gradient(135deg,#164c57,#253b60); color:#fff; font-weight:700; cursor:pointer; }
         .sticker-create-from-tab:hover { filter:brightness(1.15); }
+        .profile-sticker-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+        .profile-sticker-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(125px,1fr)); gap:10px; margin-top:12px; }
+        .profile-sticker-card { position:relative; overflow:hidden; border:1px solid #354866; border-radius:12px; background:#172235; padding:7px; }
+        .profile-sticker-card video { width:100%; aspect-ratio:1; object-fit:cover; border-radius:8px; background:#0b111c; display:block; }
+        .profile-sticker-card .profile-sticker-title { margin-top:6px; color:#e7eefc; font-size:.76rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .profile-sticker-card .profile-sticker-actions { margin-top:6px; display:grid; grid-template-columns:1fr 1fr; gap:5px; }
+        .profile-sticker-card button, .sticker-channel-chooser button { border:0; border-radius:7px; padding:6px 4px; background:#2d405f; color:#fff; cursor:pointer; font-size:.72rem; }
+        .profile-sticker-card button.primary, .sticker-channel-chooser button.primary { background:#1d9f86; }
+        #sticker-channel-chooser { position:fixed; inset:0; z-index:5100; display:none; align-items:center; justify-content:center; padding:14px; background:rgba(0,0,0,.82); }
+        .sticker-channel-chooser { width:min(94vw,560px); max-height:86vh; overflow:auto; background:#111a29; border:1px solid #3e5579; border-radius:16px; padding:16px; color:#fff; }
+        .sticker-channel-chooser-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; margin:12px 0; }
+        .sticker-chooser-item { border:1px solid #354866; border-radius:10px; background:#19263a; padding:7px; }
+        .sticker-chooser-item video { width:100%; aspect-ratio:1; object-fit:cover; border-radius:7px; display:block; }
+
 
         #sticker-studio-overlay { position:fixed; inset:0; z-index:4800; display:none; align-items:center; justify-content:center; padding:14px; background:rgba(0,0,0,.86); }
         .sticker-studio-card { width:min(94vw,440px); max-height:92vh; overflow:auto; background:linear-gradient(180deg,#1c2638,#111722); border:1px solid #43577c; border-radius:18px; padding:16px; box-shadow:0 20px 55px rgba(0,0,0,.55); color:#fff; }
@@ -1529,6 +1543,7 @@
             <div class="profile-tabs" role="tablist" aria-label="أقسام الملف الشخصي">
                 <button type="button" class="profile-tab-btn active" data-profile-tab="overview" onclick="switchProfileTab('overview')">نظرة عامة</button>
                 <button type="button" class="profile-tab-btn" data-profile-tab="studio" onclick="switchProfileTab('studio')">🎬 الجالري</button>
+                <button type="button" class="profile-tab-btn" data-profile-tab="stickers" onclick="switchProfileTab('stickers')">🔊 قناة الملصقات</button>
                 <button type="button" class="profile-tab-btn" data-profile-tab="inventory" onclick="switchProfileTab('inventory')">🎒 المخزون</button>
                 <button id="profile-edit-tab-btn" type="button" class="profile-tab-btn" data-profile-tab="edit" onclick="switchProfileTab('edit')">✏️ تحرير الملف</button>
                 <button id="profile-account-tab-btn" type="button" class="profile-tab-btn" data-profile-tab="account" onclick="switchProfileTab('account')">⚙️ الحساب</button>
@@ -1581,6 +1596,14 @@
                         <button type="button" class="profile-studio-btn" onclick="document.getElementById('profileStudioInput').click()">➕ إضافة صورة/فيديو</button>
                     </div>
                     <div id="profile-studio-grid" class="profile-studio-grid"></div>
+                </div>
+            </div>
+            <div id="profile-tab-stickers" class="profile-tab-panel">
+                <div class="profile-section-card">
+                    <div class="profile-section-title">🔊 قناة الملصقات</div>
+                    <div id="profile-sticker-channel-hint" class="profile-studio-empty">الملصقات اللي المستخدم اختار يعرضها هنا.</div>
+                    <div id="profile-sticker-channel-actions" class="profile-sticker-actions" style="display:none;"><button type="button" class="profile-studio-btn" onclick="openStickerChannelChooser()">➕ إضافة ملصقات من مكتبتي</button></div>
+                    <div id="profile-sticker-channel-grid" class="profile-sticker-grid"></div>
                 </div>
             </div>
             <div id="profile-tab-inventory" class="profile-tab-panel">
@@ -1639,6 +1662,14 @@
             </div>
         </div>
         <div id="profile-window-frame-decoration" aria-hidden="true"></div>
+        </div>
+    </div>
+    <div id="sticker-channel-chooser" onclick="closeStickerChannelChooser(event)">
+        <div class="sticker-channel-chooser" onclick="event.stopPropagation()">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><strong style="color:#ffd166;">اختار ملصقات للقناة</strong><button type="button" onclick="closeStickerChannelChooser()">✕</button></div>
+            <div style="color:#aebed8;font-size:.8rem;line-height:1.6;margin-top:6px;">اختار الملصقات اللي تحب أي زائر يشوفها في بروفايلك.</div>
+            <div id="sticker-channel-chooser-grid" class="sticker-channel-chooser-grid"></div>
+            <button type="button" style="width:100%;margin-top:8px;" onclick="closeStickerChannelChooser()">إغلاق</button>
         </div>
     </div>
     <div id="image-source-modal" onclick="closeImageSourceModal()">
@@ -8495,6 +8526,44 @@
         })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     }
 
+    function normalizeProfileStickerChannel(data = {}) {
+        const raw = data.stickerChannel || [];
+        const list = Array.isArray(raw) ? raw : Object.entries(raw || {}).map(([id, item]) => ({ id, ...(item || {}) }));
+        return list.filter(item => item && item.url).map((item, index) => ({
+            id:String(item.id || `channel-${index}`), type:'video_sticker', url:String(item.url), preview:String(item.preview || item.url),
+            title:String(item.title || 'ملصق متحرك'), creatorId:String(item.creatorId || data.userId || ''), creatorName:String(item.creatorName || data.name || 'مستخدم'), duration:Number(item.duration || 0)
+        }));
+    }
+    function renderProfileStickerChannel(data = {}, isMine = false) {
+        const grid=document.getElementById('profile-sticker-channel-grid'), hint=document.getElementById('profile-sticker-channel-hint'), actions=document.getElementById('profile-sticker-channel-actions');
+        if (!grid || !hint || !actions) return;
+        const items=normalizeProfileStickerChannel(data); actions.style.display=isMine?'flex':'none'; hint.style.display=items.length?'none':'block'; hint.textContent=isMine?'لسه ما اخترتش ملصقات — أضف ملصقات من مكتبتك عشان تظهر للزوار.':'المستخدم لسه ما أضافش ملصقات للقناة.'; grid.innerHTML='';
+        items.forEach(item => {
+            const card=document.createElement('div'); card.className='profile-sticker-card';
+            const video=document.createElement('video'); video.src=item.url; video.muted=true; video.loop=true; video.autoplay=true; video.playsInline=true; video.preload='metadata';
+            const title=document.createElement('div'); title.className='profile-sticker-title'; title.textContent=item.title;
+            const actionsEl=document.createElement('div'); actionsEl.className='profile-sticker-actions';
+            const preview=document.createElement('button'); preview.textContent='👁 معاينة'; preview.onclick=()=>openStickerPreview({message:item.url,stickerTitle:item.title,stickerCreatorId:item.creatorId,stickerCreatorName:item.creatorName,stickerDuration:item.duration,stickerId:item.id});
+            const send=document.createElement('button'); send.className='primary'; send.textContent='إرسال'; send.onclick=()=>{sendVideoStickerMessage(item);};
+            actionsEl.append(preview,send); card.append(video,title,actionsEl);
+            if(isMine){ const remove=document.createElement('button'); remove.textContent='حذف من القناة'; remove.style.cssText='width:100%;margin-top:5px;background:#6f3042;'; remove.onclick=()=>removeStickerFromChannel(item.id); card.append(remove); }
+            grid.appendChild(card);
+        });
+    }
+    function openStickerChannelChooser() {
+        if (!userId) return;
+        const grid=document.getElementById('sticker-channel-chooser-grid'); if(!grid)return; grid.innerHTML='';
+        const items=[...gifReadList(GIF_FAV_KEY), ...gifReadList(GIF_RECENT_KEY)].filter(x=>x.type==='video_sticker'&&x.url).filter((x,i,a)=>a.findIndex(y=>y.id===x.id||y.url===x.url)===i);
+        if(!items.length){grid.innerHTML='<div style="grid-column:1/-1;color:#aebed8;text-align:center;padding:20px;">اعمل أو احفظ ملصقات صوتية الأول.</div>';}
+        items.forEach(item=>{const box=document.createElement('div');box.className='sticker-chooser-item';const v=document.createElement('video');v.src=item.url;v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;const t=document.createElement('div');t.textContent=item.title||'ملصق متحرك';t.style.cssText='font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:5px 0;';const b=document.createElement('button');b.className='primary';b.style.width='100%';b.textContent='إضافة للقناة';b.onclick=()=>addStickerToChannel(item);box.append(v,t,b);grid.appendChild(box);});
+        document.getElementById('sticker-channel-chooser').style.display='flex';
+    }
+    function closeStickerChannelChooser(event) { if(event && event.target!==event.currentTarget)return; const el=document.getElementById('sticker-channel-chooser'); if(el)el.style.display='none'; }
+    async function addStickerToChannel(item) {
+        if(!userId||!item?.url)return; const ref=db.ref(`users/${userId}/stickerChannel`); const snap=await ref.once('value'); const current=normalizeProfileStickerChannel({...((await db.ref(`users/${userId}`).once('value')).val()||{}),stickerChannel:snap.val()}); if(current.some(x=>x.id===item.id||x.url===item.url)){alert('الملصق موجود في قناتك بالفعل.');return;} await ref.set([...current,{...item,creatorId:item.creatorId||userId,creatorName:item.creatorName||currentUser||'مستخدم'}].slice(-30)); closeStickerChannelChooser(); openMyProfile();
+    }
+    async function removeStickerFromChannel(id) { if(!userId||!id)return; const data=(await db.ref(`users/${userId}`).once('value')).val()||{}; const next=normalizeProfileStickerChannel(data).filter(x=>x.id!==id); await db.ref(`users/${userId}/stickerChannel`).set(next); openMyProfile(); }
+
     function renderProfileStudio(data = {}, isMine = false) {
         const grid = document.getElementById('profile-studio-grid');
         const hint = document.getElementById('profile-studio-hint');
@@ -8580,7 +8649,7 @@
     }
 
     function switchProfileTab(tabName = 'overview') {
-        const allowedTabs = ['overview', 'studio', 'inventory', 'edit', 'account'];
+        const allowedTabs = ['overview', 'studio', 'stickers', 'inventory', 'edit', 'account'];
         const target = allowedTabs.includes(tabName) ? tabName : 'overview';
         document.querySelectorAll('.profile-tab-btn').forEach(btn => {
             const isActive = btn.dataset.profileTab === target && btn.style.display !== 'none';
@@ -8673,6 +8742,7 @@
         }
 
         renderProfileStudio(data, isMine);
+        renderProfileStickerChannel(data, isMine);
         updateProfileInviteUI(data, isMine);
         renderProfileTitles(isMine);
         renderProfilePasses(data);
@@ -10796,7 +10866,7 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
             ? buildReplyPayloadFromMessage({ ...messageData, key: mKey, name: tName, userId: tId })
             : { tId, tName, mKey, mText: String(mText || ''), rType: 'text', mediaUrl: '' };
         const isMine = tId === userId;
-        const canViewProfile = !isMine && isFriendUser(tId);
+        const canViewProfile = !isMine && !!tId;
         const alreadyFriend = !isMine && isFriendUser(tId);
         const incomingRequest = !isMine ? getIncomingFriendRequest(tId) : null;
         const outgoingPending = !isMine ? hasSentFriendRequest(tId) : false;
@@ -11017,7 +11087,7 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
     }
 
     function modalViewProfile() {
-        if (!currentModalData.tId || !isFriendUser(currentModalData.tId)) return;
+        if (!currentModalData.tId) return;
         closeCustomModal();
         openFriendProfile(currentModalData.tId);
     }
