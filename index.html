@@ -6486,13 +6486,13 @@
     function gifIsFav(id) { return gifReadList(GIF_FAV_KEY).some(item => item.id === id); }
     function gifAddRecent(item) {
         const list = gifReadList(GIF_RECENT_KEY).filter(entry => entry.id !== item.id);
-        list.unshift({ id:item.id, type:item.type || 'gif', url:item.url, preview:item.preview, w:item.w || 0, h:item.h || 0, title:item.title || '', creatorName:item.creatorName || '' });
+        list.unshift({ id:item.id, type:item.type || 'gif', url:item.url, preview:item.preview, w:item.w || 0, h:item.h || 0, title:item.title || '', creatorId:item.creatorId || '', creatorName:item.creatorName || '', duration:Number(item.duration || 0) });
         gifWriteList(GIF_RECENT_KEY, list.slice(0, 24));
     }
     function gifToggleFav(item, button) {
         let list = gifReadList(GIF_FAV_KEY);
         const exists = list.some(entry => entry.id === item.id);
-        list = exists ? list.filter(entry => entry.id !== item.id) : [{ id:item.id, type:item.type || 'gif', url:item.url, preview:item.preview, w:item.w || 0, h:item.h || 0, title:item.title || '', creatorName:item.creatorName || '' }, ...list].slice(0, 60);
+        list = exists ? list.filter(entry => entry.id !== item.id) : [{ id:item.id, type:item.type || 'gif', url:item.url, preview:item.preview, w:item.w || 0, h:item.h || 0, title:item.title || '', creatorId:item.creatorId || '', creatorName:item.creatorName || '', duration:Number(item.duration || 0) }, ...list].slice(0, 60);
         gifWriteList(GIF_FAV_KEY, list);
         if (button) { button.classList.toggle('on', !exists); button.textContent = exists ? '☆' : '★'; }
         if (gifState.tab === 'fav' && exists) gifLoadMore(true);
@@ -6700,7 +6700,7 @@
     function sendStickerFromPicker(item) {
         if (!item || item.type !== 'video_sticker' || !item.url) return;
         if (!currentRoom) { alert('ادخل غرفة أولاً'); return; }
-        sendVideoStickerMessage({ url:item.url, title:item.title || 'ملصق متحرك', duration:Number(item.duration || 0) });
+        sendVideoStickerMessage({ url:item.url, title:item.title || 'ملصق متحرك', duration:Number(item.duration || 0), creatorId:item.creatorId || '', creatorName:item.creatorName || '' });
         gifAddRecent(item);
         closeGifPicker();
     }
@@ -11863,7 +11863,7 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
             const originalUrl = await uploadToCloudinaryWithProgress(pendingStickerStudioFile, percent => { fill.style.width=`${percent}%`; status.textContent=`جاري الرفع والتصدير... ${percent}%`; }, 'original');
             fill.style.width='100%'; status.textContent='تم القص، جاري إرسال الملصق...';
             const clipUrl = buildStickerClipUrl(originalUrl, start.toFixed(2), clipDuration.toFixed(2));
-            const sticker = { id:`local-${Date.now()}`, type:'video_sticker', url:clipUrl, preview:clipUrl, title:title || 'ملصق متحرك', creatorName:currentUser || 'مستخدم', duration:clipDuration };
+            const sticker = { id:`local-${Date.now()}`, type:'video_sticker', url:clipUrl, preview:clipUrl, title:title || 'ملصق متحرك', creatorId:userId || '', creatorName:currentUser || 'مستخدم', duration:clipDuration };
             gifAddRecent(sticker);
             sendVideoStickerMessage(sticker);
             closeStickerStudio();
@@ -11872,12 +11872,12 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
     }
     function sendVideoStickerMessage(sticker) {
         if (!currentRoom || !sticker?.url) return;
-        const msg = buildOutgoingMessagePayload({ message:sticker.url, mediaType:'video_sticker', stickerTitle:sticker.title || 'ملصق متحرك', stickerCreatorId:userId || '', stickerCreatorName:currentUser || 'مستخدم', stickerDuration:Number(sticker.duration || 0), timestamp:firebase.database.ServerValue.TIMESTAMP });
+        const msg = buildOutgoingMessagePayload({ message:sticker.url, mediaType:'video_sticker', stickerTitle:sticker.title || 'ملصق متحرك', stickerCreatorId:sticker.creatorId || userId || '', stickerCreatorName:sticker.creatorName || currentUser || 'مستخدم', stickerDuration:Number(sticker.duration || 0), timestamp:firebase.database.ServerValue.TIMESTAMP });
         const ref=db.ref(`rooms/${currentRoom}/messages`).push(); const temp=`tmp-sticker-${Date.now()}`; pendingMessageMap[ref.key]=temp; addMessage(temp,{...msg,_localPending:true});
         ref.set(msg).then(()=>{ removeMessage(temp); delete pendingMessageMap[ref.key]; recordDailyMessageSent(); }).catch(()=>{ removeMessage(temp); addMessage(`err-${temp}`,{...msg,_localError:true}); delete pendingMessageMap[ref.key]; });
     }
     function toggleStickerPreviewSound() { const v=document.getElementById('sticker-studio-video'), b=document.getElementById('sticker-preview-mute'); if(!v)return; v.muted=!v.muted; b.textContent=v.muted?'🔇 تشغيل الصوت':'🔊 كتم الصوت'; if(!v.muted)v.play().catch(()=>{}); }
-    function toggleStickerPreviewFavorite() { const d=window.currentStickerPreviewData; if(!d)return; const item={id:d.stickerId || d.message, type:'video_sticker', url:d.message, preview:d.stickerPreview || d.message, title:d.stickerTitle || 'ملصق متحرك', creatorName:d.stickerCreatorName || d.name || 'مستخدم'}; gifToggleFav(item); document.getElementById('sticker-preview-fav').textContent=gifIsFav(item.id)?'★ إزالة من المفضلة':'☆ إضافة للمفضلة'; }
+    function toggleStickerPreviewFavorite() { const d=window.currentStickerPreviewData; if(!d)return; const item={id:d.stickerId || d.message, type:'video_sticker', url:d.message, preview:d.stickerPreview || d.message, title:d.stickerTitle || 'ملصق متحرك', creatorId:d.stickerCreatorId || '', creatorName:d.stickerCreatorName || d.name || 'مستخدم', duration:Number(d.stickerDuration || 0)}; gifToggleFav(item); document.getElementById('sticker-preview-fav').textContent=gifIsFav(item.id)?'★ إزالة من المفضلة':'☆ إضافة للمفضلة'; }
 
     function openStickerPreview(data) {
         const overlay=document.getElementById('sticker-studio-overlay'); const video=document.getElementById('sticker-studio-video');
