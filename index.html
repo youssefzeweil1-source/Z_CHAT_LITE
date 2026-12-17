@@ -11832,10 +11832,9 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
         const wrap=document.createElement('div'); wrap.className='video-sticker-player';
         const video=document.createElement('video'); video.src=String(data.message||''); video.loop=true; video.muted=true; video.playsInline=true; video.setAttribute('playsinline',''); video.preload='metadata';
         const mute=document.createElement('button'); mute.className='sticker-mute'; mute.type='button'; mute.textContent='🔇'; mute.title='تشغيل أو كتم الصوت';
-        const creator=document.createElement('span'); creator.className='sticker-creator'; creator.textContent=`🔊 ${data.stickerCreatorName || data.name || 'مستخدم'}`;
         const preview=document.createElement('button'); preview.className='sticker-preview-btn'; preview.type='button'; preview.title='فتح معاينة الملصق'; preview.onclick=e=>{e.stopPropagation();openStickerPreview(data);};
         mute.onclick=e=>{e.stopPropagation();video.muted=!video.muted;mute.textContent=video.muted?'🔇':'🔊';if(!video.muted)video.play().catch(()=>{});};
-        video.onclick=e=>{e.stopPropagation();openStickerPreview(data);}; wrap.append(video,preview,creator,mute); video.play().catch(()=>{}); return wrap;
+        video.onclick=e=>{e.stopPropagation();openStickerPreview(data);}; wrap.append(video,preview,mute); video.play().catch(()=>{}); return wrap;
     }
 
     function openStickerStudio(file) {
@@ -11906,7 +11905,8 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
         const overlay=document.getElementById('sticker-studio-overlay'); const video=document.getElementById('sticker-studio-video');
         if (!overlay || !video) return;
         pendingStickerStudioFile=null; window.currentStickerPreviewData=data; video.src=String(data.message||''); video.controls=false; video.muted=true; video.loop=true; video.play().catch(()=>{});
-        document.getElementById('sticker-studio-status').textContent=`صنعه: ${data.stickerCreatorName || data.name || 'مستخدم'}`;
+        document.getElementById('sticker-studio-status').textContent=`اسم الملصق: ${data.stickerTitle || 'ملصق متحرك'}
+صنعه: ${data.stickerCreatorName || data.name || 'مستخدم'}`;
         const actions=document.getElementById('sticker-preview-actions'); actions.style.display='flex'; document.getElementById('sticker-preview-mute').textContent='🔇 تشغيل الصوت'; document.getElementById('sticker-preview-fav').textContent=gifIsFav(data.stickerId || data.message)?'★ إزالة من المفضلة':'☆ إضافة للمفضلة';
         document.getElementById('sticker-start-input').parentElement.style.display='none'; document.getElementById('sticker-duration-input').parentElement.style.display='none'; document.getElementById('sticker-title-input').parentElement.style.display='none'; document.getElementById('sticker-studio-export').style.display='none';
         overlay.style.display='flex';
