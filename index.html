@@ -6634,8 +6634,31 @@
         const fav = document.createElement('button');
         const isFav = gifIsFav(item.id);
         fav.type = 'button'; fav.className = `gif-fav${isFav ? ' on' : ''}`; fav.textContent = isFav ? '★' : '☆'; fav.setAttribute('aria-label', 'مفضلة');
+        fav.addEventListener('pointerdown', event => event.stopPropagation());
         fav.onclick = event => { event.stopPropagation(); gifToggleFav(item, fav); };
-        cell.onclick = () => item.type === 'video_sticker' ? sendStickerFromPicker(item) : gifPick(item);
+        let longPressTriggered = false; let longPressTimer = null;
+        if (item.type === 'video_sticker') {
+            cell.addEventListener('pointerdown', event => {
+                if (event.button !== undefined && event.button !== 0) return;
+                longPressTriggered = false;
+                clearTimeout(longPressTimer);
+                longPressTimer = setTimeout(() => {
+                    longPressTriggered = true;
+                    openStickerPreview({ message:item.url, stickerTitle:item.title, stickerCreatorId:item.creatorId || '', stickerCreatorName:item.creatorName || 'أنت', stickerDuration:item.duration || 0, stickerId:item.id });
+                }, 550);
+            });
+            const cancelLongPress = () => { clearTimeout(longPressTimer); longPressTimer = null; };
+            cell.addEventListener('pointerup', cancelLongPress);
+            cell.addEventListener('pointercancel', cancelLongPress);
+            cell.addEventListener('pointerleave', cancelLongPress);
+            cell.addEventListener('pointermove', event => { if (event.pressure === 0) cancelLongPress(); });
+        }
+        cell.onclick = event => {
+            if (item.type === 'video_sticker') {
+                if (longPressTriggered) { longPressTriggered = false; event.preventDefault(); event.stopPropagation(); return; }
+                sendStickerFromPicker(item);
+            } else gifPick(item);
+        };
         cell.append(media, fav);
         return cell;
     }
