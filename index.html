@@ -6469,6 +6469,7 @@
     const GIF_CONFIG = { provider:'giphy', klipyKey:'', giphyKey:'iCPN8lkiYwu2EnHTr7uWogXdjdbWbWN0', perPage:24, cacheMinutes:15, maxItems:96 };
     const GIF_RECENT_KEY = 'zeweil_gif_recent_v1';
     const GIF_FAV_KEY = 'zeweil_gif_fav_v1';
+    const gifAccountState = { loadedFor:'', loading:false };
     const GIF_CATEGORIES = [
         { id:'fav', label:'⭐ المفضلة', local:true }, { id:'recent', label:'🕘 الأخيرة', local:true }, { id:'stickers', label:'🔊 ملصقاتي', local:true },
         { id:'trending', label:'🔥 رائج' }, { id:'xmas', label:'🎄 Christmas', q:'christmas' },
@@ -6482,7 +6483,27 @@
     function gifKey() { return GIF_CONFIG.provider === 'giphy' ? GIF_CONFIG.giphyKey : GIF_CONFIG.klipyKey; }
     function gifProviderReady() { return !!String(gifKey() || '').trim(); }
     function gifReadList(key) { try { const list = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(list) ? list : []; } catch (_) { return []; } }
-    function gifWriteList(key, list) { try { localStorage.setItem(key, JSON.stringify(list)); } catch (_) {} }
+    function gifWriteList(key, list) {
+        try { localStorage.setItem(key, JSON.stringify(list)); } catch (_) {}
+        if (userId && db) db.ref(`users/${userId}/stickerLibrary/${key === GIF_FAV_KEY ? 'favorites' : 'recent'}`).set(list).catch(() => {});
+    }
+    async function loadGifAccountData(uid) {
+        if (!uid || !db || gifAccountState.loading || gifAccountState.loadedFor === uid) return;
+        gifAccountState.loading = true;
+        try {
+            const snap = await db.ref(`users/${uid}/stickerLibrary`).once('value');
+            const cloud = snap.val() || {};
+            const localFav = gifReadList(GIF_FAV_KEY), localRecent = gifReadList(GIF_RECENT_KEY);
+            const fav = Array.isArray(cloud.favorites) ? cloud.favorites : localFav;
+            const recent = Array.isArray(cloud.recent) ? cloud.recent : localRecent;
+            if (!Array.isArray(cloud.favorites) && localFav.length) await db.ref(`users/${uid}/stickerLibrary/favorites`).set(localFav);
+            if (!Array.isArray(cloud.recent) && localRecent.length) await db.ref(`users/${uid}/stickerLibrary/recent`).set(localRecent);
+            localStorage.setItem(GIF_FAV_KEY, JSON.stringify(fav));
+            localStorage.setItem(GIF_RECENT_KEY, JSON.stringify(recent));
+            gifAccountState.loadedFor = uid;
+            if (document.getElementById('gif-picker')?.style.display === 'flex') gifLoadMore(true);
+        } catch (_) {} finally { gifAccountState.loading = false; }
+    }
     function gifIsFav(id) { return gifReadList(GIF_FAV_KEY).some(item => item.id === id); }
     function gifAddRecent(item) {
         const list = gifReadList(GIF_RECENT_KEY).filter(entry => entry.id !== item.id);
@@ -7554,6 +7575,7 @@
         if (user) {
             resetAccountRuntimeState(user.uid);
             userId = user.uid;
+            loadGifAccountData(user.uid);
             const currentSwitchProvider = getAuthUserSwitchProvider(user);
             if (currentSwitchProvider === 'google' || currentSwitchProvider === 'password_google') {
                 saveAuthenticatedUserForSwitch(user, { provider: currentSwitchProvider });
@@ -11887,8 +11909,8 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
             const clipUrl = buildStickerClipUrl(originalUrl, start.toFixed(2), clipDuration.toFixed(2));
             const sticker = { id:`local-${Date.now()}`, type:'video_sticker', url:clipUrl, preview:clipUrl, title:title || 'ملصق متحرك', creatorId:userId || '', creatorName:currentUser || 'مستخدم', duration:clipDuration };
             gifAddRecent(sticker);
-            sendVideoStickerMessage(sticker);
             closeStickerStudio();
+            setTimeout(() => alert('✅ الملصق جاهز للإرسال! هتلاقيه في تبويب 🔊 ملصقاتي داخل الملصقات.'), 80);
         } catch (error) { status.textContent = `فشل إنشاء الملصق: ${error?.message || error}`; }
         finally { button.disabled = false; }
     }
