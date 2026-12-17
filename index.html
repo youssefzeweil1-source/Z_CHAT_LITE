@@ -12011,8 +12011,13 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
         const rewardKey = String(sticker.id).replace(/[.#$\[\]\/]/g, '_');
         const rewardRef = db.ref(`users/${userId}/stickerRewards/${rewardKey}`);
         try {
-            const tx = await rewardRef.transaction(current => current || { coins:5, stickerId:sticker.id, title:sticker.title || 'ملصق متحرك', createdAt:firebase.database.ServerValue.TIMESTAMP });
-            if (!tx.committed || tx.previous) return;
+            let createdByThisAttempt = false;
+            const tx = await rewardRef.transaction(current => {
+                if (current) { createdByThisAttempt = false; return; }
+                createdByThisAttempt = true;
+                return { coins:5, stickerId:sticker.id, title:sticker.title || 'ملصق متحرك', createdAt:firebase.database.ServerValue.TIMESTAMP };
+            });
+            if (!tx.committed || !createdByThisAttempt) return;
             const historyId = `sticker_creation_${rewardKey}`;
             await db.ref().update({
                 [`users/${userId}/wallet/zCoins`]: firebase.database.ServerValue.increment(5),
