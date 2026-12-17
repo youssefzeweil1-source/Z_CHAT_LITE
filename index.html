@@ -137,6 +137,12 @@
         .video-sticker-player { position:relative; width:min(100%,340px); }
         .video-sticker-player .sticker-creator { position:absolute; right:8px; bottom:48px; z-index:4; padding:4px 8px; border-radius:999px; background:rgba(0,0,0,.62); color:#fff; font-size:.72rem; pointer-events:none; }
         .video-sticker-player .sticker-mute { position:absolute; left:8px; top:8px; z-index:5; border:1px solid rgba(255,255,255,.45); border-radius:999px; background:rgba(0,0,0,.66); color:#fff; width:34px; height:34px; cursor:pointer; }
+        .video-sticker-player .sticker-preview-btn { position:absolute; inset:0; z-index:3; border:0; background:transparent; cursor:zoom-in; }
+        .video-sticker-player .sticker-mute { z-index:6; }
+        .video-sticker-player .cmp-controls { position:relative; z-index:7; }
+        .sticker-progress { display:none; margin-top:10px; height:8px; border-radius:99px; background:#27344b; overflow:hidden; }
+        .sticker-progress span { display:block; width:0; height:100%; background:linear-gradient(90deg,#25c5a8,#ffd166); transition:width .15s ease; }
+
         #sticker-studio-overlay { position:fixed; inset:0; z-index:4800; display:none; align-items:center; justify-content:center; padding:14px; background:rgba(0,0,0,.86); }
         .sticker-studio-card { width:min(94vw,440px); max-height:92vh; overflow:auto; background:linear-gradient(180deg,#1c2638,#111722); border:1px solid #43577c; border-radius:18px; padding:16px; box-shadow:0 20px 55px rgba(0,0,0,.55); color:#fff; }
         .sticker-studio-card h3 { margin:0 0 8px; color:#ffd166; }
@@ -1846,6 +1852,8 @@
             <div class="sticker-studio-row"><label>مدة الملصق (حتى 10 ثوانٍ)</label><input id="sticker-duration-input" type="number" min="0.5" max="10" step="0.1" value="10"></div>
             <div class="sticker-studio-row"><label>اسم الملصق (اختياري)</label><input id="sticker-title-input" type="text" maxlength="50" placeholder="مثلاً: ضحكتي"></div>
             <div id="sticker-studio-status" style="margin-top:9px;color:#ffd166;font-size:.8rem;"></div>
+            <div id="sticker-studio-progress" class="sticker-progress"><span id="sticker-studio-progress-fill"></span></div>
+            <div id="sticker-preview-actions" style="display:none;gap:8px;margin-top:10px;"><button id="sticker-preview-mute" type="button" onclick="toggleStickerPreviewSound()" style="flex:1;padding:9px;border:0;border-radius:8px;background:#354866;color:#fff;cursor:pointer;">🔇 تشغيل الصوت</button><button id="sticker-preview-fav" type="button" onclick="toggleStickerPreviewFavorite()" style="flex:1;padding:9px;border:0;border-radius:8px;background:#354866;color:#fff;cursor:pointer;">☆ إضافة للمفضلة</button></div>
             <div class="sticker-studio-actions"><button id="sticker-studio-cancel" onclick="closeStickerStudio()">إلغاء</button><button id="sticker-studio-export" onclick="exportStickerFromStudio()">تصدير وإرسال</button></div>
         </div>
     </div>
@@ -6458,7 +6466,7 @@
     const GIF_RECENT_KEY = 'zeweil_gif_recent_v1';
     const GIF_FAV_KEY = 'zeweil_gif_fav_v1';
     const GIF_CATEGORIES = [
-        { id:'fav', label:'⭐ المفضلة', local:true }, { id:'recent', label:'🕘 الأخيرة', local:true },
+        { id:'fav', label:'⭐ المفضلة', local:true }, { id:'recent', label:'🕘 الأخيرة', local:true }, { id:'stickers', label:'🔊 ملصقاتي', local:true },
         { id:'trending', label:'🔥 رائج' }, { id:'xmas', label:'🎄 Christmas', q:'christmas' },
         { id:'funny', label:'😂 مضحك', q:'funny' }, { id:'love', label:'❤️ حب', q:'love' },
         { id:'celebrate', label:'🎉 احتفال', q:'celebrate' }, { id:'thumbs', label:'👍 تمام', q:'thumbs up' },
@@ -6474,13 +6482,13 @@
     function gifIsFav(id) { return gifReadList(GIF_FAV_KEY).some(item => item.id === id); }
     function gifAddRecent(item) {
         const list = gifReadList(GIF_RECENT_KEY).filter(entry => entry.id !== item.id);
-        list.unshift({ id:item.id, url:item.url, preview:item.preview, w:item.w || 0, h:item.h || 0, title:item.title || '' });
+        list.unshift({ id:item.id, type:item.type || 'gif', url:item.url, preview:item.preview, w:item.w || 0, h:item.h || 0, title:item.title || '', creatorName:item.creatorName || '' });
         gifWriteList(GIF_RECENT_KEY, list.slice(0, 24));
     }
     function gifToggleFav(item, button) {
         let list = gifReadList(GIF_FAV_KEY);
         const exists = list.some(entry => entry.id === item.id);
-        list = exists ? list.filter(entry => entry.id !== item.id) : [{ id:item.id, url:item.url, preview:item.preview, w:item.w || 0, h:item.h || 0, title:item.title || '' }, ...list].slice(0, 60);
+        list = exists ? list.filter(entry => entry.id !== item.id) : [{ id:item.id, type:item.type || 'gif', url:item.url, preview:item.preview, w:item.w || 0, h:item.h || 0, title:item.title || '', creatorName:item.creatorName || '' }, ...list].slice(0, 60);
         gifWriteList(GIF_FAV_KEY, list);
         if (button) { button.classList.toggle('on', !exists); button.textContent = exists ? '☆' : '★'; }
         if (gifState.tab === 'fav' && exists) gifLoadMore(true);
@@ -6599,7 +6607,7 @@
         for (let i = 0; i < count; i++) { const col = document.createElement('div'); col.className = 'gif-col'; grid.appendChild(col); gifState.cols.push({ el:col, h:0 }); }
         grid.scrollTop = 0;
     }
-    function gifValidItem(item) { return item && /^https:\/\//i.test(item.url || '') && isGifUrl(item.url); }
+    function gifValidItem(item) { return item && /^https:\/\//i.test(item.url || '') && (isGifUrl(item.url) || item.type === 'video_sticker'); }
     function gifRenderCell(item) {
         const cell = document.createElement('div');
         cell.className = 'gif-cell';
@@ -6607,14 +6615,15 @@
         cell.style.aspectRatio = item.w && item.h ? `${item.w} / ${item.h}` : '4 / 3';
         const img = document.createElement('img');
         img.loading = 'lazy'; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
-        img.alt = item.title || 'gif';
+        img.alt = item.title || (item.type === 'video_sticker' ? 'ملصق بصوت' : 'gif');
         img.src = /^https:\/\//i.test(item.preview || '') ? item.preview : item.url;
         img.onerror = () => { if (img.src !== item.url && gifValidItem(item) && !img.dataset.retried) { img.dataset.retried = '1'; img.src = item.url; } else cell.remove(); };
+        if (item.type === 'video_sticker') { const badge=document.createElement('span'); badge.className='gif-video-badge'; badge.textContent='🔊'; cell.appendChild(badge); }
         const fav = document.createElement('button');
         const isFav = gifIsFav(item.id);
         fav.type = 'button'; fav.className = `gif-fav${isFav ? ' on' : ''}`; fav.textContent = isFav ? '★' : '☆'; fav.setAttribute('aria-label', 'مفضلة');
         fav.onclick = event => { event.stopPropagation(); gifToggleFav(item, fav); };
-        cell.onclick = () => gifPick(item);
+        cell.onclick = () => item.type === 'video_sticker' ? openStickerPreview({ message:item.url, stickerTitle:item.title, stickerCreatorName:item.creatorName || 'أنت', stickerId:item.id }) : gifPick(item);
         cell.append(img, fav);
         return cell;
     }
@@ -6642,10 +6651,11 @@
         if (reset) { state.page = 1; state.hasNext = false; state.items = []; state.seen = new Set(); gifResetGrid(); gifStatus(''); }
         const tab = state.tab;
         const cat = GIF_CATEGORIES.find(entry => entry.id === tab);
-        if (tab === 'fav' || tab === 'recent') {
-            const list = gifReadList(tab === 'fav' ? GIF_FAV_KEY : GIF_RECENT_KEY);
+        if (tab === 'fav' || tab === 'recent' || tab === 'stickers') {
+            const rawList = tab === 'fav' ? gifReadList(GIF_FAV_KEY) : gifReadList(GIF_RECENT_KEY);
+            const list = tab === 'stickers' ? rawList.filter(item => item.type === 'video_sticker') : rawList;
             gifAppendItems(list);
-            gifStatus(list.length ? '' : (tab === 'fav' ? 'لسه ما ضفتش مفضلة — اضغط ☆ على أي GIF' : 'لسه ما بعتش GIF'));
+            gifStatus(list.length ? '' : (tab === 'fav' ? 'لسه ما ضفتش مفضلة — اضغط ☆ على أي ملصق' : tab === 'stickers' ? 'لسه ما صنعتش ملصقات بصوت' : 'لسه ما بعتش GIF'));
             state.loading = false;
             return;
         }
@@ -10438,18 +10448,7 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
         } else if (hasVideoSticker) {
             div.classList.add('media-message', 'video-sticker-message');
             div.innerHTML = content + statusMarkup;
-            const player = createCustomVideoPlayer(data.message, { title: data.stickerTitle || 'ملصق متحرك بصوت', audioName: 'sticker.mp4' });
-            player.classList.add('video-sticker-player');
-            const video = player.querySelector('video');
-            const mute = document.createElement('button');
-            mute.type = 'button'; mute.className = 'sticker-mute'; mute.textContent = '🔇'; mute.title = 'تشغيل أو كتم صوت الملصق';
-            const creator = document.createElement('span'); creator.className = 'sticker-creator'; creator.textContent = `🔊 ${data.stickerCreatorName || data.name || 'مستخدم'}`;
-            player.append(creator, mute);
-            if (video) {
-                video.muted = true;
-                video.addEventListener('click', event => { event.stopPropagation(); openStickerPreview(data); });
-                mute.onclick = event => { event.stopPropagation(); video.muted = !video.muted; mute.textContent = video.muted ? '🔇' : '🔊'; if (!video.muted) video.play().catch(() => {}); };
-            }
+            const player = createStickerPlayer(data);
             div.appendChild(player);
         } else if (hasVideo) {
             div.classList.add('media-message');
@@ -11787,6 +11786,16 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
     let pendingStickerStudioFile = null;
     let pendingStickerStudioDuration = 0;
 
+    function createStickerPlayer(data) {
+        const wrap=document.createElement('div'); wrap.className='video-sticker-player';
+        const video=document.createElement('video'); video.src=String(data.message||''); video.loop=true; video.muted=true; video.playsInline=true; video.setAttribute('playsinline',''); video.preload='metadata';
+        const mute=document.createElement('button'); mute.className='sticker-mute'; mute.type='button'; mute.textContent='🔇'; mute.title='تشغيل أو كتم الصوت';
+        const creator=document.createElement('span'); creator.className='sticker-creator'; creator.textContent=`🔊 ${data.stickerCreatorName || data.name || 'مستخدم'}`;
+        const preview=document.createElement('button'); preview.className='sticker-preview-btn'; preview.type='button'; preview.title='فتح معاينة الملصق'; preview.onclick=e=>{e.stopPropagation();openStickerPreview(data);};
+        mute.onclick=e=>{e.stopPropagation();video.muted=!video.muted;mute.textContent=video.muted?'🔇':'🔊';if(!video.muted)video.play().catch(()=>{});};
+        video.onclick=e=>{e.stopPropagation();openStickerPreview(data);}; wrap.append(video,preview,creator,mute); video.play().catch(()=>{}); return wrap;
+    }
+
     function openStickerStudio(file) {
         if (!file || !currentRoom) return alert('ادخل غرفة أولاً');
         pendingStickerStudioFile = file;
@@ -11805,6 +11814,8 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
         const video = document.getElementById('sticker-studio-video');
         if (video) { video.pause(); video.removeAttribute('src'); video.load(); }
         if (overlay) overlay.style.display = 'none';
+        const actions=document.getElementById('sticker-preview-actions'); if(actions) actions.style.display='none';
+        const progress=document.getElementById('sticker-studio-progress'); if(progress) progress.style.display='none';
         pendingStickerStudioFile = null;
         const input = document.getElementById('stickerVideoInput'); if (input) input.value = '';
     }
@@ -11828,9 +11839,14 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
         const button = document.getElementById('sticker-studio-export');
         button.disabled = true; status.textContent = 'جاري رفع وقص الملصق...';
         try {
-            const originalUrl = await uploadToCloudinaryWithProgress(pendingStickerStudioFile, null, 'original');
+            const progress = document.getElementById('sticker-studio-progress'); const fill = document.getElementById('sticker-studio-progress-fill');
+            progress.style.display='block'; fill.style.width='0%';
+            const originalUrl = await uploadToCloudinaryWithProgress(pendingStickerStudioFile, percent => { fill.style.width=`${percent}%`; status.textContent=`جاري الرفع والتصدير... ${percent}%`; }, 'original');
+            fill.style.width='100%'; status.textContent='تم القص، جاري إرسال الملصق...';
             const clipUrl = buildStickerClipUrl(originalUrl, start.toFixed(2), clipDuration.toFixed(2));
-            sendVideoStickerMessage({ url:clipUrl, title:title || 'ملصق متحرك', duration:clipDuration });
+            const sticker = { id:`local-${Date.now()}`, type:'video_sticker', url:clipUrl, preview:clipUrl, title:title || 'ملصق متحرك', creatorName:currentUser || 'مستخدم', duration:clipDuration };
+            gifAddRecent(sticker);
+            sendVideoStickerMessage(sticker);
             closeStickerStudio();
         } catch (error) { status.textContent = `فشل إنشاء الملصق: ${error?.message || error}`; }
         finally { button.disabled = false; }
@@ -11841,11 +11857,15 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
         const ref=db.ref(`rooms/${currentRoom}/messages`).push(); const temp=`tmp-sticker-${Date.now()}`; pendingMessageMap[ref.key]=temp; addMessage(temp,{...msg,_localPending:true});
         ref.set(msg).then(()=>{ removeMessage(temp); delete pendingMessageMap[ref.key]; recordDailyMessageSent(); }).catch(()=>{ removeMessage(temp); addMessage(`err-${temp}`,{...msg,_localError:true}); delete pendingMessageMap[ref.key]; });
     }
+    function toggleStickerPreviewSound() { const v=document.getElementById('sticker-studio-video'), b=document.getElementById('sticker-preview-mute'); if(!v)return; v.muted=!v.muted; b.textContent=v.muted?'🔇 تشغيل الصوت':'🔊 كتم الصوت'; if(!v.muted)v.play().catch(()=>{}); }
+    function toggleStickerPreviewFavorite() { const d=window.currentStickerPreviewData; if(!d)return; const item={id:d.stickerId || d.message, type:'video_sticker', url:d.message, preview:d.stickerPreview || d.message, title:d.stickerTitle || 'ملصق متحرك', creatorName:d.stickerCreatorName || d.name || 'مستخدم'}; gifToggleFav(item); document.getElementById('sticker-preview-fav').textContent=gifIsFav(item.id)?'★ إزالة من المفضلة':'☆ إضافة للمفضلة'; }
+
     function openStickerPreview(data) {
         const overlay=document.getElementById('sticker-studio-overlay'); const video=document.getElementById('sticker-studio-video');
         if (!overlay || !video) return;
-        pendingStickerStudioFile=null; video.src=String(data.message||''); video.controls=true; video.muted=true; video.loop=true; video.play().catch(()=>{});
+        pendingStickerStudioFile=null; window.currentStickerPreviewData=data; video.src=String(data.message||''); video.controls=false; video.muted=true; video.loop=true; video.play().catch(()=>{});
         document.getElementById('sticker-studio-status').textContent=`صنعه: ${data.stickerCreatorName || data.name || 'مستخدم'}`;
+        const actions=document.getElementById('sticker-preview-actions'); actions.style.display='flex'; document.getElementById('sticker-preview-mute').textContent='🔇 تشغيل الصوت'; document.getElementById('sticker-preview-fav').textContent=gifIsFav(data.stickerId || data.message)?'★ إزالة من المفضلة':'☆ إضافة للمفضلة';
         document.getElementById('sticker-start-input').parentElement.style.display='none'; document.getElementById('sticker-duration-input').parentElement.style.display='none'; document.getElementById('sticker-title-input').parentElement.style.display='none'; document.getElementById('sticker-studio-export').style.display='none';
         overlay.style.display='flex';
         const oldClose=window.closeStickerStudio; window.closeStickerStudio=()=>{ document.getElementById('sticker-start-input').parentElement.style.display='flex'; document.getElementById('sticker-duration-input').parentElement.style.display='flex'; document.getElementById('sticker-title-input').parentElement.style.display='flex'; document.getElementById('sticker-studio-export').style.display='block'; window.closeStickerStudio=oldClose; oldClose(); };
