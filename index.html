@@ -144,6 +144,8 @@
         .sticker-progress span { display:block; width:0; height:100%; background:linear-gradient(90deg,#25c5a8,#ffd166); transition:width .15s ease; }
         .gif-cell > video { width:100%; height:100%; object-fit:cover; display:block; border-radius:inherit; }
         .gif-video-badge { position:absolute; top:6px; left:6px; z-index:2; padding:3px 6px; border-radius:99px; background:rgba(0,0,0,.7); font-size:.8rem; }
+        .sticker-create-from-tab { width:100%; margin:8px 0 10px; padding:11px 14px; border:1px solid #25c5a8; border-radius:10px; background:linear-gradient(135deg,#164c57,#253b60); color:#fff; font-weight:700; cursor:pointer; }
+        .sticker-create-from-tab:hover { filter:brightness(1.15); }
 
         #sticker-studio-overlay { position:fixed; inset:0; z-index:4800; display:none; align-items:center; justify-content:center; padding:14px; background:rgba(0,0,0,.86); }
         .sticker-studio-card { width:min(94vw,440px); max-height:92vh; overflow:auto; background:linear-gradient(180deg,#1c2638,#111722); border:1px solid #43577c; border-radius:18px; padding:16px; box-shadow:0 20px 55px rgba(0,0,0,.55); color:#fff; }
@@ -1882,7 +1884,6 @@
             <div id="media-menu" class="media-menu">
                 <button onclick="selectMediaType('image')"><span>🖼️</span> صورة</button>
                 <button onclick="selectMediaType('video')"><span>🎥</span> فيديو</button>
-                <button onclick="selectMediaType('video_sticker')"><span>🔊</span> ملصق متحرك بصوت</button>
                 <button onclick="selectMediaType('audio')"><span>🎵</span> ملف صوتي</button>
                 <button onclick="selectMediaType('pdf')"><span>📄</span> ملف PDF</button>
                 <button onclick="selectMediaType('apk')"><span>🤖</span> ملف APK</button>
@@ -6564,7 +6565,7 @@
         picker.classList.add('gif-pro');
         const ready = gifProviderReady();
         const brand = GIF_CONFIG.provider === 'giphy' ? 'GIPHY' : 'KLIPY';
-        picker.innerHTML = `<div class="gif-head"><input id="gif-search" class="gif-search" type="search" autocomplete="off" ${ready ? '' : 'disabled'} placeholder="${ready ? `ابحث في ${brand}…` : 'البحث يحتاج مفتاح GIF'}"><button type="button" class="gif-close" onclick="closeGifPicker()" aria-label="إغلاق">✕</button></div><div id="gif-cats" class="gif-cats"></div><div id="gif-status" class="gif-status" style="display:none"></div><div id="gif-grid" class="gif-grid"></div><div id="gif-attr" class="gif-attr">${ready ? `Powered by ${brand}` : ''}</div>`;
+        picker.innerHTML = `<div class="gif-head"><input id="gif-search" class="gif-search" type="search" autocomplete="off" ${ready ? '' : 'disabled'} placeholder="${ready ? `ابحث في ${brand}…` : 'البحث يحتاج مفتاح GIF'}"><button type="button" class="gif-close" onclick="closeGifPicker()" aria-label="إغلاق">✕</button></div><div id="gif-cats" class="gif-cats"></div><button id="sticker-create-from-tab" class="sticker-create-from-tab" type="button" onclick="createStickerFromPicker()" style="display:none;">＋ صنع ملصق صوتي من فيديو</button><div id="gif-status" class="gif-status" style="display:none"></div><div id="gif-grid" class="gif-grid"></div><div id="gif-attr" class="gif-attr">${ready ? `Powered by ${brand}` : ''}</div>`;
         const input = picker.querySelector('#gif-search');
         input.addEventListener('input', () => {
             clearTimeout(gifState.searchTimer);
@@ -6586,7 +6587,9 @@
         const ready = gifProviderReady();
         const cats = GIF_CATEGORIES.filter(cat => ready || cat.local || cat.id === 'trending');
         box.innerHTML = cats.map(cat => `<button type="button" class="gif-cat${gifState.tab === cat.id ? ' active' : ''}" onclick="gifSelectTab('${cat.id}')">${cat.label}</button>`).join('');
+        const createBtn = document.getElementById('sticker-create-from-tab'); if (createBtn) createBtn.style.display = gifState.tab === 'stickers' ? 'block' : 'none';
     }
+    function createStickerFromPicker() { closeGifPicker(); const input=document.getElementById('stickerVideoInput'); if(input) input.click(); }
     function gifSelectTab(tab, keepQuery = false) {
         gifState.tab = tab;
         if (!keepQuery) { gifState.q = ''; const input = document.getElementById('gif-search'); if (input) input.value = ''; }
@@ -12048,8 +12051,7 @@ ${mapUrl}`;
             document.getElementById('imageOnceInput').click();
         } else if (type === 'video') {
             document.getElementById('videoInput').click();
-        } else if (type === 'video_sticker') {
-            document.getElementById('stickerVideoInput').click();
+        } else if (type === 'audio') {
         } else if (type === 'audio') {
             document.getElementById('audioInput').click();
         } else if (type === 'pdf') {
