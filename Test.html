@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ℤ𝔼𝕎𝔼𝕀𝕃 ℂℍ𝔸𝕋 ℙ𝕃𝕌𝕊</title>
+    <meta name="theme-color" content="#101a35">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
     <script src="https://www.gstatic.com/firebasejs/11.0.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/11.0.2/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/11.0.2/firebase-auth-compat.js"></script>
@@ -12615,5 +12621,13 @@ ${mapUrl}`;
 
     <!-- إشعارات الاتصال عبر Cloudflare WebSocket -->
     <script src="zeweil-fcm.js?v=20261116-message-fix"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js', { scope: './' })
+                    .catch(error => console.warn('PWA service worker registration failed:', error));
+            });
+        }
+    </script>
 </body>
     </html>
