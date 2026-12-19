@@ -1,4 +1,4 @@
-const CACHE_NAME = 'z-chat-plus-shell-v1';
+const CACHE_NAME = 'z-chat-plus-shell-v2-neon-green';
 const APP_SHELL = [
   './Test.html',
   './media-player.css',
