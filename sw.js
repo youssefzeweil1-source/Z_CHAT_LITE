@@ -3,7 +3,7 @@ const APP_SHELL = [
   './Test.html',
   './media-player.css',
   './media-player.js',
-  './z-chat-plus-icon.svg',
+  './z-chat-plus-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-192-maskable.png',
