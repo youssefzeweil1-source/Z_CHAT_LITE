@@ -1990,6 +1990,7 @@
                 <button onclick="selectMediaType('image_once')"><span>🕵️</span> صورة لمرة واحدة</button>
                 <button onclick="openGreetingCardComposer()"><span>🎴</span> بطاقة معايدة Christmas</button>
                 <button onclick="sendCurrentLocation()"><span>📍</span> إرسال الموقع</button>
+                <button onclick="openLiveBroadcastPage()"><span>📡</span> بث مباشر</button>
             </div>
         </div>
         <button id="call-action-btn" class="emoji-btn" onclick="openRoomCallPage()" title="فتح صفحة المكالمة لنفس الغرفة">📞</button>
@@ -11629,6 +11630,18 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
         try {
             localStorage.setItem('z_call_room', room);
         } catch (_) {}
+        window.open(url, '_blank', 'noopener');
+    }
+
+    function openLiveBroadcastPage() {
+        const room = String(currentRoom || '').trim();
+        if (!room) {
+            alert('ادخل غرفة أولاً ثم افتح البث المباشر');
+            return;
+        }
+        const name = String(currentUser || '').trim();
+        const url = `Live.html?room=${encodeURIComponent(room)}${name ? `&name=${encodeURIComponent(name)}` : ''}`;
+        try { localStorage.setItem('z_live_room', room); } catch (_) {}
         window.open(url, '_blank', 'noopener');
     }
 
