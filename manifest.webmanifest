@@ -2,6 +2,7 @@
   "name": "Z_CHAT_PLUS",
   "short_name": "Z_CHAT_PLUS",
   "description": "دردشة Z_CHAT_PLUS",
+  "id": "./Test.html?app=z-chat-neon-v3",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./Test.html",
@@ -12,25 +13,25 @@
   "theme_color": "#171717",
   "icons": [
     {
-      "src": "./icons/icon-192.png?v=neon-green-v2",
+      "src": "./icons/zchat-neon-192-v3.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/icon-512.png?v=neon-green-v2",
+      "src": "./icons/zchat-neon-512-v3.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/icon-192-maskable.png?v=neon-green-v2",
+      "src": "./icons/zchat-neon-192-maskable-v3.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "./icons/icon-512-maskable.png?v=neon-green-v2",
+      "src": "./icons/zchat-neon-512-maskable-v3.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

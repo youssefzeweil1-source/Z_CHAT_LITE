@@ -1,13 +1,13 @@
-const CACHE_NAME = 'z-chat-plus-shell-v2-neon-green';
+const CACHE_NAME = 'z-chat-plus-shell-v3-neon-green';
 const APP_SHELL = [
   './Test.html',
   './media-player.css',
   './media-player.js',
-  './z-chat-plus-icon.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-192-maskable.png',
-  './icons/icon-512-maskable.png'
+  './z-chat-plus-neon-v3.png',
+  './icons/zchat-neon-192-v3.png',
+  './icons/zchat-neon-512-v3.png',
+  './icons/zchat-neon-192-maskable-v3.png',
+  './icons/zchat-neon-512-maskable-v3.png'
 ];
 
 self.addEventListener('install', event => {
