@@ -757,9 +757,13 @@
         #site-intro-overlay::before { width:360px; height:360px; top:-150px; right:-110px; background:rgba(82,255,101,.13); box-shadow:0 0 90px rgba(82,255,101,.18); }
         #site-intro-overlay::after { width:300px; height:300px; bottom:-140px; left:-100px; background:rgba(82,255,101,.10); box-shadow:0 0 100px rgba(82,255,101,.14); }
         #site-intro-overlay.is-hidden { opacity:0; visibility:hidden; pointer-events:none; }
+        .site-intro-snow { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; opacity:.9; }
+        .site-intro-snow::before, .site-intro-snow::after { content:""; position:absolute; inset:-160px 0 0; background-image:radial-gradient(circle,rgba(255,255,255,.95) 0 1.5px,transparent 2.5px),radial-gradient(circle,rgba(215,241,255,.85) 0 2px,transparent 3px),radial-gradient(circle,rgba(255,255,255,.72) 0 1px,transparent 2px); background-size:125px 150px,205px 230px,83px 105px; background-position:12px 0,48px 35px,0 22px; animation:introSnowFall 9s linear infinite; filter:drop-shadow(0 0 3px rgba(215,241,255,.65)); }
+        .site-intro-snow::after { opacity:.62; transform:scale(1.18); animation-duration:14s; animation-delay:-5s; }
         .site-intro-content { position:relative; z-index:1; width:min(88vw,480px); padding:34px 24px 30px; text-align:center; }
-        .site-intro-mark { width:76px; height:76px; margin:0 auto 19px; display:grid; place-items:center; border:1px solid rgba(104,255,118,.72); border-radius:22px; color:#fff; font-size:1.6rem; font-weight:900; letter-spacing:.04em; background:#1b1b1b; box-shadow:0 0 0 8px rgba(255,255,255,.025), 0 0 42px rgba(82,255,101,.36); animation:introMarkPulse 2.4s ease-in-out infinite; }
+        .site-intro-mark { position:relative; width:76px; height:76px; margin:0 auto 19px; display:grid; place-items:center; border:1px solid rgba(104,255,118,.72); border-radius:22px; color:#fff; font-size:1.6rem; font-weight:900; letter-spacing:.04em; background:#1b1b1b; box-shadow:0 0 0 8px rgba(255,255,255,.025), 0 0 42px rgba(82,255,101,.36); animation:introMarkPulse 2.4s ease-in-out infinite; }
         .site-intro-mark img { width:100%; height:100%; display:block; object-fit:cover; border-radius:inherit; }
+        .site-intro-hat { position:absolute; z-index:2; width:116px; height:116px; top:-39px; left:50%; object-fit:contain; border-radius:0 !important; transform:translateX(-50%); pointer-events:none; filter:drop-shadow(0 3px 5px rgba(0,0,0,.5)); }
         .site-intro-title-wrap { position:relative; width:min(100%,430px); height:clamp(64px,17vw,94px); margin:0 auto; direction:ltr; }
         .site-intro-title { width:100%; height:100%; overflow:visible; }
         .site-intro-title text { fill:transparent; stroke:#62ff70; stroke-width:1.35; stroke-linecap:round; stroke-linejoin:round; paint-order:stroke fill; stroke-dasharray:1900; stroke-dashoffset:1900; filter:drop-shadow(0 0 8px rgba(82,255,101,.82)); animation:introHandwrite 4.8s cubic-bezier(.55,.05,.25,1) .25s forwards; }
@@ -777,13 +781,14 @@
         #site-intro-overlay.is-connected .site-intro-status { color:#7aff86; }
         #site-intro-overlay.is-connected .site-intro-status::after { content:"✓"; animation:none; }
         @keyframes introProgress { 0% { transform:translateX(-170%); } 100% { transform:translateX(330%); } }
+        @keyframes introSnowFall { 0% { transform:translate3d(0,-150px,0); } 100% { transform:translate3d(-34px,calc(100vh + 160px),0); } }
         @keyframes introHandwrite { to { stroke-dashoffset:0; } }
         @keyframes introReveal { to { width:1040px; } }
         @keyframes introPenMove { 0% { left:3%; top:58%; transform:translate(-50%,-50%) rotate(-12deg); } 12% { top:34%; } 28% { top:70%; } 44% { top:39%; } 61% { top:67%; } 78% { top:38%; } 100% { left:97%; top:54%; transform:translate(-50%,-50%) rotate(12deg); opacity:0; } }
         @keyframes introSubtitleIn { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
         @keyframes introDots { 0%,25% { content:""; } 50% { content:"."; } 75% { content:".."; } 100% { content:"..."; } }
         @keyframes introMarkPulse { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-4px); } }
-        @media (prefers-reduced-motion: reduce) { .site-intro-title text, .site-intro-title .intro-title-shadow, .site-intro-pen, .site-intro-subtitle, .site-intro-title #intro-title-reveal rect { animation:none; } .site-intro-title text { stroke-dashoffset:0; fill:url(#intro-title-gradient); stroke:transparent; } .site-intro-title #intro-title-reveal rect { width:1040px; } .site-intro-pen { display:none; } .site-intro-subtitle { opacity:1; } }
+        @media (prefers-reduced-motion: reduce) { .site-intro-title text, .site-intro-title .intro-title-shadow, .site-intro-pen, .site-intro-subtitle, .site-intro-title #intro-title-reveal rect, .site-intro-snow::before, .site-intro-snow::after { animation:none; } .site-intro-title text { stroke-dashoffset:0; fill:url(#intro-title-gradient); stroke:transparent; } .site-intro-title #intro-title-reveal rect { width:1040px; } .site-intro-pen { display:none; } .site-intro-subtitle { opacity:1; } }
         #room-settings-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.8); display:none; justify-content:center; align-items:flex-start; overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; padding:14px 10px; z-index:4300; box-sizing:border-box; }
         .room-settings-tabs { display:flex; gap:6px; overflow-x:auto; margin:12px 0; padding-bottom:2px; }
         .room-settings-tab { flex:1; min-width:76px; border:1px solid #34445f; border-bottom:3px solid transparent; border-radius:10px 10px 0 0; padding:9px 7px; background:#182235; color:#aebbd1; cursor:pointer; font-weight:bold; font-size:.76rem; white-space:nowrap; }
@@ -1211,8 +1216,9 @@
 <body>
 
 <div id="site-intro-overlay" aria-live="polite" aria-busy="true">
+  <div class="site-intro-snow" aria-hidden="true"></div>
   <div class="site-intro-content">
-    <div class="site-intro-mark" aria-hidden="true"><img src="z-chat-plus-neon-v3.png" alt=""></div>
+    <div class="site-intro-mark" aria-hidden="true"><img src="z-chat-plus-neon-v3.png" alt=""><img class="site-intro-hat" src="christmas-santa-hat.png" alt=""></div>
     <div class="site-intro-title-wrap" aria-label="Z_CHAT_PLUS">
       <svg class="site-intro-title" viewBox="0 0 520 110" role="img" aria-labelledby="site-intro-title-label">
         <title id="site-intro-title-label">Z_CHAT_PLUS</title>
