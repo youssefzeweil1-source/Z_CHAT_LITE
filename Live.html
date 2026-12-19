@@ -34,7 +34,7 @@
     #player { width:100%; height:100%; }
     .stage-fullscreen-btn { background:rgba(24,24,24,.88); color:#fff; border:1px solid #515151; border-radius:9px; padding:8px 11px; font-size:.78rem; }
     .stage-fullscreen-btn:hover { border-color:var(--green); }
-    .fullscreen-player-controls { display:none; position:absolute; z-index:10; left:14px; right:14px; bottom:14px; align-items:center; gap:8px; flex-wrap:wrap; padding:10px; border:1px solid rgba(255,255,255,.22); border-radius:13px; background:linear-gradient(180deg,rgba(8,8,8,.28),rgba(8,8,8,.86)); backdrop-filter:blur(9px); }
+    .fullscreen-player-controls { display:none; position:absolute; z-index:10; left:14px; right:14px; bottom:14px; align-items:center; gap:8px; flex-wrap:wrap; padding:10px; border:1px solid rgba(255,255,255,.22); border-radius:13px; background:linear-gradient(180deg,rgba(8,8,8,.28),rgba(8,8,8,.86)); backdrop-filter:blur(9px); opacity:0; pointer-events:none; transform:translateY(8px); transition:opacity .2s,transform .2s; }
     .fullscreen-player-controls button { background:rgba(35,35,35,.86); color:#fff; border:1px solid rgba(255,255,255,.28); border-radius:8px; padding:8px 10px; font-size:.78rem; }
     .fullscreen-player-controls button:hover { border-color:var(--green); }
     .stage-shield { position:absolute; inset:0; z-index:3; cursor:default; background:transparent; }
@@ -80,6 +80,7 @@
     #live-layout:fullscreen .stage, #live-layout.fullscreen-mode .stage { position:absolute; inset:0; width:100%; height:100%; min-height:0; aspect-ratio:auto; border:0; border-radius:0; }
     #live-layout:fullscreen .stage-status, #live-layout.fullscreen-mode .stage-status, #live-layout:fullscreen #viewer-controls, #live-layout.fullscreen-mode #viewer-controls, #live-layout:fullscreen #owner-controls, #live-layout.fullscreen-mode #owner-controls { display:none; }
     #live-layout:fullscreen .fullscreen-player-controls, #live-layout.fullscreen-mode .fullscreen-player-controls { display:flex; }
+    #live-layout:fullscreen .fullscreen-player-controls.controls-visible, #live-layout.fullscreen-mode .fullscreen-player-controls.controls-visible { opacity:1; pointer-events:auto; transform:translateY(0); }
     #live-layout:fullscreen .side-card, #live-layout.fullscreen-mode .side-card { display:block; position:absolute; z-index:12; top:14px; right:14px; width:min(340px,38vw); max-height:calc(100dvh - 28px); overflow:hidden; background:rgba(10,14,12,.42); border-color:rgba(190,255,202,.35); backdrop-filter:blur(10px); box-shadow:0 12px 35px rgba(0,0,0,.45); }
     #live-layout:fullscreen .side-tabs, #live-layout.fullscreen-mode .side-tabs { background:rgba(8,12,10,.4); }
     #live-layout:fullscreen .chat-panel, #live-layout.fullscreen-mode .chat-panel { min-height:0; height:min(62dvh,560px); background:rgba(8,12,10,.18); }
@@ -112,7 +113,7 @@
     </section>
     <section id="live-layout" class="live-grid hidden">
       <div class="card stage-card">
-        <div class="stage"><div id="player"></div><div class="stage-shield" aria-hidden="true"></div><div id="stage-empty" class="stage-empty"><strong>البث لم يبدأ بعد</strong><small>صاحب البث يضيف رابط يوتيوب ويبدأ عندما يستعد الأعضاء.</small></div><div id="fullscreen-player-controls" class="fullscreen-player-controls"><button type="button" onclick="togglePlayback()">▶️ تشغيل / إيقاف</button><button type="button" onclick="seekRelative(-5)">↶ 5 ثواني</button><button type="button" onclick="seekRelative(5)">5 ثواني ↷</button><button id="fullscreen-start-btn" type="button" onclick="startBroadcast()">▶️ بدء البث</button><button id="fullscreen-stop-btn" type="button" onclick="stopBroadcast()" class="danger-btn">⏹ إنهاء</button><button type="button" onclick="toggleFullscreen()">⛶ خروج</button></div></div>
+        <div id="stage" class="stage"><div id="player"></div><div class="stage-shield" aria-hidden="true"></div><div id="stage-empty" class="stage-empty"><strong>البث لم يبدأ بعد</strong><small>صاحب البث يضيف رابط يوتيوب ويبدأ عندما يستعد الأعضاء.</small></div><div id="fullscreen-player-controls" class="fullscreen-player-controls"><button type="button" onclick="togglePlayback()">▶️ تشغيل / إيقاف</button><button type="button" onclick="seekRelative(-5)">↶ 5 ثواني</button><button type="button" onclick="seekRelative(5)">5 ثواني ↷</button><button id="fullscreen-start-btn" type="button" onclick="startBroadcast()">▶️ بدء البث</button><button id="fullscreen-stop-btn" type="button" onclick="stopBroadcast()" class="danger-btn">⏹ إنهاء</button><button type="button" onclick="toggleFullscreen()">⛶ خروج</button></div></div>
         <div class="stage-status"><span id="live-state" class="live-state">في انتظار التجهيز</span><span id="sync-status">غير متصل</span><button id="fullscreen-btn" class="stage-fullscreen-btn" type="button" onclick="toggleFullscreen()">⛶ ملء الشاشة</button></div>
         <div id="viewer-controls" class="control-bar"><button id="ready-btn" type="button" onclick="toggleReady()">✅ أنا مستعد</button></div>
         <div id="owner-controls" class="owner-controls hidden">
@@ -137,7 +138,7 @@
   const params = new URLSearchParams(location.search);
   const room = String(params.get('room') || '').trim();
   const roomRef = room ? db.ref(`liveRooms/${encodeURIComponent(room)}`) : null;
-  let currentUser = null, participantId = '', participantName = 'زائر', isOwner = false, liveMeta = null, participantsState = {}, participantsInitialized = false, readyToastTimer = null, presenceToastTimer = null, fullscreenChatTimer = null, player = null, playerReady = false, lastRemoteCommand = 0, serverOffset = 0, ownerDisconnectArmed = false, accountPresenceRef = null, accountPresenceConnectedRef = null;
+  let currentUser = null, participantId = '', participantName = 'زائر', isOwner = false, liveMeta = null, participantsState = {}, participantsInitialized = false, readyToastTimer = null, presenceToastTimer = null, fullscreenChatTimer = null, fullscreenControlsTimer = null, player = null, playerReady = false, lastRemoteCommand = 0, serverOffset = 0, ownerDisconnectArmed = false, accountPresenceRef = null, accountPresenceConnectedRef = null;
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? '').replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
   function notice(message) { const el=$('notice'); el.textContent=message; el.classList.add('show'); }
@@ -195,8 +196,11 @@
   function showFullscreenChat() { const layout=$('live-layout'); if (!layout) return; layout.classList.remove('chat-hidden'); clearTimeout(fullscreenChatTimer); fullscreenChatTimer=setTimeout(() => { if (document.fullscreenElement===layout || layout.classList.contains('fullscreen-mode')) layout.classList.add('chat-hidden'); },3000); }
   function hideFullscreenChat() { const layout=$('live-layout'); if (!layout) return; clearTimeout(fullscreenChatTimer); layout.classList.add('chat-hidden'); }
   function toggleFullscreenChat() { const layout=$('live-layout'); if (!layout) return; if (layout.classList.contains('chat-hidden')) { showFullscreenChat(); switchSideTab('chat'); } else hideFullscreenChat(); }
+  function showFullscreenPlayerControls() { const layout=$('live-layout'), controls=$('fullscreen-player-controls'); if (!layout||!controls) return; const active=document.fullscreenElement===layout || layout.classList.contains('fullscreen-mode'); if (!active) return; controls.classList.add('controls-visible'); clearTimeout(fullscreenControlsTimer); fullscreenControlsTimer=setTimeout(hideFullscreenPlayerControls,4000); }
+  function hideFullscreenPlayerControls() { const controls=$('fullscreen-player-controls'); if (!controls) return; clearTimeout(fullscreenControlsTimer); controls.classList.remove('controls-visible'); }
   async function toggleFullscreen() { const layout=$('live-layout'); if (!layout) return; try { if (document.fullscreenElement===layout) await document.exitFullscreen(); else if (layout.requestFullscreen) { switchSideTab('chat'); showFullscreenChat(); await layout.requestFullscreen(); } else { layout.classList.toggle('fullscreen-mode'); switchSideTab('chat'); showFullscreenChat(); } } catch (_) { layout.classList.toggle('fullscreen-mode'); switchSideTab('chat'); showFullscreenChat(); } }
-  document.addEventListener('fullscreenchange', () => { const layout=$('live-layout'); const active=document.fullscreenElement===layout || layout?.classList.contains('fullscreen-mode'); if (active) { switchSideTab('chat'); showFullscreenChat(); } else { layout?.classList.remove('chat-hidden','fullscreen-mode'); clearTimeout(fullscreenChatTimer); } });
+  document.addEventListener('fullscreenchange', () => { const layout=$('live-layout'); const active=document.fullscreenElement===layout || layout?.classList.contains('fullscreen-mode'); if (active) { switchSideTab('chat'); showFullscreenChat(); hideFullscreenPlayerControls(); } else { layout?.classList.remove('chat-hidden','fullscreen-mode'); clearTimeout(fullscreenChatTimer); hideFullscreenPlayerControls(); } });
+  $('stage')?.addEventListener('click', showFullscreenPlayerControls);
   $('live-side-card')?.addEventListener('pointerenter', showFullscreenChat);
   $('live-side-card')?.addEventListener('pointermove', showFullscreenChat);
   $('chat-messages')?.addEventListener('click', showFullscreenChat);
