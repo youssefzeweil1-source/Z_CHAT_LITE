@@ -763,7 +763,9 @@
         .site-intro-content { position:relative; z-index:1; width:min(88vw,480px); padding:34px 24px 30px; text-align:center; }
         .site-intro-mark { position:relative; width:76px; height:76px; margin:0 auto 19px; display:grid; place-items:center; border:1px solid rgba(104,255,118,.72); border-radius:22px; color:#fff; font-size:1.6rem; font-weight:900; letter-spacing:.04em; background:#1b1b1b; box-shadow:0 0 0 8px rgba(255,255,255,.025), 0 0 42px rgba(82,255,101,.36); animation:introMarkPulse 2.4s ease-in-out infinite; }
         .site-intro-mark img { width:100%; height:100%; display:block; object-fit:cover; border-radius:inherit; }
-        .site-intro-frame { position:absolute; z-index:2; inset:0; width:100% !important; height:100% !important; object-fit:contain !important; border-radius:0 !important; pointer-events:none; filter:drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+        .site-intro-custom-frame { position:absolute; z-index:2; inset:-5px; border:2px solid rgba(226,249,255,.96); border-radius:27px; box-shadow:0 0 0 3px rgba(93,211,255,.22), 0 0 17px rgba(175,238,255,.9), inset 0 0 12px rgba(175,238,255,.3); pointer-events:none; }
+        .site-intro-custom-frame::before { content:""; position:absolute; left:5px; right:5px; top:-7px; height:15px; border-radius:50%; background:radial-gradient(ellipse at 12% 75%,#fff 0 22%,transparent 24%),radial-gradient(ellipse at 35% 35%,#e9fbff 0 30%,transparent 32%),radial-gradient(ellipse at 58% 72%,#fff 0 24%,transparent 26%),radial-gradient(ellipse at 84% 38%,#e8fbff 0 31%,transparent 33%); filter:drop-shadow(0 2px 2px rgba(180,242,255,.8)); }
+        .site-intro-custom-frame::after { content:""; position:absolute; left:18px; right:18px; bottom:-5px; height:7px; background:radial-gradient(circle at 18% 50%,#d9364f 0 3px,transparent 3.5px),radial-gradient(circle at 50% 50%,#64e276 0 3px,transparent 3.5px),radial-gradient(circle at 82% 50%,#d9364f 0 3px,transparent 3.5px); filter:drop-shadow(0 0 3px rgba(255,255,255,.6)); }
         .site-intro-title-wrap { position:relative; width:min(100%,430px); height:clamp(64px,17vw,94px); margin:0 auto; direction:ltr; }
         .site-intro-title { width:100%; height:100%; overflow:visible; }
         .site-intro-title text { fill:transparent; stroke:#62ff70; stroke-width:1.35; stroke-linecap:round; stroke-linejoin:round; paint-order:stroke fill; stroke-dasharray:1900; stroke-dashoffset:1900; filter:drop-shadow(0 0 8px rgba(82,255,101,.82)); animation:introHandwrite 4.8s cubic-bezier(.55,.05,.25,1) .25s forwards; }
@@ -1218,7 +1220,7 @@
 <div id="site-intro-overlay" aria-live="polite" aria-busy="true">
   <div class="site-intro-snow" aria-hidden="true"></div>
   <div class="site-intro-content">
-    <div class="site-intro-mark" aria-hidden="true"><img src="z-chat-plus-neon-v3.png" alt=""><img class="site-intro-frame" src="christmas-frame.png" alt=""></div>
+    <div class="site-intro-mark" aria-hidden="true"><img src="z-chat-plus-neon-v3.png" alt=""><span class="site-intro-custom-frame"></span></div>
     <div class="site-intro-title-wrap" aria-label="Z_CHAT_PLUS">
       <svg class="site-intro-title" viewBox="0 0 520 110" role="img" aria-labelledby="site-intro-title-label">
         <title id="site-intro-title-label">Z_CHAT_PLUS</title>
