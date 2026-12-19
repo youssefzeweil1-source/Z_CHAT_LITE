@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Z_CHAT_PLUS</title>
+  <desc id="desc">أيقونة Z داخل فقاعة محادثة بتدرج تركوازي وأزرق</desc>
+  <defs>
+    <linearGradient id="bg" x1="72" y1="42" x2="438" y2="474" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#70e6d0"/>
+      <stop offset=".48" stop-color="#5b8cff"/>
+      <stop offset="1" stop-color="#7668e9"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="126" y1="88" x2="388" y2="418" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff" stop-opacity=".96"/>
+      <stop offset="1" stop-color="#d9e4ff" stop-opacity=".82"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#071126" flood-opacity=".42"/>
+    </filter>
+  </defs>
+  <rect x="20" y="20" width="472" height="472" rx="132" fill="#0b1224"/>
+  <path d="M113 103c48-47 116-72 188-64 105 11 187 94 198 199 7 65-11 126-49 174l28 60-76-29c-37 24-80 37-126 37-126 0-228-102-228-228 0-58 21-108 65-149Z" fill="url(#bg)" filter="url(#shadow)"/>
+  <path d="M135 126c39-35 91-55 146-55 119 0 215 96 215 215 0 29-6 57-16 82" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="12" stroke-linecap="round"/>
+  <path d="M157 165h204L157 344h204" fill="none" stroke="url(#shine)" stroke-width="39" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="401" cy="114" r="13" fill="#fff" fill-opacity=".9"/>
+</svg>
