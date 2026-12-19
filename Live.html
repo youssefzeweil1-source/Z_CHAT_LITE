@@ -32,7 +32,8 @@
     .stage-card { padding:14px; }
     .stage { position:relative; overflow:hidden; aspect-ratio:16/9; background:#050505; border-radius:13px; border:1px solid #333; }
     #player { width:100%; height:100%; }
-    .stage-empty { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:10px; text-align:center; padding:20px; color:var(--muted); background:radial-gradient(circle,#252525,#080808); }
+    .stage-shield { position:absolute; inset:0; z-index:3; cursor:default; background:transparent; }
+    .stage-empty { position:absolute; inset:0; z-index:4; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:10px; text-align:center; padding:20px; color:var(--muted); background:radial-gradient(circle,#252525,#080808); }
     .stage-empty strong { color:#fff; font-size:1.1rem; }
     .stage-empty small { line-height:1.7; }
     .stage-status { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 2px 2px; color:var(--muted); font-size:.82rem; }
@@ -70,6 +71,8 @@
     .chat-form button { width:44px; border-radius:9px; color:#081008; background:var(--green); font-weight:900; }
     .notice { display:none; margin-bottom:12px; padding:11px 13px; border-radius:10px; background:#3b2929; color:#ffd7d7; border:1px solid #704141; font-size:.82rem; }
     .notice.show { display:block; }
+    .ready-toast { position:fixed; z-index:20; top:18px; left:50%; transform:translate(-50%,-18px); opacity:0; pointer-events:none; padding:11px 16px; border:1px solid #54e765; border-radius:999px; color:#dffff0; background:rgba(22,54,25,.96); box-shadow:0 8px 28px rgba(0,0,0,.35),0 0 18px rgba(100,255,112,.18); font-size:.82rem; transition:opacity .22s ease,transform .22s ease; white-space:nowrap; }
+    .ready-toast.show { opacity:1; transform:translate(-50%,0); }
     .hidden { display:none !important; }
     @media (max-width:850px) { .live-grid { grid-template-columns:1fr; } .side-card { min-height:0; } .chat-panel { min-height:310px; } .chat-messages { min-height:190px; max-height:32vh; } }
     @media (max-width:560px) { .live-shell { padding:10px; } .live-header { align-items:flex-start; } .room-pill { max-width:42vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .header-actions .ghost-btn { font-size:0; padding:9px 12px; } .header-actions .ghost-btn::before { content:'↩'; font-size:1.1rem; } .stage-card { padding:9px; } .youtube-form { flex-direction:column; } }
@@ -82,6 +85,7 @@
       <div class="header-actions"><span id="room-pill" class="room-pill">الغرفة: —</span><button class="ghost-btn" type="button" onclick="window.close()">رجوع للغرفة</button></div>
     </header>
     <div id="notice" class="notice"></div>
+    <div id="ready-toast" class="ready-toast" aria-live="polite"></div>
     <section id="setup-card" class="card setup-card">
       <h2>ابدأ بث الغرفة</h2>
       <p>أول شخص يبدأ البث يبقى صاحب البث ويتحكم في الفيديو. بعد الإنشاء، باقي أعضاء الغرفة يقدروا يدخلوا ويجهزوا نفس المشاهدة.</p>
@@ -89,19 +93,16 @@
     </section>
     <section id="live-layout" class="live-grid hidden">
       <div class="card stage-card">
-        <div class="stage"><div id="player"></div><div id="stage-empty" class="stage-empty"><strong>البث لم يبدأ بعد</strong><small>صاحب البث يضيف رابط يوتيوب ويبدأ عندما يستعد الأعضاء.</small></div></div>
+        <div class="stage"><div id="player"></div><div class="stage-shield" aria-hidden="true"></div><div id="stage-empty" class="stage-empty"><strong>البث لم يبدأ بعد</strong><small>صاحب البث يضيف رابط يوتيوب ويبدأ عندما يستعد الأعضاء.</small></div></div>
         <div class="stage-status"><span id="live-state" class="live-state">في انتظار التجهيز</span><span id="sync-status">غير متصل</span></div>
         <div id="viewer-controls" class="control-bar">
-          <button type="button" onclick="togglePlayback()">▶ تشغيل / إيقاف</button>
-          <button type="button" onclick="seekRelative(-5)">↶ 5 ثواني</button>
-          <button type="button" onclick="seekRelative(5)">5 ثواني ↷</button>
           <button id="ready-btn" type="button" onclick="toggleReady()">✅ أنا مستعد</button>
         </div>
         <div id="owner-controls" class="owner-controls hidden">
           <h2>تحكم صاحب البث</h2>
           <div class="youtube-form"><input id="youtube-url" type="url" placeholder="الصق رابط فيديو YouTube هنا"><button class="green-btn" type="button" onclick="loadYouTubeVideo()">تحميل الفيديو</button></div>
           <p class="owner-note">أنت المتحكم في بدء وإيقاف البث، وتقديم أو تأخير الفيديو 5 ثواني. التشغيل المتزامن يحتاج من كل عضو ضغطة تشغيل أول مرة بسبب قيود المتصفح.</p>
-          <div class="control-bar"><button type="button" onclick="startBroadcast()">▶️ بدء البث</button><button type="button" onclick="stopBroadcast()" class="danger-btn">⏹ إنهاء البث</button></div>
+          <div class="control-bar"><button type="button" onclick="togglePlayback()">▶️ تشغيل / إيقاف</button><button type="button" onclick="seekRelative(-5)">↶ 5 ثواني</button><button type="button" onclick="seekRelative(5)">5 ثواني ↷</button><button type="button" onclick="startBroadcast()">▶️ بدء البث</button><button type="button" onclick="stopBroadcast()" class="danger-btn">⏹ إنهاء البث</button></div>
         </div>
       </div>
       <aside class="card side-card">
@@ -118,11 +119,19 @@
   const params = new URLSearchParams(location.search);
   const room = String(params.get('room') || '').trim();
   const roomRef = room ? db.ref(`liveRooms/${encodeURIComponent(room)}`) : null;
-  let currentUser = null, participantId = '', participantName = 'زائر', isOwner = false, liveMeta = null, participantsState = {}, player = null, playerReady = false, lastRemoteCommand = 0, serverOffset = 0;
+  let currentUser = null, participantId = '', participantName = 'زائر', isOwner = false, liveMeta = null, participantsState = {}, participantsInitialized = false, readyToastTimer = null, player = null, playerReady = false, lastRemoteCommand = 0, serverOffset = 0;
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? '').replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
   function notice(message) { const el=$('notice'); el.textContent=message; el.classList.add('show'); }
   function clearNotice() { $('notice').classList.remove('show'); }
+  function showReadyToast(name) {
+    const toast = $('ready-toast');
+    if (!toast) return;
+    toast.textContent = `✅ ${name || 'عضو'} استعد للبث`;
+    toast.classList.add('show');
+    clearTimeout(readyToastTimer);
+    readyToastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+  }
   function extractYouTubeId(raw) { const value=String(raw||'').trim(); const match=value.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{6,})/i); return match ? match[1] : (/^[A-Za-z0-9_-]{6,}$/.test(value) ? value : ''); }
   function roomKey() { return encodeURIComponent(room); }
   function nowServer() { return Date.now() + serverOffset; }
@@ -158,7 +167,13 @@
     $('ready-btn').textContent = meta.ready?.[participantId] ? '✅ مستعد' : '✅ أنا مستعد';
   }
   function renderParticipants(data) {
+    const previous = participantsState;
     participantsState = data || {};
+    if (participantsInitialized) {
+      const newlyReady = Object.values(participantsState).find(row => row.ready && !previous[row.uid]?.ready);
+      if (newlyReady) showReadyToast(newlyReady.name || 'عضو');
+    }
+    participantsInitialized = true;
     const rows=Object.values(participantsState).sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0));
     $('participants').innerHTML=rows.length ? rows.map(row=>`<div class="participant"><span class="person">${esc(row.name || 'مستخدم')}${row.uid===liveMeta?.ownerId?' 👑':''}</span><span class="ready">${row.ready?'مستعد':'داخل'}</span></div>`).join('') : '<div style="color:#aaa;font-size:.8rem">لا يوجد أعضاء بعد.</div>';
   }
@@ -201,8 +216,8 @@
     player.seekTo(next,true);
   }
   async function togglePlayback() {
+    if (!isOwner) return notice('التحكم في تشغيل البث للمالك فقط.');
     if (!liveMeta || !playerReady) return;
-    if (!isOwner) { if (player.getPlayerState?.() === YT.PlayerState.PLAYING) player.pauseVideo(); else player.playVideo(); return; }
     const playing=player.getPlayerState?.() === YT.PlayerState.PLAYING;
     const position=Number(player.getCurrentTime?.() || 0);
     await roomRef.child('meta').update({playing:!playing,position,seekOffset:position,startedAt:nowServer(),updatedAt:firebase.database.ServerValue.TIMESTAMP});
