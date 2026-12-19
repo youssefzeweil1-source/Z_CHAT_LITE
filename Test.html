@@ -458,9 +458,14 @@
                 left: auto;
                 right: 0;
                 bottom: 54px;
-                width: max-content;
-                max-width: 76vw;
+                width: min(360px, calc(100vw - 24px));
+                max-width: calc(100vw - 24px);
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 6px;
+                padding: 8px;
             }
+            .media-menu button { min-height: 46px; font-size: .7rem; padding: 6px 4px; }
+            .media-menu button span { font-size: 1.05rem; }
 
             #emoji-picker {
                 bottom: 120px;
@@ -847,33 +852,43 @@
             position: absolute;
             bottom: 60px;
             left: 0;
-            background: #2a2a2a;
-            border: 1px solid var(--main-color);
-            border-radius: 12px;
-            padding: 8px;
+            width: min(430px, calc(100vw - 32px));
+            background: linear-gradient(160deg, #252e42, #171d2b);
+            border: 1px solid color-mix(in srgb, var(--main-color) 72%, #fff);
+            border-radius: 14px;
+            padding: 9px;
             display: none;
-            flex-direction: column;
-            gap: 8px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 7px;
             z-index: 4200;
-            box-shadow: 0 -4px 15px rgba(0,0,0,0.5);
+            box-shadow: 0 -8px 24px rgba(0,0,0,0.5);
         }
         .media-menu button {
-            background: none;
-            border: none;
+            min-width: 0;
+            min-height: 50px;
+            background: rgba(255,255,255,.055);
+            border: 1px solid rgba(255,255,255,.1);
             color: white;
-            font-size: 20px;
-            padding: 8px 20px;
+            font-size: .76rem;
+            padding: 7px 5px;
             cursor: pointer;
-            border-radius: 8px;
+            border-radius: 9px;
             display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 10px;
+            justify-content: center;
+            gap: 3px;
             width: 100%;
-            text-align: right;
+            text-align: center;
+            line-height: 1.2;
+            transition: transform .16s ease, background .16s ease, border-color .16s ease;
         }
+        .media-menu button span { font-size: 1.15rem; line-height: 1; }
         .media-menu button:hover {
             background: var(--main-color);
             color: black;
+            border-color: transparent;
+            transform: translateY(-2px);
         }
         .name-edit-btn-ready { position:relative; box-shadow:0 0 0 0 rgba(46, 204, 113, 0.85); animation:nameEditPulse 1.4s infinite; border:1px solid #2ecc71 !important; }
         @keyframes nameEditPulse { 0% { box-shadow:0 0 0 0 rgba(46,204,113,.7);} 70% { box-shadow:0 0 0 10px rgba(46,204,113,0);} 100% { box-shadow:0 0 0 0 rgba(46,204,113,0);} }
@@ -12325,10 +12340,10 @@ ${mapUrl}`;
     window.toggleMediaMenu = function(event) {
         if (event) event.stopPropagation();
         const menu = document.getElementById('media-menu');
-        if (menu.style.display === 'flex') {
+        if (menu.style.display === 'grid') {
             menu.style.display = 'none';
         } else {
-            menu.style.display = 'flex';
+            menu.style.display = 'grid';
         }
     };
 
@@ -12336,7 +12351,7 @@ ${mapUrl}`;
     document.addEventListener('click', function(event) {
         const menu = document.getElementById('media-menu');
         const plusButton = event.target.closest('.emoji-btn');
-        if (menu && menu.style.display === 'flex' && !plusButton) {
+        if (menu && menu.style.display === 'grid' && !plusButton) {
             menu.style.display = 'none';
         }
     });
