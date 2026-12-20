@@ -855,8 +855,11 @@
         .media-menu {
             position: absolute;
             bottom: 60px;
-            left: 0;
-            width: min(430px, calc(100vw - 32px));
+            right: 0;
+            left: auto;
+            width: min(430px, calc(100vw - 20px));
+            max-width: calc(100vw - 20px);
+            box-sizing: border-box;
             background: linear-gradient(160deg, #252e42, #171d2b);
             border: 1px solid color-mix(in srgb, var(--main-color) 72%, #fff);
             border-radius: 14px;
@@ -873,7 +876,7 @@
         .media-menu .media-group-btn { grid-column:1 / -1; flex-direction:row; justify-content:center; min-height:40px; font-weight:800; background:rgba(91,140,255,.16); border-color:rgba(91,140,255,.45); }
         .media-group-arrow { margin-inline-start:5px; font-size:.9rem; transition:transform .16s ease; }
         .media-group-btn.submenu-open .media-group-arrow { transform:rotate(180deg); }
-        .media-submenu { grid-column:1 / -1; display:none; grid-template-columns:repeat(5,minmax(68px,1fr)); gap:6px; padding:6px; border:1px solid rgba(255,255,255,.1); border-radius:10px; background:rgba(0,0,0,.16); }
+        .media-submenu { grid-column:1 / -1; display:none; grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:96px; gap:6px; padding:6px; border:1px solid rgba(255,255,255,.1); border-radius:10px; background:rgba(0,0,0,.16); overflow-x:auto; overscroll-behavior-inline:contain; scrollbar-width:thin; }
         .media-submenu.open { display:grid; animation:mediaSubmenuIn .14s ease-out both; }
         @keyframes mediaSubmenuIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
         .media-menu button {
@@ -903,7 +906,7 @@
             border-color: transparent;
             transform: translateY(-2px);
         }
-        .media-submenu button { min-height:46px; }
+        .media-submenu button { width:96px; min-width:96px; min-height:58px; flex:0 0 96px; white-space:normal; word-break:keep-all; }
         .name-edit-btn-ready { position:relative; box-shadow:0 0 0 0 rgba(46, 204, 113, 0.85); animation:nameEditPulse 1.4s infinite; border:1px solid #2ecc71 !important; }
         @keyframes nameEditPulse { 0% { box-shadow:0 0 0 0 rgba(46,204,113,.7);} 70% { box-shadow:0 0 0 10px rgba(46,204,113,0);} 100% { box-shadow:0 0 0 0 rgba(46,204,113,0);} }
         .name-change-modal { background:linear-gradient(150deg, #11192a 0%, #1a2438 100%); border:1px solid #2b3850; border-radius:16px; width:min(92vw, 430px); box-shadow:0 24px 55px rgba(0,0,0,.5); }
