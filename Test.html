@@ -467,7 +467,9 @@
             .media-menu button { min-height: 46px; font-size: .7rem; padding: 6px 4px; }
             .media-menu button span { font-size: 1.05rem; }
             .media-menu .media-group-btn { min-height:38px; }
-            .media-submenu { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; padding:5px; }
+            .media-submenu { display:none; grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:78px; gap:5px; padding:5px; overflow-x:auto; overscroll-behavior-inline:contain; scrollbar-width:thin; }
+            .media-submenu.open { display:grid; }
+            .media-submenu button { width:78px; min-height:44px; }
 
             #emoji-picker {
                 bottom: 120px;
@@ -871,7 +873,7 @@
         .media-menu .media-group-btn { grid-column:1 / -1; flex-direction:row; justify-content:center; min-height:40px; font-weight:800; background:rgba(91,140,255,.16); border-color:rgba(91,140,255,.45); }
         .media-group-arrow { margin-inline-start:5px; font-size:.9rem; transition:transform .16s ease; }
         .media-group-btn.submenu-open .media-group-arrow { transform:rotate(180deg); }
-        .media-submenu { grid-column:1 / -1; display:none; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; padding:6px; border:1px solid rgba(255,255,255,.1); border-radius:10px; background:rgba(0,0,0,.16); }
+        .media-submenu { grid-column:1 / -1; display:none; grid-template-columns:repeat(5,minmax(68px,1fr)); gap:6px; padding:6px; border:1px solid rgba(255,255,255,.1); border-radius:10px; background:rgba(0,0,0,.16); }
         .media-submenu.open { display:grid; animation:mediaSubmenuIn .14s ease-out both; }
         @keyframes mediaSubmenuIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
         .media-menu button {
