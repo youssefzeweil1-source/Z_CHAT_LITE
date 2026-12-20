@@ -863,6 +863,9 @@
             z-index: 4200;
             box-shadow: 0 -8px 24px rgba(0,0,0,0.5);
         }
+        .media-menu.open { display:grid; animation:mediaMenuIn .16s ease-out both; transform-origin:bottom right; }
+        @keyframes mediaMenuIn { from { opacity:0; transform:translateY(6px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+        #media-action-btn.menu-open { background:linear-gradient(135deg,var(--main-color),var(--accent-3)); color:#10141d; transform:rotate(45deg); }
         .media-menu button {
             min-width: 0;
             min-height: 50px;
@@ -2003,7 +2006,7 @@
         <button id="gif-action-btn" class="emoji-btn" onclick="toggleGifPicker()">🎞️</button>
         <!-- زر الفتحة (+) لاختيار وسائط متعددة -->
         <div style="position: relative;">
-            <button id="media-action-btn" class="emoji-btn" onclick="toggleMediaMenu(event)">➕</button>
+            <button id="media-action-btn" class="emoji-btn" aria-label="فتح قائمة الوسائط" aria-expanded="false" onclick="toggleMediaMenu(event)">➕</button>
             <div id="media-menu" class="media-menu">
                 <button onclick="selectMediaType('image')"><span>🖼️</span> صورة</button>
                 <button onclick="selectMediaType('video')"><span>🎥</span> فيديو</button>
@@ -12336,29 +12339,33 @@ ${mapUrl}`;
         requestLocation(false);
     }
 
-    // دالة لإظهار/إخفاء القائمة المنبثقة
+    // دوال قائمة الوسائط: حالة نشطة للزر وإغلاق سريع من الكيبورد أو خارج القائمة.
+    function setMediaMenu(open) {
+        const menu = document.getElementById('media-menu');
+        const button = document.getElementById('media-action-btn');
+        if (!menu) return;
+        menu.style.display = open ? 'grid' : 'none';
+        menu.classList.toggle('open', open);
+        button?.classList.toggle('menu-open', open);
+        button?.setAttribute('aria-expanded', String(open));
+    }
     window.toggleMediaMenu = function(event) {
         if (event) event.stopPropagation();
         const menu = document.getElementById('media-menu');
-        if (menu.style.display === 'grid') {
-            menu.style.display = 'none';
-        } else {
-            menu.style.display = 'grid';
-        }
+        setMediaMenu(menu?.style.display !== 'grid');
     };
 
     // إخفاء القائمة عند النقر خارجها
     document.addEventListener('click', function(event) {
         const menu = document.getElementById('media-menu');
-        const plusButton = event.target.closest('.emoji-btn');
-        if (menu && menu.style.display === 'grid' && !plusButton) {
-            menu.style.display = 'none';
-        }
+        const plusButton = event.target.closest('#media-action-btn');
+        if (menu && menu.style.display === 'grid' && !plusButton && !event.target.closest('#media-menu')) setMediaMenu(false);
     });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') setMediaMenu(false); });
 
     // دالة اختيار نوع الوسائط من القائمة
     window.selectMediaType = function(type) {
-        document.getElementById('media-menu').style.display = 'none';
+        setMediaMenu(false);
         if (type === 'image') {
             document.getElementById('imageInput').click();
         } else if (type === 'image_once') {
