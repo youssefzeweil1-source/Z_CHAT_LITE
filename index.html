@@ -466,6 +466,10 @@
             }
             .media-menu button { min-height: 46px; font-size: .7rem; padding: 6px 4px; }
             .media-menu button span { font-size: 1.05rem; }
+            .media-menu .media-group-btn { min-height:38px; }
+            .media-submenu { display:none; grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:78px; gap:5px; padding:5px; overflow-x:auto; overscroll-behavior-inline:contain; scrollbar-width:thin; }
+            .media-submenu.open { display:grid; }
+            .media-submenu button { width:78px; min-height:44px; }
 
             #emoji-picker {
                 bottom: 120px;
@@ -849,10 +853,14 @@
 
         /* القائمة المنبثقة لاختيار نوع الملف */
         .media-menu {
-            position: absolute;
+            position: fixed;
             bottom: 60px;
-            left: 0;
-            width: min(430px, calc(100vw - 32px));
+            left: 10px;
+            right: 10px;
+            width: auto;
+            max-width: 430px;
+            margin: 0 auto;
+            box-sizing: border-box;
             background: linear-gradient(160deg, #252e42, #171d2b);
             border: 1px solid color-mix(in srgb, var(--main-color) 72%, #fff);
             border-radius: 14px;
@@ -863,6 +871,15 @@
             z-index: 4200;
             box-shadow: 0 -8px 24px rgba(0,0,0,0.5);
         }
+        .media-menu.open { display:grid; animation:mediaMenuIn .16s ease-out both; transform-origin:bottom right; }
+        @keyframes mediaMenuIn { from { opacity:0; transform:translateY(6px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+        #media-action-btn.menu-open { background:linear-gradient(135deg,var(--main-color),var(--accent-3)); color:#10141d; transform:rotate(45deg); }
+        .media-menu .media-group-btn { grid-column:1 / -1; flex-direction:row; justify-content:center; min-height:40px; font-weight:800; background:rgba(91,140,255,.16); border-color:rgba(91,140,255,.45); }
+        .media-group-arrow { margin-inline-start:5px; font-size:.9rem; transition:transform .16s ease; }
+        .media-group-btn.submenu-open .media-group-arrow { transform:rotate(180deg); }
+        .media-submenu { grid-column:1 / -1; display:none; grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:96px; gap:6px; padding:6px; border:1px solid rgba(255,255,255,.1); border-radius:10px; background:rgba(0,0,0,.16); overflow-x:auto; overscroll-behavior-inline:contain; scrollbar-width:thin; }
+        .media-submenu.open { display:grid; animation:mediaSubmenuIn .14s ease-out both; }
+        @keyframes mediaSubmenuIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
         .media-menu button {
             min-width: 0;
             min-height: 50px;
@@ -890,6 +907,7 @@
             border-color: transparent;
             transform: translateY(-2px);
         }
+        .media-submenu button { width:96px; min-width:96px; min-height:58px; flex:0 0 96px; white-space:normal; word-break:keep-all; }
         .name-edit-btn-ready { position:relative; box-shadow:0 0 0 0 rgba(46, 204, 113, 0.85); animation:nameEditPulse 1.4s infinite; border:1px solid #2ecc71 !important; }
         @keyframes nameEditPulse { 0% { box-shadow:0 0 0 0 rgba(46,204,113,.7);} 70% { box-shadow:0 0 0 10px rgba(46,204,113,0);} 100% { box-shadow:0 0 0 0 rgba(46,204,113,0);} }
         .name-change-modal { background:linear-gradient(150deg, #11192a 0%, #1a2438 100%); border:1px solid #2b3850; border-radius:16px; width:min(92vw, 430px); box-shadow:0 24px 55px rgba(0,0,0,.5); }
@@ -2003,13 +2021,16 @@
         <button id="gif-action-btn" class="emoji-btn" onclick="toggleGifPicker()">🎞️</button>
         <!-- زر الفتحة (+) لاختيار وسائط متعددة -->
         <div style="position: relative;">
-            <button id="media-action-btn" class="emoji-btn" onclick="toggleMediaMenu(event)">➕</button>
+            <button id="media-action-btn" class="emoji-btn" aria-label="فتح قائمة الوسائط" aria-expanded="false" onclick="toggleMediaMenu(event)">➕</button>
             <div id="media-menu" class="media-menu">
-                <button onclick="selectMediaType('image')"><span>🖼️</span> صورة</button>
-                <button onclick="selectMediaType('video')"><span>🎥</span> فيديو</button>
-                <button onclick="selectMediaType('audio')"><span>🎵</span> ملف صوتي</button>
-                <button onclick="selectMediaType('pdf')"><span>📄</span> ملف PDF</button>
-                <button onclick="selectMediaType('apk')"><span>🤖</span> ملف APK</button>
+                <button type="button" class="media-group-btn" aria-expanded="false" onclick="toggleMediaSubmenu(event)"><span>🗂️</span> الوسائط <b class="media-group-arrow">⌃</b></button>
+                <div id="media-submenu" class="media-submenu">
+                    <button type="button" onclick="selectMediaType('image')"><span>🖼️</span> صورة</button>
+                    <button type="button" onclick="selectMediaType('video')"><span>🎥</span> فيديو</button>
+                    <button type="button" onclick="selectMediaType('audio')"><span>🎵</span> ملف صوتي</button>
+                    <button type="button" onclick="selectMediaType('pdf')"><span>📄</span> ملف PDF</button>
+                    <button type="button" onclick="selectMediaType('apk')"><span>🤖</span> ملف APK</button>
+                </div>
                 <button onclick="selectMediaType('image_once')"><span>🕵️</span> صورة لمرة واحدة</button>
                 <button onclick="openGreetingCardComposer()"><span>🎴</span> بطاقة معايدة Christmas</button>
                 <button onclick="sendCurrentLocation()"><span>📍</span> إرسال الموقع</button>
@@ -12336,29 +12357,49 @@ ${mapUrl}`;
         requestLocation(false);
     }
 
-    // دالة لإظهار/إخفاء القائمة المنبثقة
+    // دوال قائمة الوسائط: حالة نشطة للزر وإغلاق سريع من الكيبورد أو خارج القائمة.
+    function setMediaMenu(open) {
+        const menu = document.getElementById('media-menu');
+        const button = document.getElementById('media-action-btn');
+        if (!menu) return;
+        menu.style.display = open ? 'grid' : 'none';
+        menu.classList.toggle('open', open);
+        button?.classList.toggle('menu-open', open);
+        button?.setAttribute('aria-expanded', String(open));
+        if (!open) {
+            const submenu = document.getElementById('media-submenu');
+            const groupButton = document.querySelector('.media-group-btn');
+            submenu?.classList.remove('open');
+            groupButton?.classList.remove('submenu-open');
+            groupButton?.setAttribute('aria-expanded', 'false');
+        }
+    }
     window.toggleMediaMenu = function(event) {
         if (event) event.stopPropagation();
         const menu = document.getElementById('media-menu');
-        if (menu.style.display === 'grid') {
-            menu.style.display = 'none';
-        } else {
-            menu.style.display = 'grid';
-        }
+        setMediaMenu(menu?.style.display !== 'grid');
+    };
+    window.toggleMediaSubmenu = function(event) {
+        if (event) event.stopPropagation();
+        const submenu = document.getElementById('media-submenu');
+        const groupButton = document.querySelector('.media-group-btn');
+        const open = !submenu?.classList.contains('open');
+        submenu?.classList.toggle('open', open);
+        groupButton?.classList.toggle('submenu-open', open);
+        groupButton?.setAttribute('aria-expanded', String(open));
     };
 
     // إخفاء القائمة عند النقر خارجها
     document.addEventListener('click', function(event) {
         const menu = document.getElementById('media-menu');
-        const plusButton = event.target.closest('.emoji-btn');
-        if (menu && menu.style.display === 'grid' && !plusButton) {
-            menu.style.display = 'none';
-        }
+        const plusButton = event.target.closest('#media-action-btn');
+        if (menu && menu.style.display === 'grid' && !plusButton && !event.target.closest('#media-menu')) setMediaMenu(false);
     });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') setMediaMenu(false); });
 
     // دالة اختيار نوع الوسائط من القائمة
     window.selectMediaType = function(type) {
-        document.getElementById('media-menu').style.display = 'none';
+        setMediaMenu(false);
         if (type === 'image') {
             document.getElementById('imageInput').click();
         } else if (type === 'image_once') {
