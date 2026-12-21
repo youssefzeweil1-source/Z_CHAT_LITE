@@ -182,6 +182,8 @@
         .pass-message-preview { position:relative; min-height:78px; display:flex; align-items:center; justify-content:center; overflow:hidden; border:1px solid #ffd166; border-radius:12px; background:linear-gradient(135deg,#9a1e4c,#235b91 52%,#278968); font-size:2.5rem; }
         .pass-message-preview::before { content:''; position:absolute; inset:-30px; background-image:radial-gradient(circle,rgba(255,255,255,.95) 0 1.5px,transparent 2px),radial-gradient(circle,rgba(255,255,255,.78) 0 1px,transparent 1.8px); background-size:28px 28px,47px 47px; animation:storeSnowFall 8s linear infinite; opacity:.82; }
         .pass-message-preview span { position:relative; z-index:1; filter:drop-shadow(0 2px 5px rgba(0,0,0,.45)); }
+        .pass-aurora-preview { min-height:88px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border:1px solid #8de8dd; border-radius:12px; background:radial-gradient(ellipse at 20% 15%,rgba(74,255,196,.72),transparent 42%),radial-gradient(ellipse at 82% 85%,rgba(94,110,255,.78),transparent 48%),linear-gradient(135deg,#101c47,#103e54 55%,#351e65); box-shadow:inset 0 0 20px rgba(101,243,216,.2); font-size:2rem; }
+        .pass-aurora-preview small { color:#d7fff5; font-size:.68rem; font-weight:bold; }
         @keyframes storeSnowFall { from { transform:translateY(-36px); } to { transform:translateY(80px); } }
         /* معاينة ثلج الملف الشخصي (طبقتين خفيفتين بـ transform فقط) */
         .pass-snow-preview { position:relative; height:96px; margin:6px 0; border-radius:12px; overflow:hidden; background:linear-gradient(135deg,#263e73,#1b5960 52%,#6b354e); display:flex; align-items:center; justify-content:center; font-size:2.2rem; }
@@ -424,7 +426,7 @@
     const CHRISTMAS_PASS_XP_PACK = { xp:500, price:250 };
     // ===== جدول مكافآت Christmas Pass (25 مستوى، من العادي للفخم) =====
     // عملات Premium: بتزيد تدريجيًا، والمستويات التانية هدايا. عدّل الأرقام هنا لو عايز تغيّر الاقتصاد.
-    const PREMIUM_COIN_REWARDS = { 1:20, 4:25, 6:30, 9:40, 12:50, 15:60, 17:70, 21:80, 22:90, 23:100, 24:110 };
+    const PREMIUM_COIN_REWARDS = { 1:20, 4:25, 6:30, 9:40, 12:50, 15:60, 17:70, 21:80, 23:100, 24:110 };
     // عملات المسار المجاني: 4 + 0.8 × المستوى (المستويات 10 و20 و25 هدايا خاصة)
     const freeCoinAmount = level => 4 + Math.round(level * 0.8);
     const CHRISTMAS_XP_TASK_DEFS = [
@@ -459,6 +461,7 @@
             18: { type:'room_tree', icon:'🌳', name:'شجرة الغرفة: تكبر مع نشاط الغرفة' },
             19: { type:'exclusive_reactions', icon:'😊', name:'تفاعلات Christmas الحصرية 🎅🦌⛄🎁' },
             20: { type:'greeting_card', icon:'🎴', name:'بطاقة معايدة Christmas بتصميمات جاهزة' },
+            22: { type:'aurora_bundle', amount:90, icon:'🌌', name:'سكن الشفق القطبي للرسائل + 90 Z Coin' },
             25: { type:'profile_frame', icon:'🪟', image:'christmas-profile-window-frame.png', name:'إطار نافذة الملف الشخصي: Christmas Royal' }
         }[level];
         const premium = unique || { type:'coins', amount:PREMIUM_COIN_REWARDS[level] || 20, icon:'✨', name:`${PREMIUM_COIN_REWARDS[level] || 20} Z Coin` };
@@ -547,6 +550,7 @@
         if (item.type === 'animated_color') return `<div class="pass-name-color-preview">Aa</div>`;
         if (item.type === 'frost_name') return `<div class="pass-frost-preview">Aa</div>`;
         if (item.type === 'message_background') return `<div class="pass-message-preview"><span>💬</span></div>`;
+        if (item.type === 'aurora_bundle') return `<div class="pass-aurora-preview"><span>💬</span><small>🌌 + 90 Z Coin</small></div>`;
         if (item.type === 'profile_snow') return `<div class="pass-snow-preview"><span>👤</span></div>`;
         if (item.type === 'room_tree') return `<div class="pass-tree-preview"><svg viewBox="0 0 200 200" aria-label="شجرة الغرفة"><ellipse cx="100" cy="188" rx="62" ry="7" fill="#e8f3ff" opacity=".9"/><rect x="92" y="150" width="16" height="36" rx="3" fill="#7a4a21" stroke="#4a2a12" stroke-width="1.5"/><polygon points="100,34 56,98 144,98" fill="#1f7a3c" stroke="#0f4222" stroke-width="2" stroke-linejoin="round"/><polygon points="100,62 46,128 154,128" fill="#2a9150" stroke="#0f4222" stroke-width="2" stroke-linejoin="round"/><polygon points="100,92 36,160 164,160" fill="#1f7a3c" stroke="#0f4222" stroke-width="2" stroke-linejoin="round"/><polygon points="${[0,1,2,3,4,5,6,7,8,9].map(k => { const r = k % 2 ? 6 : 14, a = -Math.PI / 2 + k * Math.PI / 5; return (100 + r * Math.cos(a)).toFixed(1) + ',' + (30 + r * Math.sin(a)).toFixed(1); }).join(' ')}" fill="#ffd166" stroke="#a8750f" stroke-width="1.2"/><circle cx="82" cy="92" r="5" fill="#e0263a"/><circle cx="116" cy="84" r="5" fill="#f0bf45"/><circle cx="96" cy="122" r="5" fill="#3d8bff"/><circle cx="68" cy="146" r="5" fill="#f0bf45"/><circle cx="126" cy="140" r="5" fill="#e0263a"/><circle cx="100" cy="150" r="5" fill="#3d8bff"/></svg></div>`;
         if (item.type === 'exclusive_reactions') return `<div class="pass-react-row"><span>🎅</span><span>🦌</span><span>⛄</span><span>🎁</span></div>`;
@@ -663,13 +667,14 @@
         next.christmasPass = { ...next.christmasPass, claimed };
         const addCoins = amount => { next.wallet.zCoins = Number(next.wallet.zCoins || 0) + Number(amount || 0); };
         const addInventory = (path, amount = 1) => { next.inventory[path] = Math.max(0, Number(next.inventory[path] || 0)) + amount; };
-        if (reward.type === 'coins') addCoins(reward.amount);
+        if (reward.type === 'coins' || reward.type === 'aurora_bundle') addCoins(reward.amount);
         if (reward.type === 'title') next.titles[reward.key] = timestamp;
         if (reward.type === 'name_card') addInventory('nameCards');
         if (reward.type === 'verify_week') addInventory('verifiedWeekTickets');
         if (reward.type === 'room_tree') addInventory('roomTreeTickets');
         const flags = { animated_color:'animatedColor', frost_name:'frostName', frame:'frame', santa_frame:'santaFrame', profile_frame:'profileFrame', profile_snow:'profileSnow', exclusive_reactions:'exclusiveReactions', greeting_card:'greetingCards', sound:'exclusiveSound', message_background:'messageBackground' };
         if (flags[reward.type]) inventoryPass[flags[reward.type]] = true;
+        if (reward.type === 'aurora_bundle') inventoryPass.auroraMessage = true;
         if (reward.type === 'free_bundle') { addCoins(reward.amount); inventoryPass.animatedColor = true; }
         if (Object.keys(inventoryPass).length) next.inventory.christmasPass = inventoryPass;
         next.walletHistory[`christmas_pass_${key}`] = { type:'christmas_pass_reward', itemName:reward.name, level, passTrack:kind, coins:reward.amount || 0, status:'approved', createdAt:timestamp };
@@ -731,7 +736,7 @@
 
     // إصلاح الملكية: لو مستوى اتسجّل "تم الاستلام" (حتى بترتيب قديم للباس) والعنصر اللي في المستوى ده حاليًا
     // علامته مش موجودة في المخزون، بنكتب العلامة. بيشتغل تلقائيًا ومرة واحدة لكل عنصر ناقص.
-    const CHRISTMAS_FLAG_BY_TYPE = { animated_color:'animatedColor', free_bundle:'animatedColor', frost_name:'frostName', frame:'frame', santa_frame:'santaFrame', profile_frame:'profileFrame', profile_snow:'profileSnow', sound:'exclusiveSound', message_background:'messageBackground', exclusive_reactions:'exclusiveReactions', greeting_card:'greetingCards' };
+    const CHRISTMAS_FLAG_BY_TYPE = { animated_color:'animatedColor', free_bundle:'animatedColor', frost_name:'frostName', frame:'frame', santa_frame:'santaFrame', profile_frame:'profileFrame', profile_snow:'profileSnow', sound:'exclusiveSound', message_background:'messageBackground', exclusive_reactions:'exclusiveReactions', greeting_card:'greetingCards', aurora_bundle:'auroraMessage' };
     let christmasRepairRunning = false;
     async function repairChristmasClaims() {
         if (!userId || christmasRepairRunning || !userProfile) return;
