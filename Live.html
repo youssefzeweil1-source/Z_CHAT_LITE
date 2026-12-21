@@ -133,6 +133,13 @@
     #live-layout:fullscreen .chat-panel, #live-layout.fullscreen-mode .chat-panel { min-height:0; height:min(62dvh,560px); background:rgba(8,12,10,.90); }
     #live-layout:fullscreen .chat-messages, #live-layout.fullscreen-mode .chat-messages { min-height:0; max-height:none; }
     #live-layout:fullscreen .chat-message, #live-layout.fullscreen-mode .chat-message { background:rgba(25,30,27,.90); }
+    #live-layout:fullscreen .side-card, #live-layout.fullscreen-mode .side-card { background:transparent !important; border-color:transparent; box-shadow:none; backdrop-filter:none; }
+    #live-layout:fullscreen .side-tabs, #live-layout.fullscreen-mode .side-tabs, #live-layout:fullscreen .side-panel, #live-layout.fullscreen-mode .side-panel, #live-layout:fullscreen .chat-panel, #live-layout.fullscreen-mode .chat-panel { background:transparent !important; }
+    #live-layout:fullscreen .side-tabs button, #live-layout.fullscreen-mode .side-tabs button { color:#fff; text-shadow:0 1px 5px #000; background:rgba(0,0,0,.38); border-radius:9px 9px 0 0; }
+    #live-layout:fullscreen .chat-message, #live-layout.fullscreen-mode .chat-message, #live-layout:fullscreen .participant, #live-layout.fullscreen-mode .participant { background:rgba(0,0,0,.34); border:1px solid rgba(255,255,255,.12); backdrop-filter:blur(2px); }
+    #live-layout:fullscreen .chat-form, #live-layout.fullscreen-mode .chat-form { border-top-color:transparent; }
+    #live-layout:fullscreen .chat-form input, #live-layout.fullscreen-mode .chat-form input { background:rgba(0,0,0,.38); border-color:rgba(255,255,255,.35); backdrop-filter:blur(2px); }
+    .sync-warning { position:absolute; z-index:12; left:14px; bottom:14px; max-width:calc(100% - 28px); padding:9px 12px; border:1px solid rgba(255,220,120,.72); border-radius:10px; color:#fff2c4; background:rgba(70,46,4,.88); font-size:.78rem; font-weight:700; box-shadow:0 4px 16px rgba(0,0,0,.45); }
     #live-layout:fullscreen .chat-overlay-toggle, #live-layout.fullscreen-mode .chat-overlay-toggle { display:block; position:absolute; z-index:13; top:14px; right:calc(min(340px,38vw) + 24px); background:rgba(24,24,24,.78); color:#fff; border:1px solid rgba(255,255,255,.3); border-radius:999px; padding:8px 11px; opacity:0; pointer-events:none; transform:translateY(-6px); transition:opacity .2s,transform .2s; }
     #live-layout:fullscreen .chat-overlay-toggle.chat-button-visible, #live-layout.fullscreen-mode .chat-overlay-toggle.chat-button-visible { opacity:1; pointer-events:auto; transform:translateY(0); }
     #live-layout.chat-hidden:fullscreen .side-card, #live-layout.chat-hidden.fullscreen-mode .side-card { opacity:0; pointer-events:none; transform:translateX(18px); transition:opacity .2s,transform .2s; }
@@ -147,6 +154,7 @@
   </style>
 </head>
 <body>
+  <audio id="live-message-sound" preload="auto" src="Online-sound.wav"></audio>
   <main class="live-shell">
     <header class="live-header">
       <div class="brand"><img src="z-chat-plus-neon-v3.png" alt=""><div><h1>البث المباشر</h1><p>Z_CHAT_PLUS • بث متزامن للغرفة</p></div></div>
@@ -161,13 +169,14 @@
     </section>
     <section id="live-layout" class="live-grid hidden">
       <div class="card stage-card">
-        <div id="stage" class="stage"><div id="player"></div><div class="stage-shield" aria-hidden="true"></div><div id="stage-empty" class="stage-empty"><strong>البث لم يبدأ بعد</strong><small>صاحب البث يضيف رابط الفيديو ويبدأ عندما يستعد الأعضاء.</small></div><div id="stage-loading" class="stage-loading hidden">جاري تجهيز الفيديو...</div><button id="fullscreen-end-btn" class="fullscreen-end-control hidden" type="button" onclick="stopBroadcast()">⏹ إنهاء البث</button><div id="fullscreen-player-controls" class="fullscreen-player-controls hidden"><button type="button" title="تأخير 5 ثواني" aria-label="تأخير 5 ثواني" onclick="seekRelative(-5)">↶</button><button type="button" title="تشغيل أو إيقاف" aria-label="تشغيل أو إيقاف" onclick="togglePlayback()">▶</button><button type="button" title="تقديم 5 ثواني" aria-label="تقديم 5 ثواني" onclick="seekRelative(5)">↷</button><button id="caption-settings-btn" type="button" title="إعدادات الترجمة والشرح" aria-label="إعدادات الترجمة والشرح" onclick="toggleCaptionSettings(event)">⚙️</button></div><div id="caption-settings-panel" class="caption-settings-panel hidden" onclick="event.stopPropagation()"><h3>⚙️ ترجمة YouTube الأصلية</h3><label><input id="captions-enabled" type="checkbox" onchange="toggleCaptions(this.checked)"> تشغيل مسار الترجمة الأصلي للجميع</label><label>لغة مسار YouTube<select id="captions-language" onchange="changeCaptionLanguage(this.value)"><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="de">Deutsch</option><option value="tr">Türkçe</option></select></label><small>يتم طلب مسار Captions الموجود داخل YouTube فقط، بدون ترجمة من الموقع أو ترجمة تلقائية. لو الفيديو لا يحتوي على المسار المختار فلن تقدر YouTube على عرضه.</small></div></div>
+        <div id="stage" class="stage"><div id="player"></div><div class="stage-shield" aria-hidden="true"></div><div id="stage-empty" class="stage-empty"><strong>البث لم يبدأ بعد</strong><small>صاحب البث يضيف رابط الفيديو ويبدأ عندما يستعد الأعضاء.</small></div><div id="stage-loading" class="stage-loading hidden">جاري تجهيز الفيديو...</div><button id="sync-warning" class="sync-warning hidden" type="button" onclick="syncViewerToBroadcast()" aria-live="polite"></button><button id="fullscreen-end-btn" class="fullscreen-end-control hidden" type="button" onclick="stopBroadcast()">⏹ إنهاء البث</button><div id="fullscreen-player-controls" class="fullscreen-player-controls hidden"><button type="button" title="تأخير 5 ثواني" aria-label="تأخير 5 ثواني" onclick="seekRelative(-5)">↶</button><button type="button" title="تشغيل أو إيقاف" aria-label="تشغيل أو إيقاف" onclick="togglePlayback()">▶</button><button type="button" title="تقديم 5 ثواني" aria-label="تقديم 5 ثواني" onclick="seekRelative(5)">↷</button><button id="caption-settings-btn" type="button" title="إعدادات الترجمة والشرح" aria-label="إعدادات الترجمة والشرح" onclick="toggleCaptionSettings(event)">⚙️</button></div><div id="caption-settings-panel" class="caption-settings-panel hidden" onclick="event.stopPropagation()"><h3>⚙️ ترجمة YouTube الأصلية</h3><label><input id="captions-enabled" type="checkbox" onchange="toggleCaptions(this.checked)"> تشغيل مسار الترجمة الأصلي للجميع</label><label>لغة مسار YouTube<select id="captions-language" onchange="changeCaptionLanguage(this.value)"><option value="ar">العربية</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="de">Deutsch</option><option value="tr">Türkçe</option></select></label><small>يتم طلب مسار Captions الموجود داخل YouTube فقط، بدون ترجمة من الموقع أو ترجمة تلقائية. لو الفيديو لا يحتوي على المسار المختار فلن تقدر YouTube على عرضه.</small></div></div>
         <div class="stage-status"><span id="live-state" class="live-state">في انتظار التجهيز</span><span id="source-title" class="source-title">لا يوجد فيديو</span><span id="sync-status">غير متصل</span><button id="fullscreen-btn" class="stage-fullscreen-btn" type="button" onclick="toggleFullscreen()">⛶ ملء الشاشة</button></div>
         <section class="suggestions-panel" aria-label="أفلام مقترحة من YouTube"><div class="suggestions-head"><h2>🎬 أفلام مقترحة من YouTube</h2><div id="suggestions-owner-search" class="suggestions-owner-search hidden"><input id="movie-search-input" type="search" placeholder="ابحث عن فيلم..."><button type="button" onclick="searchSuggestedMovies()">بحث</button></div><small id="suggestions-note">الجميع يشاهد الاقتراحات • الاختيار لصاحب البث</small></div><div id="suggestions-grid" class="suggestions-grid"></div></section>
         <div id="viewer-controls" class="control-bar"><button id="ready-btn" type="button" onclick="toggleReady()">✅ أنا مستعد</button></div>
         <div id="owner-controls" class="owner-controls hidden">
           <h2>تحكم صاحب البث</h2>
           <div class="youtube-form"><input id="video-url" type="url" placeholder="الصق رابط YouTube أو Vimeo أو MP4 أو أي رابط فيديو"><button class="green-btn" type="button" onclick="loadVideoSource()">تحميل الفيديو</button></div>
+          <div class="control-bar"><button id="remove-video-btn" type="button" class="danger-btn" onclick="removeBroadcastVideo()" disabled>🗑️ إزالة الفيديو من البث</button></div>
           <div class="control-bar"><input id="video-file-input" class="upload-file-input" type="file" accept="video/*,.mp4,.mkv,.mov,.avi,.webm,.m4v,.ogg,.ogv" onchange="uploadBroadcastVideo(event)"><button id="video-upload-btn" type="button" onclick="document.getElementById('video-file-input').click()">📁 رفع فيديو من الملفات</button></div>
           <div id="video-upload-progress" class="upload-progress" role="status" aria-live="polite"><span id="video-upload-progress-text" class="upload-progress-text">جاهز للرفع</span><progress id="video-upload-progress-bar" max="100" value="0"></progress></div>
           <p class="owner-note">أنت المتحكم في بدء وإيقاف البث، وتقديم أو تأخير الفيديو 5 ثواني. يمكنك رفع فيلم من جهازك (حتى 2 جيجابايت) أو استخدام الروابط المدعومة. يتم رفع الملفات الكبيرة على دفعات، ثم يُشارك رابط الفيلم مع أعضاء الغرفة. التشغيل المتزامن يحتاج من كل عضو ضغطة تشغيل أول مرة بسبب قيود المتصفح.</p>
@@ -189,7 +198,7 @@
   const params = new URLSearchParams(location.search);
   const room = String(params.get('room') || '').trim();
   const roomRef = room ? db.ref(`liveRooms/${encodeURIComponent(room)}`) : null;
-  let currentUser = null, participantId = '', participantName = 'زائر', isOwner = false, liveMeta = null, participantsState = {}, participantsInitialized = false, readyToastTimer = null, presenceToastTimer = null, fullscreenChatTimer = null, fullscreenControlsTimer = null, player = null, playerMode = '', mountedSourceKey = '', playerReady = false, lastRemoteCommand = 0, serverOffset = 0, accountPresenceRef = null, accountPresenceConnectedRef = null;
+  let currentUser = null, participantId = '', participantName = 'زائر', isOwner = false, liveMeta = null, participantsState = {}, participantsInitialized = false, chatInitialized = false, knownChatMessageIds = new Set(), readyToastTimer = null, presenceToastTimer = null, fullscreenChatTimer = null, fullscreenControlsTimer = null, player = null, playerMode = '', mountedSourceKey = '', playerReady = false, lastRemoteCommand = 0, serverOffset = 0, accountPresenceRef = null, accountPresenceConnectedRef = null;
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? '').replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
   function notice(message) { const el=$('notice'); el.textContent=message; el.classList.add('show'); }
@@ -207,6 +216,34 @@
   function showPresenceToast(name, joined) { const toast=$('ready-toast'); if (!toast) return; toast.textContent=joined?`🟢 انضم ${name || 'عضو'} للبث`:`🔴 خرج ${name || 'عضو'} • البث مستمر`; toast.classList.add('show'); clearTimeout(presenceToastTimer); presenceToastTimer=setTimeout(() => toast.classList.remove('show'),3500); }
   function extractYouTubeId(raw) { const value=String(raw||'').trim(); const match=value.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{6,})/i); return match ? match[1] : (/^[A-Za-z0-9_-]{6,}$/.test(value) ? value : ''); }
   function nowServer() { return Date.now() + serverOffset; }
+  const LIVE_SOUND_ENABLED_KEY='zeweil_notification_sound_enabled_v1', LIVE_SOUND_VOLUME_KEY='zeweil_notification_sound_volume_v1', LIVE_SOUND_CHOICE_KEY='zeweil_notification_sound_choice_v1', LIVE_SOUND_CUSTOM_KEY='zeweil_notification_sound_custom_v1';
+  const LIVE_SOUND_SOURCES={default:'Online-sound.wav',pop:'notification-pop.wav',chime:'notification-chime.wav',bell:'notification-bell.wav',melody:'notification-melody.wav',christmas:'notification-christmas-bells.wav'};
+  function playLiveMessageSound() {
+    if (localStorage.getItem(LIVE_SOUND_ENABLED_KEY)==='0') return;
+    const audio=$('live-message-sound'); if (!audio) return;
+    const choice=localStorage.getItem(LIVE_SOUND_CHOICE_KEY)||'default';
+    const source=choice==='custom'?localStorage.getItem(LIVE_SOUND_CUSTOM_KEY):LIVE_SOUND_SOURCES[choice]||LIVE_SOUND_SOURCES.default;
+    if (source&&audio.getAttribute('src')!==source) { audio.src=source; audio.load(); }
+    audio.volume=Math.max(0,Math.min(1,Number(localStorage.getItem(LIVE_SOUND_VOLUME_KEY)||70)/100));
+    audio.currentTime=0; audio.play().catch(()=>{});
+  }
+  function checkViewerSync() {
+    const warning=$('sync-warning');
+    if (!warning) return;
+    if (isOwner||!playerReady||playerMode==='embed'||liveMeta?.status!=='live'||!liveMeta.playing) { warning.classList.add('hidden'); return; }
+    const target=Math.max(0,(nowServer()-Number(liveMeta.startedAt||nowServer()))/1000+Number(liveMeta.seekOffset||0));
+    const drift=target-playerTime();
+    if (Math.abs(drift)<5) { warning.classList.add('hidden'); return; }
+    warning.textContent=drift>0?`⚠️ جهازك متأخر ${Math.round(drift)} ث عن البث — اضغط للمزامنة`:`⚠️ جهازك متقدم ${Math.round(Math.abs(drift))} ث عن البث — اضغط للمزامنة`;
+    warning.classList.remove('hidden');
+  }
+  function syncViewerToBroadcast() {
+    if (!playerReady||isOwner||liveMeta?.status!=='live') return;
+    const target=Math.max(0,(nowServer()-Number(liveMeta.startedAt||nowServer()))/1000+Number(liveMeta.seekOffset||0));
+    lastRemoteCommand=Date.now(); playerSeek(target);
+    if (liveMeta.playing) playerPlay();
+    $('sync-warning')?.classList.add('hidden');
+  }
   function setStageStatus(text,on=false) { $('live-state').textContent=text; $('live-state').classList.toggle('on',on); }
   function setStageLoading(show,text='جاري تجهيز الفيديو...') { const el=$('stage-loading'); if (!el) return; el.textContent=text; el.classList.toggle('hidden',!show); }
   function detectVideoSource(raw) {
@@ -275,11 +312,13 @@
   }
   function renderMeta(meta) {
     liveMeta=meta||null;
+    const removeButton=$('remove-video-btn'); if (removeButton) removeButton.disabled=!(meta?.ownerId===participantId&&(meta?.source||meta?.videoId));
     const ended=meta?.status==='ended';
     if (!meta || ended) {
       $('setup-card').classList.remove('hidden'); $('live-layout').classList.add('hidden'); renderSuggestions(null); $('setup-title').textContent=ended?'تم إنهاء البث المباشر':'ابدأ بث الغرفة'; $('setup-text').textContent=ended?'تم إنهاء جلسة البث وتم حذف أعضاء الغرفة ورسائلها. يرجى الخروج من الصفحة والدخول مرة أخرى لتحديد مالك البث الجديد.':'أول شخص يبدأ البث يبقى صاحب البث ويتحكم في الفيديو. بعد الإنشاء، باقي أعضاء الغرفة يقدروا يدخلوا ويجهزوا نفس المشاهدة.'; $('create-live-btn').textContent=ended?'↩️ الخروج والدخول مجددًا':'🎥 إنشاء بث مباشر للغرفة'; $('create-live-btn').disabled=false; return;
     }
     $('setup-card').classList.add('hidden'); $('live-layout').classList.remove('hidden'); isOwner=meta.ownerId===participantId; renderSuggestions(liveMeta); $('owner-controls').classList.toggle('hidden',!isOwner); $('fullscreen-end-btn').classList.toggle('hidden',!isOwner); $('fullscreen-player-controls').classList.toggle('hidden',!isOwner); const captions=meta.captions||{}; $('captions-enabled').checked=!!captions.enabled; $('captions-language').value=captions.language||'ar'; const effectiveSource=meta.source || (meta.videoId ? {provider:'youtube',mode:'youtube',id:meta.videoId,url:meta.videoId} : null); $('source-title').textContent=effectiveSource?.title || (effectiveSource ? `مصدر ${effectiveSource.provider||'فيديو'}` : 'لا يوجد فيديو'); $('stage-empty').classList.toggle('hidden',!!effectiveSource); $('sync-status').textContent=isOwner?'أنت صاحب البث':`صاحب البث: ${meta.ownerName||'مستخدم'}`; const labels={setup:'في انتظار رابط الفيديو',ready:'في انتظار الاستعداد',live:'مباشر الآن'}; setStageStatus(labels[meta.status]||'في انتظار التجهيز',meta.status==='live'); const sourceKey=effectiveSource?JSON.stringify(effectiveSource):''; if (effectiveSource && sourceKey!==mountedSourceKey) { mountVideoSource(effectiveSource); mountedSourceKey=sourceKey; } if (meta.status==='live') applyRemoteState(); $('ready-btn').textContent=meta.ready?.[participantId]?'✅ مستعد':'✅ أنا مستعد';
+    if (!effectiveSource && mountedSourceKey) { clearPlayer(); mountedSourceKey=''; setStageLoading(false); $('sync-warning')?.classList.add('hidden'); }
     renderParticipants(participantsState);
   }
   async function handoffOwnerIfNeeded(data) {
@@ -294,7 +333,7 @@
       });
     } catch (_) {}
   }
-  function renderParticipants(data) { const previous=participantsState; participantsState=data||{}; if (participantsInitialized) { const newlyReady=Object.values(participantsState).find(row=>row.ready&&!previous[row.uid]?.ready); if (newlyReady) showReadyToast(newlyReady.name||'عضو'); const joined=Object.values(participantsState).find(row=>!previous[row.uid]); const left=Object.values(previous).find(row=>!participantsState[row.uid]); if (joined) showPresenceToast(joined.name||'عضو',true); else if (left) showPresenceToast(left.name||'عضو',false); } participantsInitialized=true; const rows=Object.values(participantsState).sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0)); $('participants').innerHTML=rows.length?rows.map(row=>`<div class="participant"><span class="person">${esc(row.name||'مستخدم')}${row.uid===liveMeta?.ownerId?' 👑':''}</span><span class="participant-actions"><span class="ready">${row.ready?'مستعد':'داخل'}</span>${isOwner&&row.uid!==participantId?`<button type="button" class="owner-transfer-btn" data-transfer-owner="${esc(row.uid)}" aria-label="نقل ملكية البث إلى ${esc(row.name||'مستخدم')}">👑 نقل الملكية</button>`:''}</span></div>`).join(''):'<div style="color:#aaa;font-size:.8rem">لا يوجد أعضاء بعد.</div>'; handoffOwnerIfNeeded(participantsState); }
+  function renderParticipants(data) { const previous=participantsState; participantsState=data||{}; if (participantsInitialized) { const newlyReady=Object.values(participantsState).find(row=>row.ready&&!previous[row.uid]?.ready); if (newlyReady) showReadyToast(newlyReady.name||'عضو'); const joined=Object.values(participantsState).find(row=>!previous[row.uid]); const left=Object.values(previous).find(row=>!participantsState[row.uid]); if (joined) showPresenceToast(joined.name||'عضو',true); else if (left) showPresenceToast(left.name||'عضو',false); } participantsInitialized=true; const rows=Object.values(participantsState).sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0)); const peopleTab=$('people-tab'); if (peopleTab) peopleTab.textContent=`👥 الموجودين (${rows.length})`; $('participants').innerHTML=rows.length?rows.map(row=>`<div class="participant"><span class="person">${esc(row.name||'مستخدم')}${row.uid===liveMeta?.ownerId?' 👑':''}</span><span class="participant-actions"><span class="ready">${row.ready?'مستعد':'داخل'}</span>${isOwner&&row.uid!==participantId?`<button type="button" class="owner-transfer-btn" data-transfer-owner="${esc(row.uid)}" aria-label="نقل ملكية البث إلى ${esc(row.name||'مستخدم')}">👑 نقل الملكية</button>`:''}</span></div>`).join(''):'<div style="color:#aaa;font-size:.8rem">لا يوجد أعضاء بعد.</div>'; handoffOwnerIfNeeded(participantsState); }
   async function transferBroadcastOwnership(targetUid) {
     if (!isOwner||!liveMeta||liveMeta.status==='ended') return notice('نقل الملكية متاح لمالك البث الحالي فقط.');
     const target=participantsState[targetUid];
@@ -308,7 +347,7 @@
       showReadyToast(`تم نقل الملكية إلى ${target.name||'العضو'}`);
     } catch (_) { notice('تعذر نقل الملكية الآن. حاول مرة أخرى.'); }
   }
-  function renderChat(data) { const rows=Object.values(data||{}).sort((a,b)=>(a.at||0)-(b.at||0)).slice(-100); $('chat-messages').innerHTML=rows.map(row=>`<div class="chat-message${row.uid===participantId?' mine':''}"><b>${esc(row.name||'مستخدم')}</b>${esc(row.text)}</div>`).join(''); $('chat-messages').scrollTop=$('chat-messages').scrollHeight; }
+  function renderChat(data) { const entries=Object.entries(data||{}); if (chatInitialized&&entries.some(([id,row])=>!knownChatMessageIds.has(id)&&row?.uid!==participantId)) playLiveMessageSound(); knownChatMessageIds=new Set(entries.map(([id])=>id)); chatInitialized=true; const rows=entries.map(([,row])=>row).sort((a,b)=>(a.at||0)-(b.at||0)).slice(-100); $('chat-messages').innerHTML=rows.map(row=>`<div class="chat-message${row.uid===participantId?' mine':''}"><b>${esc(row.name||'مستخدم')}</b>${esc(row.text)}</div>`).join(''); $('chat-messages').scrollTop=$('chat-messages').scrollHeight; }
   async function claimBroadcast() {
     clearNotice(); if (!room) return notice('لا توجد غرفة في الرابط. ارجع للغرفة وافتح البث من زر +.'); if (!participantId) return notice('جاري تجهيز حسابك، حاول مرة أخرى بعد لحظة.');
     if (liveMeta?.status && liveMeta.status!=='ended') return notice(`البث موجود بالفعل وصاحبه هو ${liveMeta.ownerName||'مستخدم'}.`);
@@ -367,6 +406,14 @@
     finally { activeBroadcastUpload=null; button.disabled=false; input.value=''; }
   }
   async function loadVideoSource() { if (!isOwner) return notice('صاحب البث فقط يقدر يضيف الفيديو.'); const source=detectVideoSource($('video-url').value); if (!source) return notice('حط رابط فيديو صحيح يبدأ بـ https://.'); try { await roomRef.child('meta').update({source,status:'ready',playing:false,position:0,seekOffset:0,ready:null,updatedAt:firebase.database.ServerValue.TIMESTAMP}); $('video-url').value=''; clearNotice(); } catch (_) { notice('تعذر تحميل المصدر. حاول مرة أخرى.'); } }
+  async function removeBroadcastVideo() {
+    if (!isOwner||!(liveMeta?.source||liveMeta?.videoId)) return notice('إزالة الفيديو متاحة لمالك البث فقط.');
+    if (!confirm('هل تريد إزالة الفيديو الحالي من البث لكل أعضاء الغرفة؟ لن يتم حذف ملف الفيديو من خدمة التخزين.')) return;
+    try {
+      await roomRef.child('meta').update({source:null,videoId:null,selectedSuggestionId:null,status:'setup',playing:false,position:0,seekOffset:0,startedAt:null,updatedAt:firebase.database.ServerValue.TIMESTAMP});
+      clearPlayer(); mountedSourceKey=''; setStageLoading(false); $('sync-warning')?.classList.add('hidden'); clearNotice();
+    } catch (_) { notice('تعذرت إزالة الفيديو من البث. حاول مرة أخرى.'); }
+  }
   async function startBroadcast() { if (!isOwner||!(liveMeta?.source || liveMeta?.videoId)) return notice('أضف رابط الفيديو الأول.'); const waiting=Object.values(participantsState).filter(row=>row.uid!==participantId&&!row.ready); if (waiting.length) return notice(`لسه ${waiting.length} من الأعضاء ما علّموش إنهم مستعدين.`); await roomRef.child('meta').update({status:'live',playing:true,startedAt:firebase.database.ServerValue.TIMESTAMP,seekOffset:0,updatedAt:firebase.database.ServerValue.TIMESTAMP}); }
   async function stopBroadcast() { if (!isOwner) return; const position=player?playerTime():Number(liveMeta?.position||0); await roomRef.update({meta:{status:'ended',ownerId:liveMeta.ownerId,ownerName:liveMeta.ownerName,sessionId:liveMeta.sessionId,position,endedAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP},participants:null,chat:null}); playerPause(); }
   async function toggleReady() { if (!liveMeta||!participantId) return; const next=!liveMeta.ready?.[participantId]; await roomRef.update({[`meta/ready/${participantId}`]:next,[`participants/${participantId}/ready`]:next}); }
@@ -379,11 +426,11 @@
   function syncPlayerState(event) { if (!liveMeta||event.data===-1) return; if (!isOwner) { if (liveMeta.status==='live') { clearTimeout(window.viewerResyncTimer); window.viewerResyncTimer=setTimeout(applyRemoteState,250); } return; } const playing=playerMode==='youtube' ? event.data===YT.PlayerState.PLAYING : playerIsPlaying(); if (Date.now()-lastRemoteCommand<1200) return; const position=playerTime(); roomRef.child('meta').update({playing,position,seekOffset:position,startedAt:nowServer(),updatedAt:firebase.database.ServerValue.TIMESTAMP}); }
   async function sendLiveChat(event) { event.preventDefault(); const input=$('chat-input'); const text=input.value.trim(); if (!text||!roomRef||liveMeta?.status==='ended') return; input.value=''; await roomRef.child('chat').push({uid:participantId,name:participantName,text,at:firebase.database.ServerValue.TIMESTAMP}); }
   function switchSideTab(tab) { const people=tab==='people'; $('people-panel').classList.toggle('hidden',!people); $('chat-panel').classList.toggle('hidden',people); $('people-tab').classList.toggle('active',people); $('chat-tab').classList.toggle('active',!people); if (!people) { showFullscreenChat(); } }
-  function showFullscreenChat() { const layout=$('live-layout'); if (!layout) return; layout.classList.remove('chat-hidden'); clearTimeout(fullscreenChatTimer); fullscreenChatTimer=setTimeout(() => { const typing=document.activeElement?.id==='chat-input'; if (!typing && (document.fullscreenElement===layout || layout.classList.contains('fullscreen-mode'))) layout.classList.add('chat-hidden'); },3000); }
+  function showFullscreenChat() { const layout=$('live-layout'); if (!layout) return; layout.classList.remove('chat-hidden'); clearTimeout(fullscreenChatTimer); const fullscreen=document.fullscreenElement===layout||layout.classList.contains('fullscreen-mode'); if (fullscreen) $('chat-overlay-toggle')?.classList.add('chat-button-visible'); }
   function hideFullscreenChat() { const layout=$('live-layout'); if (!layout) return; clearTimeout(fullscreenChatTimer); layout.classList.add('chat-hidden'); }
   function toggleFullscreenChat() { const layout=$('live-layout'); if (!layout) return; if (layout.classList.contains('chat-hidden')) { showFullscreenChat(); switchSideTab('chat'); } else hideFullscreenChat(); }
   function showFullscreenPlayerControls() { const stage=$('stage'), chatButton=$('chat-overlay-toggle'); if (!stage) return; stage.classList.add('player-controls-visible'); chatButton?.classList.add('chat-button-visible'); clearTimeout(fullscreenControlsTimer); fullscreenControlsTimer=setTimeout(hideFullscreenPlayerControls,4000); }
-  function hideFullscreenPlayerControls() { const stage=$('stage'), chatButton=$('chat-overlay-toggle'); if (!stage) return; clearTimeout(fullscreenControlsTimer); stage.classList.remove('player-controls-visible'); chatButton?.classList.remove('chat-button-visible'); $('caption-settings-panel')?.classList.add('hidden'); }
+  function hideFullscreenPlayerControls() { const stage=$('stage'), chatButton=$('chat-overlay-toggle'), layout=$('live-layout'); if (!stage) return; clearTimeout(fullscreenControlsTimer); stage.classList.remove('player-controls-visible'); if (!(document.fullscreenElement===layout||layout?.classList.contains('fullscreen-mode'))) chatButton?.classList.remove('chat-button-visible'); $('caption-settings-panel')?.classList.add('hidden'); }
   function togglePlayerControls(event) { if (!isOwner) return; if (event.target.closest('#fullscreen-player-controls, #caption-settings-panel, #fullscreen-end-btn')) { showFullscreenPlayerControls(); return; } const stage=$('stage'); if (!stage) return; if (stage.classList.contains('player-controls-visible')) hideFullscreenPlayerControls(); else showFullscreenPlayerControls(); }
   document.addEventListener('keydown', event => { if (!isOwner || event.target.matches('input,textarea,button,select')) return; if (event.code==='Space') { event.preventDefault(); togglePlayback(); } else if (event.key==='ArrowLeft') { event.preventDefault(); seekRelative(-5); } else if (event.key==='ArrowRight') { event.preventDefault(); seekRelative(5); } else if (event.key.toLowerCase()==='f') toggleFullscreen(); });
   async function toggleFullscreen() { const layout=$('live-layout'); if (!layout) return; try { if (document.fullscreenElement===layout) await document.exitFullscreen(); else if (layout.requestFullscreen) { switchSideTab('chat'); showFullscreenChat(); await layout.requestFullscreen(); } else { layout.classList.toggle('fullscreen-mode'); switchSideTab('chat'); showFullscreenChat(); } } catch (_) { layout.classList.toggle('fullscreen-mode'); switchSideTab('chat'); showFullscreenChat(); } }
@@ -397,6 +444,7 @@
   $('chat-input')?.addEventListener('keydown', showFullscreenChat);
   $('participants')?.addEventListener('click',event=>{ const button=event.target.closest('[data-transfer-owner]'); if (button) transferBroadcastOwnership(button.dataset.transferOwner); });
   function joinPresence() { const participantRef=roomRef.child(`participants/${participantId}`); participantRef.set({uid:participantId,name:participantName,joinedAt:firebase.database.ServerValue.TIMESTAMP,ready:false}); participantRef.onDisconnect().remove(); roomRef.child('meta').on('value',snap=>renderMeta(snap.val())); roomRef.child('participants').on('value',snap=>renderParticipants(snap.val())); roomRef.child('chat').on('value',snap=>renderChat(snap.val())); db.ref('.info/serverTimeOffset').on('value',snap=>{serverOffset=Number(snap.val()||0);}); }
+  window.setInterval(checkViewerSync,2500);
   function initUser(user) { currentUser=user||null; setupAccountPresence(user); participantId=user?.uid||sessionStorage.getItem('z_live_guest_id')||`guest_${Math.random().toString(36).slice(2)}`; sessionStorage.setItem('z_live_guest_id',participantId); participantName=user?.displayName||localStorage.getItem('currentUser')||params.get('name')||'مستخدم'; $('room-pill').textContent=`الغرفة: ${room||'غير محددة'}`; if (room) { joinPresence(); claimBroadcast(); if (!suggestionsLoaded) loadSuggestedMovies(); } else notice('افتح الصفحة من داخل غرفة شات.'); }
   firebase.auth().onAuthStateChanged(initUser);
   if (!room) $('create-live-btn').disabled=true;
