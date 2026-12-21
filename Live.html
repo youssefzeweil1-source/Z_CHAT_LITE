@@ -74,6 +74,11 @@
     .youtube-form { display:flex; gap:8px; }
     .youtube-form input { flex:1; min-width:0; color:#fff; background:#111; border:1px solid #464646; border-radius:9px; padding:11px; direction:ltr; text-align:left; }
     .owner-note { margin:9px 0 0; color:#b9dabb; font-size:.75rem; line-height:1.6; }
+    .upload-progress { display:none; margin-top:10px; padding:10px; border:1px solid #38533b; border-radius:9px; background:rgba(8,16,9,.45); color:#d9e8dc; font-size:.78rem; }
+    .upload-progress.show { display:block; }
+    .upload-progress progress { display:block; width:100%; height:9px; margin-top:7px; accent-color:var(--green); }
+    .upload-progress-text { display:block; margin-top:5px; color:#b9dabb; }
+    .upload-file-input { display:none; }
     .caption-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px; padding:9px; border:1px solid #38533b; border-radius:9px; background:rgba(8,16,9,.45); font-size:.78rem; }
     .caption-controls label { display:inline-flex; align-items:center; gap:6px; }
     .caption-controls select { color:#fff; background:#111; border:1px solid #464646; border-radius:7px; padding:6px 8px; }
@@ -160,7 +165,9 @@
         <div id="owner-controls" class="owner-controls hidden">
           <h2>تحكم صاحب البث</h2>
           <div class="youtube-form"><input id="video-url" type="url" placeholder="الصق رابط YouTube أو Vimeo أو MP4 أو أي رابط فيديو"><button class="green-btn" type="button" onclick="loadVideoSource()">تحميل الفيديو</button></div>
-          <p class="owner-note">أنت المتحكم في بدء وإيقاف البث، وتقديم أو تأخير الفيديو 5 ثواني. الروابط المدعومة تشمل YouTube وVimeo وDailymotion وTwitch وMP4 وWebM وHLS وروابط Embed الرسمية. التشغيل المتزامن يحتاج من كل عضو ضغطة تشغيل أول مرة بسبب قيود المتصفح.</p>
+          <div class="control-bar"><input id="video-file-input" class="upload-file-input" type="file" accept="video/*,.mp4,.webm,.mov,.m4v,.ogg,.ogv" onchange="uploadBroadcastVideo(event)"><button id="video-upload-btn" type="button" onclick="document.getElementById('video-file-input').click()">📁 رفع فيديو من الملفات</button></div>
+          <div id="video-upload-progress" class="upload-progress" role="status" aria-live="polite"><span id="video-upload-progress-text" class="upload-progress-text">جاهز للرفع</span><progress id="video-upload-progress-bar" max="100" value="0"></progress></div>
+          <p class="owner-note">أنت المتحكم في بدء وإيقاف البث، وتقديم أو تأخير الفيديو 5 ثواني. يمكنك رفع فيديو من جهازك (حتى 100 ميجابايت) أو استخدام الروابط المدعومة. الفيديو المرفوع يُشارك برابط آمن ليشاهده أعضاء الغرفة. التشغيل المتزامن يحتاج من كل عضو ضغطة تشغيل أول مرة بسبب قيود المتصفح.</p>
           <div class="control-bar"><button type="button" onclick="togglePlayback()">▶️ تشغيل / إيقاف</button><button type="button" onclick="seekRelative(-5)">↶ 5 ثواني</button><button type="button" onclick="seekRelative(5)">5 ثواني ↷</button><button type="button" onclick="resyncBroadcast()">🔄 مزامنة الكل</button><button type="button" onclick="startBroadcast()">▶️ بدء البث</button><button type="button" onclick="stopBroadcast()" class="danger-btn">⏹ إنهاء البث</button></div>
         </div>
       </div>
@@ -286,6 +293,34 @@
     if (!result.committed) return notice(`البث موجود بالفعل وصاحبه هو ${result.snapshot.val()?.meta?.ownerName||'مستخدم'}.`);
     await roomRef.onDisconnect().cancel(); ownerDisconnectArmed=false;
     await roomRef.child(`participants/${participantId}`).set({uid:participantId,name:participantName,joinedAt:firebase.database.ServerValue.TIMESTAMP,ready:false});
+  }
+  const CLOUDINARY_CLOUD_NAME='dgxi7wzdo';
+  const CLOUDINARY_UPLOAD_PRESET='my_chat_preset';
+  const MAX_BROADCAST_VIDEO_BYTES=100*1024*1024;
+  let activeBroadcastUpload=null;
+  async function uploadBroadcastVideo(event) {
+    const input=event?.target, file=input?.files?.[0]; if (!file) return;
+    if (!isOwner) { notice('رفع الفيديو متاح لصاحب البث فقط.'); input.value=''; return; }
+    if (!file.type.startsWith('video/')) { notice('اختر ملف فيديو صالحًا.'); input.value=''; return; }
+    if (file.size>MAX_BROADCAST_VIDEO_BYTES) { notice('حجم الفيديو يتجاوز الحد الأقصى وهو 100 ميجابايت.'); input.value=''; return; }
+    const button=$('video-upload-btn'), panel=$('video-upload-progress'), bar=$('video-upload-progress-bar'), text=$('video-upload-progress-text');
+    button.disabled=true; panel.classList.add('show'); bar.value=0; text.textContent=`جاري رفع ${file.name} إلى التخزين الآمن...`; clearNotice();
+    try {
+      const secureUrl=await new Promise((resolve,reject)=>{
+        const form=new FormData(); form.append('file',file); form.append('upload_preset',CLOUDINARY_UPLOAD_PRESET);
+        const xhr=new XMLHttpRequest(); activeBroadcastUpload=xhr; xhr.open('POST',`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`,true);
+        xhr.upload.addEventListener('progress',e=>{ if(e.lengthComputable){ const percent=Math.round(e.loaded/e.total*100); bar.value=percent; text.textContent=`جاري الرفع: ${percent}%`; } });
+        xhr.addEventListener('load',()=>{ if(xhr.status>=200&&xhr.status<300){ try{const data=JSON.parse(xhr.responseText); resolve(data.secure_url);}catch(_){reject(new Error('استجابة الرفع غير مفهومة.'));} } else { let message='فشل رفع الفيديو.'; try{message=JSON.parse(xhr.responseText).error?.message||message;}catch(_){} reject(new Error(message)); } });
+        xhr.addEventListener('error',()=>reject(new Error('تعذر الاتصال بخدمة رفع الفيديو.')));
+        xhr.addEventListener('abort',()=>reject(new Error('تم إلغاء رفع الفيديو.')));
+        xhr.send(form);
+      });
+      if (!secureUrl) throw new Error('لم يرجع التخزين رابطًا للفيديو.');
+      const source={provider:'direct',mode:'native',url:secureUrl,title:file.name};
+      await roomRef.child('meta').update({source,status:'ready',playing:false,position:0,seekOffset:0,ready:null,updatedAt:firebase.database.ServerValue.TIMESTAMP});
+      bar.value=100; text.textContent='اكتمل الرفع وتمت مشاركة الفيديو مع أعضاء الغرفة.'; clearNotice();
+    } catch(error) { notice(`تعذر رفع الفيديو: ${error?.message||error}`); text.textContent='لم يكتمل رفع الفيديو.'; }
+    finally { activeBroadcastUpload=null; button.disabled=false; input.value=''; }
   }
   async function loadVideoSource() { if (!isOwner) return notice('صاحب البث فقط يقدر يضيف الفيديو.'); const source=detectVideoSource($('video-url').value); if (!source) return notice('حط رابط فيديو صحيح يبدأ بـ https://.'); try { await roomRef.child('meta').update({source,status:'ready',playing:false,position:0,seekOffset:0,ready:null,updatedAt:firebase.database.ServerValue.TIMESTAMP}); $('video-url').value=''; clearNotice(); } catch (_) { notice('تعذر تحميل المصدر. حاول مرة أخرى.'); } }
   async function startBroadcast() { if (!isOwner||!(liveMeta?.source || liveMeta?.videoId)) return notice('أضف رابط الفيديو الأول.'); const waiting=Object.values(participantsState).filter(row=>row.uid!==participantId&&!row.ready); if (waiting.length) return notice(`لسه ${waiting.length} من الأعضاء ما علّموش إنهم مستعدين.`); await roomRef.child('meta').update({status:'live',playing:true,startedAt:firebase.database.ServerValue.TIMESTAMP,seekOffset:0,updatedAt:firebase.database.ServerValue.TIMESTAMP}); }
