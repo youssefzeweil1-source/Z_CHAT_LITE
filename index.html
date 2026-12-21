@@ -97,7 +97,6 @@
         .message.christmas-message-background::before { opacity:.42; background-image:radial-gradient(circle,rgba(255,255,255,.9) 0 1.5px,transparent 2px),radial-gradient(circle,rgba(255,255,255,.72) 0 1px,transparent 1.8px); background-size:42px 42px,68px 68px; background-position:8px -42px,24px -68px; animation:christmasSnowFallSlow 22s linear infinite; }
         .message.christmas-message-background::after { opacity:.22; background-image:radial-gradient(circle,rgba(255,255,255,.95) 0 1px,transparent 1.8px); background-size:31px 31px; background-position:0 -31px; animation:christmasSnowFallSoft 30s linear infinite; }
         .message.christmas-message-background > * { position:relative; z-index:1; }
-        .message.winter-aurora-background { background:radial-gradient(ellipse at 14% 12%,rgba(42,231,172,.42),transparent 44%),radial-gradient(ellipse at 86% 86%,rgba(111,104,255,.48),transparent 48%),linear-gradient(135deg,#152344,#124653 56%,#30214f) !important; border:1px solid rgba(137,245,220,.78) !important; box-shadow:0 0 18px rgba(83,232,202,.2),inset 0 0 20px rgba(102,209,255,.12); }
         @keyframes christmasSnowFallSlow { from { background-position:8px -42px,24px -68px; } to { background-position:22px 420px,2px 612px; } }
         @keyframes christmasSnowFallSoft { from { background-position:0 -31px; } to { background-position:18px 465px; } }
         @keyframes christmasFrameShift { to { background-position:0 0,260% 260%; } }
@@ -1068,7 +1067,6 @@
         .inventory-item-preview.message { position:relative; height:58px; display:flex; align-items:center; justify-content:center; overflow:hidden; background:linear-gradient(135deg,#9a1e4c,#235b91 52%,#278968); border:1px solid #ffd166; animation:none; font-size:1.8rem; }
         .inventory-item-preview.message::before { content:''; position:absolute; inset:-30px; background-image:radial-gradient(circle,rgba(255,255,255,.95) 0 1.5px,transparent 2px),radial-gradient(circle,rgba(255,255,255,.78) 0 1px,transparent 1.8px); background-size:28px 28px,47px 47px; animation:inventorySnowFall 8s linear infinite; opacity:.82; }
         .inventory-item-preview.message::after { content:'💬'; position:relative; z-index:1; filter:drop-shadow(0 2px 5px rgba(0,0,0,.45)); }
-        .inventory-item-preview.aurora { height:58px; display:flex; align-items:center; justify-content:center; background:radial-gradient(ellipse at 14% 12%,rgba(42,231,172,.68),transparent 44%),radial-gradient(ellipse at 86% 86%,rgba(111,104,255,.72),transparent 48%),linear-gradient(135deg,#152344,#124653 56%,#30214f); border:1px solid #8de8dd; color:#fff; font-size:1.8rem; animation:none; }
         @keyframes inventorySnowFall { from { transform:translateY(-36px); } to { transform:translateY(80px); } }
         .inventory-item-preview.name-card { height:72px; border-radius:10px; overflow:hidden; background:#1c2944; }
         .inventory-item-preview.name-card img { width:100%; height:100%; object-fit:cover; display:block; }
@@ -1322,7 +1320,6 @@
         </div>
         <button id="lite-version-btn" type="button" onclick="openLiteVersion()">النسخة اللايت</button>
         <button id="christmas-pass-btn" type="button" class="top-button" style="background:linear-gradient(135deg,#b83280,#e85d75); color:#fff; border-color:#f49ab3;" onclick="openChristmasPass()" title="فتح Christmas Pass">🎄 Christmas Pass</button>
-        <a id="winter-arena-btn" class="top-button" href="WinterArena.html" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:linear-gradient(135deg,#127e83,#3974b8);color:#fff;border-color:#80d9e7;" title="تجهيز شخصيتك في ساحة الشفق">❄️ ساحة الشفق</a>
         <div class="wallet-widget" title="فتح المتجر وشراء العملات" aria-label="فتح المتجر وشراء العملات" role="button" tabindex="0" onclick="openStorePage()" onkeydown="if(event.key === 'Enter' || event.key === ' ') openStorePage()">
             <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310519663070103937/TvkTWQncSLUSsuMG.png" alt="Z Coin">
             <span id="wallet-balance" class="wallet-widget-balance">0</span>
@@ -2674,14 +2671,12 @@
         const pass = data.christmasPass || {};
         const hasChristmasPass = Object.keys(pass).length > 0;
         if (!hasChristmasPass) { card.style.display = 'none'; list.innerHTML = ''; return; }
-        const maxLevel = 25;
+        const maxLevel = 16;
         const xpPerLevel = 500;
-        const maxXp = maxLevel * xpPerLevel;
-        const totalXp = Math.min(maxXp, Math.max(0, Math.floor(Number(pass.xp || 0))));
+        const totalXp = Math.max(0, Math.floor(Number(pass.xp || 0)));
         const level = Math.min(maxLevel, Math.max(1, Math.floor(totalXp / xpPerLevel) + 1));
-        const seasonComplete = totalXp >= maxXp;
-        const currentLevelXp = seasonComplete ? xpPerLevel : totalXp % xpPerLevel;
-        const percent = seasonComplete ? 100 : Math.min(100, Math.round((currentLevelXp / xpPerLevel) * 100));
+        const currentLevelXp = level >= maxLevel ? xpPerLevel : totalXp % xpPerLevel;
+        const percent = level >= maxLevel ? 100 : Math.min(100, Math.round((currentLevelXp / xpPerLevel) * 100));
         const premium = !!pass.premium;
         card.style.display = '';
         list.innerHTML = `<article class="profile-pass-card">
@@ -2719,18 +2714,17 @@
 
     // عناصر المظهر البسيطة (خانة واحدة في appearance + علامة ملكية في inventory/christmasPass)
     const CHRISTMAS_APPEARANCE_ITEMS = {
-        frame:        { slot:'avatarFrame',       value:'christmas',         flag:'frame',             claims:['premium_13'] },
-        santa:        { slot:'avatarFrame',       value:'santa',             flag:'santaFrame',        claims:['premium_10'] },
-        profileFrame: { slot:'profileFrame',      value:'christmas-profile', flag:'profileFrame',      claims:['premium_25'] },
-        snow:         { slot:'profileEffect',     value:'snow',              flag:'profileSnow',       claims:['premium_14'] },
-        message:      { slot:'messageBackground', value:'christmas',         flag:'messageBackground', claims:['premium_16'] },
-        aurora:       { slot:'messageBackground', value:'aurora',            flag:'auroraMessage',    claims:['premium_22'] }
+        frame:        { slot:'avatarFrame',       value:'christmas',         flag:'frame',             claims:['premium_11'] },
+        santa:        { slot:'avatarFrame',       value:'santa',             flag:'santaFrame',        claims:['premium_9'] },
+        profileFrame: { slot:'profileFrame',      value:'christmas-profile', flag:'profileFrame',      claims:['premium_16'] },
+        snow:         { slot:'profileEffect',     value:'snow',              flag:'profileSnow',       claims:['premium_13'] },
+        message:      { slot:'messageBackground', value:'christmas',         flag:'messageBackground', claims:['premium_15'] }
     };
     const CHRISTMAS_EFFECT_COLORS = ['#ff5d9e', '#d8f3ff'];
 
     // جدول Christmas Pass الحالي (Store.html): العنصر ← المستويات اللي لو اتسلّمت يبقى العنصر ملكك
     // (بيحمي اللي استلموا مستويات قبل ما الباس يتعاد ترتيبه). لو غيّرت ترتيب الباس عدّل الأرقام هنا.
-    const CHRISTMAS_CLAIM_LEVELS = { sound:['premium_3'], title:['premium_5'], color:['premium_8','free_20'], santa:['premium_10'], frost:['premium_11'], frame:['premium_13'], snow:['premium_14'], message:['premium_16'], aurora:['premium_22'], reactions:['premium_19'], card:['premium_20'], profileFrame:['premium_25'] };
+    const CHRISTMAS_CLAIM_LEVELS = { sound:['premium_3'], title:['premium_5'], color:['premium_8','free_20'], santa:['premium_10'], frost:['premium_11'], frame:['premium_13'], snow:['premium_14'], message:['premium_16'], reactions:['premium_19'], card:['premium_20'], profileFrame:['premium_25'] };
     function christmasItemOwned(type, profile = {}) {
         const appearance = profile.appearance || {};
         const inv = profile.inventory?.christmasPass || {};
@@ -2764,13 +2758,13 @@
         const appearance = data.appearance || {};
         const passClaims = data.christmasPass?.claimed || {};
         const owned = {};
-        ['frame','santa','profileFrame','snow','color','frost','message','aurora','sound','reactions','card'].forEach(type => { owned[type] = christmasItemOwned(type, data); });
+        ['frame','santa','profileFrame','snow','color','frost','message','sound','reactions','card'].forEach(type => { owned[type] = christmasItemOwned(type, data); });
         const soundChoice = isMine ? (localStorage.getItem(NOTIFICATION_SOUND_CHOICE_KEY) || 'default') : '';
         const equipped = {
             frame:appearance.avatarFrame === 'christmas', santa:appearance.avatarFrame === 'santa',
             profileFrame:appearance.profileFrame === 'christmas-profile', snow:appearance.profileEffect === 'snow',
             color:!!appearance.nameColorAnimated && appearance.nameEffect !== 'frost', frost:appearance.nameEffect === 'frost',
-            message:appearance.messageBackground === 'christmas', aurora:appearance.messageBackground === 'aurora', sound:soundChoice === 'christmas'
+            message:appearance.messageBackground === 'christmas', sound:soundChoice === 'christmas'
         };
         const hasFrameClass = value => /(^|\s)frame(\s|$)/.test(value || '');
         const renderCard = (item, grid, hasItem, active) => {
@@ -2807,7 +2801,6 @@
         // 🎄 خلفيات الرسائل
         grids.backgrounds.insertAdjacentHTML('beforeend', noButton('message','خلفية الرسائل',!equipped.message));
         renderCard({type:'message',icon:'🎄',kind:'خلفية الرسائل',name:'ليلة Christmas الثلجية',preview:'message',hint:'ثلج وألوان أحمر وأخضر وذهبي في رسائلك'}, grids.backgrounds, owned.message, equipped.message);
-        renderCard({type:'aurora',icon:'🌌',kind:'سكن رسائل نادر',name:'الشفق القطبي',preview:'aurora',previewHTML:'💬',hint:'ألوان شفق متوهجة تميّز رسائلك — غنيمة Premium من Level 22'}, grids.backgrounds, owned.aurora, equipped.aurora);
         // 🔔 النغمات (على هذا الجهاز)
         const defaultSoundActive = isMine && soundChoice !== 'christmas';
         grids.sounds.insertAdjacentHTML('beforeend', `<article class="inventory-item-card${defaultSoundActive ? ' equipped' : ''}"><div class="inventory-item-type">🚫 اختيار افتراضي</div><div class="inventory-item-icon">🔔</div><div class="inventory-item-name">النغمة الافتراضية</div><div class="pass-status">استخدم النغمة العادية أو أي نغمة اخترتها من الإعدادات.</div><button class="inventory-item-action" type="button" onclick="resetNotificationSoundDefault()" ${!isMine || defaultSoundActive ? 'disabled' : ''}>${defaultSoundActive ? 'مجهز الآن ✅' : 'استخدام النغمة الافتراضية'}</button></article>`);
@@ -2849,7 +2842,7 @@
         if (type === 'frame' || type === 'santa') clearSlot('avatarFrame');
         else if (type === 'profileFrame') clearSlot('profileFrame');
         else if (type === 'snow') clearSlot('profileEffect');
-        else if (type === 'message' || type === 'aurora') clearSlot('messageBackground');
+        else if (type === 'message') clearSlot('messageBackground');
         else if (type === 'color' || type === 'frost') {
             if (appearance.nameColorAnimated) updates[`users/${userId}/inventory/christmasPass/animatedColor`] = true;
             if (appearance.nameEffect === 'frost') updates[`users/${userId}/inventory/christmasPass/frostName`] = true;
@@ -10662,8 +10655,8 @@ function joinRoom(targetRoom = null, providedPassword = null, passkeyVerified = 
 
         const senderName = data.name || 'مستخدم';
         const displayProfile = getMessageDisplayProfile(data);
-        const messageSkin = displayProfile?.appearance?.messageBackground || '';
-        div.className = `message ${isMine ? 'my-message' : 'other-message'}${data.isBot ? ' ai-message' : ''}${messageSkin === 'christmas' ? ' christmas-message-background' : ''}${messageSkin === 'aurora' ? ' winter-aurora-background' : ''}`;
+        const hasChristmasMessageBackground = displayProfile?.appearance?.messageBackground === 'christmas';
+        div.className = `message ${isMine ? 'my-message' : 'other-message'}${data.isBot ? ' ai-message' : ''}${hasChristmasMessageBackground ? ' christmas-message-background' : ''}`;
         const safeName = escapeHTML(senderName);
         const senderNameColor = escapeHTML(getProfileNameColor(displayProfile));
         const verifiedBadge = isProfileVerified(displayProfile) ? '<img src="verified.png" class="verified-badge-img" alt="verified">' : '';
