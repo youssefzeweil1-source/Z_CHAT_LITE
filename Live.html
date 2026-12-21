@@ -165,9 +165,9 @@
         <div id="owner-controls" class="owner-controls hidden">
           <h2>تحكم صاحب البث</h2>
           <div class="youtube-form"><input id="video-url" type="url" placeholder="الصق رابط YouTube أو Vimeo أو MP4 أو أي رابط فيديو"><button class="green-btn" type="button" onclick="loadVideoSource()">تحميل الفيديو</button></div>
-          <div class="control-bar"><input id="video-file-input" class="upload-file-input" type="file" accept="video/*,.mp4,.webm,.mov,.m4v,.ogg,.ogv" onchange="uploadBroadcastVideo(event)"><button id="video-upload-btn" type="button" onclick="document.getElementById('video-file-input').click()">📁 رفع فيديو من الملفات</button></div>
+          <div class="control-bar"><input id="video-file-input" class="upload-file-input" type="file" accept="video/*,.mp4,.mkv,.mov,.avi,.webm,.m4v,.ogg,.ogv" onchange="uploadBroadcastVideo(event)"><button id="video-upload-btn" type="button" onclick="document.getElementById('video-file-input').click()">📁 رفع فيديو من الملفات</button></div>
           <div id="video-upload-progress" class="upload-progress" role="status" aria-live="polite"><span id="video-upload-progress-text" class="upload-progress-text">جاهز للرفع</span><progress id="video-upload-progress-bar" max="100" value="0"></progress></div>
-          <p class="owner-note">أنت المتحكم في بدء وإيقاف البث، وتقديم أو تأخير الفيديو 5 ثواني. يمكنك رفع فيديو من جهازك (حتى 100 ميجابايت) أو استخدام الروابط المدعومة. الفيديو المرفوع يُشارك برابط آمن ليشاهده أعضاء الغرفة. التشغيل المتزامن يحتاج من كل عضو ضغطة تشغيل أول مرة بسبب قيود المتصفح.</p>
+          <p class="owner-note">أنت المتحكم في بدء وإيقاف البث، وتقديم أو تأخير الفيديو 5 ثواني. يمكنك رفع فيلم من جهازك (حتى 2 جيجابايت) أو استخدام الروابط المدعومة. يتم رفع الملفات الكبيرة على دفعات، ثم يُشارك رابط الفيلم مع أعضاء الغرفة. التشغيل المتزامن يحتاج من كل عضو ضغطة تشغيل أول مرة بسبب قيود المتصفح.</p>
           <div class="control-bar"><button type="button" onclick="togglePlayback()">▶️ تشغيل / إيقاف</button><button type="button" onclick="seekRelative(-5)">↶ 5 ثواني</button><button type="button" onclick="seekRelative(5)">5 ثواني ↷</button><button type="button" onclick="resyncBroadcast()">🔄 مزامنة الكل</button><button type="button" onclick="startBroadcast()">▶️ بدء البث</button><button type="button" onclick="stopBroadcast()" class="danger-btn">⏹ إنهاء البث</button></div>
         </div>
       </div>
@@ -296,24 +296,42 @@
   }
   const CLOUDINARY_CLOUD_NAME='dgxi7wzdo';
   const CLOUDINARY_UPLOAD_PRESET='my_chat_preset';
-  const MAX_BROADCAST_VIDEO_BYTES=100*1024*1024;
+  const MAX_BROADCAST_VIDEO_BYTES=2*1024*1024*1024;
+  const CLOUDINARY_CHUNK_BYTES=20*1024*1024;
   let activeBroadcastUpload=null;
   async function uploadBroadcastVideo(event) {
     const input=event?.target, file=input?.files?.[0]; if (!file) return;
     if (!isOwner) { notice('رفع الفيديو متاح لصاحب البث فقط.'); input.value=''; return; }
     if (!file.type.startsWith('video/')) { notice('اختر ملف فيديو صالحًا.'); input.value=''; return; }
-    if (file.size>MAX_BROADCAST_VIDEO_BYTES) { notice('حجم الفيديو يتجاوز الحد الأقصى وهو 100 ميجابايت.'); input.value=''; return; }
+    if (file.size>MAX_BROADCAST_VIDEO_BYTES) { notice('حجم الفيلم يتجاوز الحد الأقصى وهو 2 جيجابايت.'); input.value=''; return; }
     const button=$('video-upload-btn'), panel=$('video-upload-progress'), bar=$('video-upload-progress-bar'), text=$('video-upload-progress-text');
     button.disabled=true; panel.classList.add('show'); bar.value=0; text.textContent=`جاري رفع ${file.name} إلى التخزين الآمن...`; clearNotice();
     try {
       const secureUrl=await new Promise((resolve,reject)=>{
-        const form=new FormData(); form.append('file',file); form.append('upload_preset',CLOUDINARY_UPLOAD_PRESET);
-        const xhr=new XMLHttpRequest(); activeBroadcastUpload=xhr; xhr.open('POST',`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`,true);
-        xhr.upload.addEventListener('progress',e=>{ if(e.lengthComputable){ const percent=Math.round(e.loaded/e.total*100); bar.value=percent; text.textContent=`جاري الرفع: ${percent}%`; } });
-        xhr.addEventListener('load',()=>{ if(xhr.status>=200&&xhr.status<300){ try{const data=JSON.parse(xhr.responseText); resolve(data.secure_url);}catch(_){reject(new Error('استجابة الرفع غير مفهومة.'));} } else { let message='فشل رفع الفيديو.'; try{message=JSON.parse(xhr.responseText).error?.message||message;}catch(_){} reject(new Error(message)); } });
-        xhr.addEventListener('error',()=>reject(new Error('تعذر الاتصال بخدمة رفع الفيديو.')));
-        xhr.addEventListener('abort',()=>reject(new Error('تم إلغاء رفع الفيديو.')));
-        xhr.send(form);
+        const uploadId=`live-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        const totalChunks=Math.ceil(file.size/CLOUDINARY_CHUNK_BYTES);
+        let chunkIndex=0, settled=false;
+        const fail=error=>{ if(settled)return; settled=true; reject(error); };
+        const uploadNextChunk=()=>{
+          if(settled)return;
+          const start=chunkIndex*CLOUDINARY_CHUNK_BYTES, end=Math.min(start+CLOUDINARY_CHUNK_BYTES,file.size);
+          const form=new FormData(); form.append('file',file.slice(start,end),file.name); form.append('upload_preset',CLOUDINARY_UPLOAD_PRESET);
+          const xhr=new XMLHttpRequest(); activeBroadcastUpload=xhr; xhr.open('POST',`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`,true);
+          xhr.setRequestHeader('X-Unique-Upload-Id',uploadId); xhr.setRequestHeader('Content-Range',`bytes ${start}-${end-1}/${file.size}`);
+          xhr.upload.addEventListener('progress',e=>{ if(e.lengthComputable){ const uploaded=start+Math.min(e.loaded,end-start); const percent=Math.min(100,Math.round(uploaded/file.size*100)); bar.value=percent; text.textContent=`جاري رفع الفيلم: ${percent}% (دفعة ${chunkIndex+1} من ${totalChunks})`; } });
+          xhr.addEventListener('load',()=>{
+            if(xhr.status<200||xhr.status>=300){ let message='فشل رفع الفيلم.'; try{message=JSON.parse(xhr.responseText).error?.message||message;}catch(_){} return fail(new Error(message)); }
+            let data; try{data=JSON.parse(xhr.responseText);}catch(_){return fail(new Error('استجابة الرفع غير مفهومة.'));}
+            chunkIndex++;
+            if(chunkIndex<totalChunks){ uploadNextChunk(); return; }
+            if(data.done===false) return fail(new Error('لم تكتمل معالجة الفيلم بعد آخر دفعة.'));
+            settled=true; resolve(data.secure_url);
+          });
+          xhr.addEventListener('error',()=>fail(new Error('تعذر الاتصال بخدمة رفع الفيديو.')));
+          xhr.addEventListener('abort',()=>fail(new Error('تم إلغاء رفع الفيديو.')));
+          xhr.send(form);
+        };
+        uploadNextChunk();
       });
       if (!secureUrl) throw new Error('لم يرجع التخزين رابطًا للفيديو.');
       const source={provider:'direct',mode:'native',url:secureUrl,title:file.name};
