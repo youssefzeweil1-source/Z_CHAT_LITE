@@ -2671,12 +2671,14 @@
         const pass = data.christmasPass || {};
         const hasChristmasPass = Object.keys(pass).length > 0;
         if (!hasChristmasPass) { card.style.display = 'none'; list.innerHTML = ''; return; }
-        const maxLevel = 16;
+        const maxLevel = 25;
         const xpPerLevel = 500;
-        const totalXp = Math.max(0, Math.floor(Number(pass.xp || 0)));
+        const maxXp = maxLevel * xpPerLevel;
+        const totalXp = Math.min(maxXp, Math.max(0, Math.floor(Number(pass.xp || 0))));
         const level = Math.min(maxLevel, Math.max(1, Math.floor(totalXp / xpPerLevel) + 1));
-        const currentLevelXp = level >= maxLevel ? xpPerLevel : totalXp % xpPerLevel;
-        const percent = level >= maxLevel ? 100 : Math.min(100, Math.round((currentLevelXp / xpPerLevel) * 100));
+        const seasonComplete = totalXp >= maxXp;
+        const currentLevelXp = seasonComplete ? xpPerLevel : totalXp % xpPerLevel;
+        const percent = seasonComplete ? 100 : Math.min(100, Math.round((currentLevelXp / xpPerLevel) * 100));
         const premium = !!pass.premium;
         card.style.display = '';
         list.innerHTML = `<article class="profile-pass-card">
@@ -2714,11 +2716,11 @@
 
     // عناصر المظهر البسيطة (خانة واحدة في appearance + علامة ملكية في inventory/christmasPass)
     const CHRISTMAS_APPEARANCE_ITEMS = {
-        frame:        { slot:'avatarFrame',       value:'christmas',         flag:'frame',             claims:['premium_11'] },
-        santa:        { slot:'avatarFrame',       value:'santa',             flag:'santaFrame',        claims:['premium_9'] },
-        profileFrame: { slot:'profileFrame',      value:'christmas-profile', flag:'profileFrame',      claims:['premium_16'] },
-        snow:         { slot:'profileEffect',     value:'snow',              flag:'profileSnow',       claims:['premium_13'] },
-        message:      { slot:'messageBackground', value:'christmas',         flag:'messageBackground', claims:['premium_15'] }
+        frame:        { slot:'avatarFrame',       value:'christmas',         flag:'frame',             claims:['premium_13'] },
+        santa:        { slot:'avatarFrame',       value:'santa',             flag:'santaFrame',        claims:['premium_10'] },
+        profileFrame: { slot:'profileFrame',      value:'christmas-profile', flag:'profileFrame',      claims:['premium_25'] },
+        snow:         { slot:'profileEffect',     value:'snow',              flag:'profileSnow',       claims:['premium_14'] },
+        message:      { slot:'messageBackground', value:'christmas',         flag:'messageBackground', claims:['premium_16'] }
     };
     const CHRISTMAS_EFFECT_COLORS = ['#ff5d9e', '#d8f3ff'];
 
