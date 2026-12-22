@@ -1322,7 +1322,6 @@
         </div>
         <button id="lite-version-btn" type="button" onclick="openLiteVersion()">النسخة اللايت</button>
         <button id="christmas-pass-btn" type="button" class="top-button" style="background:linear-gradient(135deg,#b83280,#e85d75); color:#fff; border-color:#f49ab3;" onclick="openChristmasPass()" title="فتح Christmas Pass">🎄 Christmas Pass</button>
-        <a id="winter-arena-btn" class="top-button" href="WinterArena.html" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:linear-gradient(135deg,#127e83,#3974b8);color:#fff;border-color:#80d9e7;" title="تجهيز شخصيتك في ساحة الشفق">❄️ ساحة الشفق</a>
         <div class="wallet-widget" title="فتح المتجر وشراء العملات" aria-label="فتح المتجر وشراء العملات" role="button" tabindex="0" onclick="openStorePage()" onkeydown="if(event.key === 'Enter' || event.key === ' ') openStorePage()">
             <img src="https://files.manuscdn.com/user_upload_by_module/session_file/310519663070103937/TvkTWQncSLUSsuMG.png" alt="Z Coin">
             <span id="wallet-balance" class="wallet-widget-balance">0</span>
@@ -2038,6 +2037,7 @@
                 <button onclick="openGreetingCardComposer()"><span>🎴</span> بطاقة معايدة Christmas</button>
                 <button onclick="sendCurrentLocation()"><span>📍</span> إرسال الموقع</button>
                 <button onclick="openLiveBroadcastPage()"><span>📡</span> بث مباشر</button>
+                <button type="button" onclick="setMediaMenu(false);window.location.href='WinterArena.html?mode=rooms'" style="grid-column:1/-1;background:linear-gradient(135deg,#117f7a,#3267aa);color:#fff;border-color:#80d9e7;"><span>🎮</span> Z World · غرف أونلاين</button>
             </div>
         </div>
         <button id="call-action-btn" class="emoji-btn" onclick="openRoomCallPage()" title="فتح صفحة المكالمة لنفس الغرفة">📞</button>
